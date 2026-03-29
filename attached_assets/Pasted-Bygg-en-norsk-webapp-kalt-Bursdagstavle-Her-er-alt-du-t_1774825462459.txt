@@ -1,0 +1,187 @@
+Bygg en norsk webapp kalt Bursdagstavle. Her er alt du trenger å vite.
+
+Hva det er
+Bursdagstavle er en privat digital tavle der familie og venner samler bursdagshilsener, minner og bilder til en person de er glad i. En organisator oppretter en tavle på to minutter, deler en lenke, og alle som er glad i bursdagsbarnet legger til en hilsen. Bursdagsbarnet åpner tavlen på dagen og kjenner alle samlet på ett varmt sted.
+
+Teknologistabel — kun Replit
+
+// Database — Replit innebygd key-value store
+import Database from "@replit/database";
+const db = new Database();
+
+// Bildeopplasting — Replit Object Storage
+import { Client } from "@replit/object-storage";
+const storage = new Client();
+
+
+Ingen Supabase. Ingen ekstern database. Ingen ekstern fillagring. Alt lever direkte i Replit. Eneste eksterne hemmelighet som trengs er ANTHROPIC_API_KEY lagret i Replit Secrets.
+
+Database struktur med Replit Database
+
+// Opprett en tavle
+await db.set(`board:${slug}`, JSON.stringify({
+  slug,
+  pasientNavn,
+  bildeUrl,
+  åpningslinje,
+  bursdagDato,
+  opprettetVed: new Date().toISOString()
+}));
+
+// Hent en tavle
+const board = JSON.parse(await db.get(`board:${slug}`));
+
+// Legg til en tile
+const tileId = `${slug}:${Date.now()}`;
+await db.set(`tile:${tileId}`, JSON.stringify({
+  id: tileId,
+  boardSlug: slug,
+  bidragsyterNavn,
+  melding,
+  tileType,
+  bildeUrl,
+  bildetekst,
+  opprettetVed: new Date().toISOString()
+}));
+
+// Hent alle tiles for en tavle
+const keys = await db.list(`tile:${slug}:`);
+const tiles = await Promise.all(
+  keys.map(key => db.get(key).then(JSON.parse))
+);
+const sortedTiles = tiles.sort(
+  (a, b) => new Date(a.opprettetVed) - new Date(b.opprettetVed)
+);
+
+
+Bildeopplasting med Replit Object Storage
+
+// Last opp bilde
+app.post('/api/upload', upload.single('file'), async (req, res) => {
+  try {
+    const filename = `${Date.now()}-${req.file.originalname}`;
+    await storage.uploadFromBuffer(
+      filename,
+      req.file.buffer,
+      { contentType: req.file.mimetype }
+    );
+    const url = await storage.getSignedUrl(filename);
+    res.json({ url });
+  } catch (error) {
+    res.status(500).json({ error: 'Opplasting feilet' });
+  }
+});
+
+
+Backend endepunkter
+
+// Opprett tavle
+app.post('/api/tavler', async (req, res) => {
+  const { pasientNavn, bildeUrl, åpningslinje, bursdagDato } = req.body;
+  const slug = pasientNavn.toLowerCase()
+    .replace(/\s+/g, '-')
+    .replace(/[^a-z0-9-]/g, '')
+    + '-' + Date.now().toString(36);
+  await db.set(`board:${slug}`, JSON.stringify({
+    slug, pasientNavn, bildeUrl,
+    åpningslinje, bursdagDato,
+    opprettetVed: new Date().toISOString()
+  }));
+  res.json({ slug, url: `/${slug}` });
+});
+
+// Hent tavle med tiles
+app.get('/api/tavler/:slug', async (req, res) => {
+  const board = await db.get(`board:${req.params.slug}`);
+  if (!board) return res.status(404).json({ error: 'Ikke funnet' });
+  const keys = await db.list(`tile:${req.params.slug}:`);
+  const tiles = await Promise.all(
+    keys.map(key => db.get(key).then(JSON.parse))
+  );
+  res.json({
+    ...JSON.parse(board),
+    tiles: tiles.sort(
+      (a, b) => new Date(a.opprettetVed) - new Date(b.opprettetVed)
+    )
+  });
+});
+
+// Legg til tile
+app.post('/api/tavler/:slug/tiles', async (req, res) => {
+  const { bidragsyterNavn, melding, tileType, bildeUrl, bildetekst } = req.body;
+  const tileId = `${req.params.slug}:${Date.now()}`;
+  const tile = {
+    id: tileId,
+    boardSlug: req.params.slug,
+    bidragsyterNavn, melding, tileType,
+    bildeUrl, bildetekst,
+    opprettetVed: new Date().toISOString()
+  };
+  await db.set(`tile:${tileId}`, JSON.stringify(tile));
+  res.json(tile);
+});
+
+
+AI setningsstarter endepunkt
+
+app.post('/api/setningsstarter', async (req, res) => {
+  const { tileType, pasientNavn } = req.body;
+  const startere = [
+    "Å kjenne deg har gjort meg...",
+    "Dette ønsker jeg for deg dette året...",
+    "Hvis jeg måtte beskrive deg i ett øyeblikk ville det være...",
+    "Det jeg elsker mest med deg er..."
+  ];
+  const prompt = `Noen skriver en ${tileType} til 
+  ${pasientNavn}. Velg én av disse setningsstartere 
+  tilfeldig og returner den nøyaktig som skrevet, 
+  ingenting annet: ${startere.join(' | ')}`;
+  try {
+    const response = await fetch(
+      'https://api.anthropic.com/v1/messages',
+      {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-api-key': process.env.ANTHROPIC_API_KEY,
+          'anthropic-version': '2023-06-01'
+        },
+        body: JSON.stringify({
+          model: 'claude-sonnet-4-20250514',
+          max_tokens: 50,
+          messages: [{ role: 'user', content: prompt }]
+        })
+      }
+    );
+    const data = await response.json();
+    res.json({ starter: data.content[0].text.trim() });
+  } catch {
+    res.status(500).json({ error: 'Feilet' });
+  }
+});
+
+
+Hele flyten
+Onboarding — fire skjermbilder
+Skjermbilde 1 — Velkomstskjerm. Varm kremhvit bakgrunn. Akvarellillustrasjon av en bursdagskake. Overskrift: “Gjør bursdagen deres uforglemmelig.” Én knapp: “Opprett en bursdagstavle.”
+Skjermbilde 2 — Hvem er dette for. Inputfelt: “Navnet deres.” Andre felt vises etter navn er skrevet: “Hvordan kjenner du dem?” valgfritt. Overskriften oppdateres live til “Hvem feirer [Navn]?”
+Skjermbilde 3 — Legg til bilde. Stort sirkulært opplastingsområde med varm botanisk kransillustrasjons plassholder. To alternativer: “Velg fra kamerarulle” og “Ta et bilde.”
+Skjermbilde 4 — Dato og åpningslinje. Varm datovelger for bursdagsdato. Tekstfelt med plassholder: “f.eks. Ingrid fyller 30 og fortjener all kjærligheten i verden.”
+Bekreftelsesside — stort sirkulært bilde med gyllen glød. Overskrift: “[Navn]s tavle er klar 🎂” To knapper: “Kopier lenke” og “Del på WhatsApp” med forhåndsutfylt melding.
+Bidragsyterflyt
+Tile-skjema — navn, melding, tile-type som tre illustrerte trykkbare kort: Bursdagshilsen i varmt gull, Minne i varm krem med bildeopplasting, Skål i varm champagne. Bildetekstfelt med plassholder: “Jeg var der med deg da, og jeg er her med deg nå.” Subtil lenke under meldingsfeltet: “Trenger du litt hjelp til å finne ordene?”
+Tavle og slideshow
+Tiles fader inn én etter én med 200 millisekunder mellomrom. Veksleknapp: Bla eller Slideshow. Slideshow — fullskjerm, én tile om gangen, langsom kryssfade, fire sekunder per tile, fremdriftslinje øverst. Siste skjermbilde: “[Navn]. Gratulerer med dagen. Denne er til deg.”
+
+Landingsside
+Overskrift: En hel gjeng som feirer deg — samlet på ett sted.
+Underoverskrift: Bursdager fortjener mer enn en melding som forsvinner innen midnatt. Bursdagstavle samler alles kjærlighet på ett varmt, vakkert sted.
+Waitlist e-postfelt — stille POST til Google Forms ved innsending. Form ID: 1FAIpQLSfAQcjUMXtrTgE5jLha17xbgMJFqXRFUtmTfjjHYt7YTQSuFw Entry ID: entry.639129181 Mode: no-cors. Suksessmelding: “Du er på listen. Vi gir deg beskjed.”
+
+Design
+Playfair Display for alle overskrifter og navn. Lora for all brødtekst. Lora kursiv for bidragsyternavn og bildetekster. Fargepalett: varm krem, støvrose, varmt gull, champagne, salvegrønn. Romslig luft gjennomgående. Avrundede hjørner overalt. Varm skygge på tiles. Tiles variert i bredde og bakgrunnsvarme. Alle animasjoner 30 prosent tregere enn naturlig. Ingen sprett. Ingen skarpe overganger. Mobil først og fullt responsiv.
+
+Hva som ikke skal bygges
+Ingen Supabase. Ingen ekstern database. Ingen brukerkontoer. Ingen e-postvarsler. Ingen offentlig oppdagelse. Ingen analyse. Ingen visningstellere. Ingen svarknapp. Hold det privat, varmt og menneskelig.
+
+Bygg dette nøyaktig som beskrevet. Bruk kun Replit innebygde features — Replit Database og Replit Object Storage. Ingen eksterne tjenester bortsett fra Anthropic API for AI-setningsstarter. Designkvalitet og emosjonell varme er det viktigste. Hver beslutning skal få produktet til å føles mer som et håndskrevet bursdagskort og mindre som en webapp.​​​​​​​​​​​​​​​​
