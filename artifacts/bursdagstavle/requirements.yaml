@@ -1,0 +1,22 @@
+packages:
+  "framer-motion": "For smooth, slow, and graceful transitions and the slideshow functionality"
+  "date-fns": "For formatting the birthday dates gracefully"
+  "react-hook-form": "For managing form state in onboarding and contributor forms"
+  "@hookform/resolvers": "For Zod schema validation integration"
+  "zod": "For defining and validating form schemas"
+  "lucide-react": "For beautiful, clean icons matching the elegant aesthetic"
+  "clsx": "For conditional class names"
+  "tailwind-merge": "For merging tailwind classes safely"
+
+images:
+  - path: "artifacts/bursdagstavle/public/images/cake.png"
+    description: "A delicate, warm watercolor illustration of a beautiful single-tier birthday cake on a clean solid cream (#FAF7F2) background. Soft blush pinks, warm gold, and intimate celebratory feel. No text."
+    aspect_ratio: "1:1"
+  - path: "artifacts/bursdagstavle/public/images/wreath.png"
+    description: "A delicate, warm watercolor botanical wreath with soft sage green leaves and dusty rose flowers, framing a blank center. Clean solid cream (#FAF7F2) background. Elegant, handwritten style."
+    aspect_ratio: "1:1"
+
+notes:
+  - Using generated orval hooks from @workspace/api-client-react for all API interactions
+  - Custom base URL handling is configured in wouter
+  - Animations are strictly tuned to be 30% slower with no spring/bounce physics (ease-in-out only)

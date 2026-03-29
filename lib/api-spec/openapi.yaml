@@ -3,13 +3,15 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: API specification for Bursdagstavle
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: tavler
+    description: Tavle operations
 paths:
   /healthz:
     get:
@@ -24,6 +26,108 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+  /tavler:
+    post:
+      operationId: createTavle
+      tags: [tavler]
+      summary: Opprett en tavle
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateTavleBody"
+      responses:
+        "200":
+          description: Tavle opprettet
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CreateTavleResponse"
+  /tavler/{slug}:
+    get:
+      operationId: getTavle
+      tags: [tavler]
+      summary: Hent tavle med tiles
+      parameters:
+        - name: slug
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Tavle med tiles
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TavleMedTiles"
+        "404":
+          description: Ikke funnet
+  /tavler/{slug}/tiles:
+    post:
+      operationId: addTile
+      tags: [tavler]
+      summary: Legg til en tile
+      parameters:
+        - name: slug
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AddTileBody"
+      responses:
+        "200":
+          description: Tile lagt til
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Tile"
+  /upload:
+    post:
+      operationId: uploadBilde
+      tags: [tavler]
+      summary: Last opp bilde
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                file:
+                  type: string
+                  format: binary
+      responses:
+        "200":
+          description: Bilde lastet opp
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UploadResponse"
+  /setningsstarter:
+    post:
+      operationId: getSetningsstarter
+      tags: [tavler]
+      summary: Hent AI-setningsstarter
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SetningsstarterBody"
+      responses:
+        "200":
+          description: Setningsstarter
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SetningsstarterResponse"
 components:
   schemas:
     HealthStatus:
@@ -33,4 +137,133 @@ components:
           type: string
       required:
         - status
-
+    CreateTavleBody:
+      type: object
+      properties:
+        pasientNavn:
+          type: string
+        bildeUrl:
+          type: string
+          nullable: true
+        åpningslinje:
+          type: string
+          nullable: true
+        bursdagDato:
+          type: string
+          nullable: true
+        relasjon:
+          type: string
+          nullable: true
+      required:
+        - pasientNavn
+    CreateTavleResponse:
+      type: object
+      properties:
+        slug:
+          type: string
+        url:
+          type: string
+      required:
+        - slug
+        - url
+    Tile:
+      type: object
+      properties:
+        id:
+          type: string
+        boardSlug:
+          type: string
+        bidragsyterNavn:
+          type: string
+        melding:
+          type: string
+          nullable: true
+        tileType:
+          type: string
+        bildeUrl:
+          type: string
+          nullable: true
+        bildetekst:
+          type: string
+          nullable: true
+        opprettetVed:
+          type: string
+      required:
+        - id
+        - boardSlug
+        - bidragsyterNavn
+        - tileType
+        - opprettetVed
+    TavleMedTiles:
+      type: object
+      properties:
+        slug:
+          type: string
+        pasientNavn:
+          type: string
+        bildeUrl:
+          type: string
+          nullable: true
+        åpningslinje:
+          type: string
+          nullable: true
+        bursdagDato:
+          type: string
+          nullable: true
+        relasjon:
+          type: string
+          nullable: true
+        opprettetVed:
+          type: string
+        tiles:
+          type: array
+          items:
+            $ref: "#/components/schemas/Tile"
+      required:
+        - slug
+        - pasientNavn
+        - opprettetVed
+        - tiles
+    AddTileBody:
+      type: object
+      properties:
+        bidragsyterNavn:
+          type: string
+        melding:
+          type: string
+          nullable: true
+        tileType:
+          type: string
+        bildeUrl:
+          type: string
+          nullable: true
+        bildetekst:
+          type: string
+          nullable: true
+      required:
+        - bidragsyterNavn
+        - tileType
+    UploadResponse:
+      type: object
+      properties:
+        url:
+          type: string
+      required:
+        - url
+    SetningsstarterBody:
+      type: object
+      properties:
+        tileType:
+          type: string
+        pasientNavn:
+          type: string
+      required:
+        - tileType
+        - pasientNavn
+    SetningsstarterResponse:
+      type: object
+      properties:
+        starter:
+          type: string
+      required:
+        - starter
