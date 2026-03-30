@@ -169,7 +169,7 @@ app.use("/api/{*splat}", (_req, res) => {
 const builtDistExists = fs.existsSync(BURSDAGSTAVLE_DIST);
 if (builtDistExists) {
   app.use(express.static(BURSDAGSTAVLE_DIST));
-  app.get("*", (_req, res) => {
+  app.get("/{*path}", (_req, res) => {
     res.sendFile(path.join(BURSDAGSTAVLE_DIST, "index.html"));
   });
 } else if (fs.existsSync(BURSDAGSTAVLE_PUBLIC)) {
