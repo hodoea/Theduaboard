@@ -6,6 +6,7 @@ import { PageWrapper } from "@/components/page-wrapper";
 import { Button } from "@/components/ui/button";
 import { motion, AnimatePresence } from "framer-motion";
 import { cn, getAssetUrl } from "@/lib/utils";
+import { Illustrasjon } from "@/lib/illustrations";
 import { Plus, Maximize2, LayoutGrid, Play } from "lucide-react";
 import type { Tile } from "@workspace/api-client-react";
 
@@ -136,33 +137,51 @@ function TileComponent({ tile }: { tile: Tile }) {
   };
 
   return (
-    <div className={cn("rounded-3xl p-6 sm:p-8 shadow-warm-sm hover:shadow-warm-md transition-shadow duration-700 border", getStyle())}>
-      
-      {tile.tileType === "minne" && tile.bildeUrl && (
-        <div className="mb-6 -mx-2 -mt-2">
-          <div className="rounded-2xl overflow-hidden bg-muted aspect-square">
-            <img src={tile.bildeUrl} alt="Minne" className="w-full h-full object-cover" />
-          </div>
-          {tile.bildetekst && (
-            <p className="mt-4 text-sm font-sans italic text-muted-foreground text-center px-4">
-              "{tile.bildetekst}"
-            </p>
-          )}
-        </div>
-      )}
+    <div
+      className={cn("shadow-warm-sm hover:shadow-warm-md transition-shadow duration-700", getStyle())}
+      style={{
+        background: "white",
+        padding: "16px 16px 64px 16px",
+        borderRadius: "2px",
+        boxShadow: "3px 6px 20px rgba(90,55,35,0.15), 0 2px 6px rgba(90,55,35,0.08)",
+      }}
+    >
+      {/* Polaroid image area */}
+      <div className="w-full overflow-hidden mb-0" style={{ aspectRatio: "1 / 1", background: "#F5EDE4" }}>
+        {tile.bildeUrl ? (
+          <img src={tile.bildeUrl} alt="Minne" className="w-full h-full object-cover" />
+        ) : (
+          <Illustrasjon
+            navn={(tile as any).tileIllustrasjon}
+            className="w-full h-full"
+          />
+        )}
+      </div>
 
-      {tile.tileType === "skål" && (
-        <div className="mb-4 text-3xl opacity-80">🥂</div>
-      )}
-
-      {tile.melding && (
-        <p className="font-sans text-lg text-foreground leading-relaxed whitespace-pre-wrap">
-          {tile.melding}
-        </p>
-      )}
-
-      <div className="mt-8 pt-6 border-t border-muted-foreground/10 text-right">
-        <p className="font-sans italic text-muted-foreground text-lg">
+      {/* Polaroid text strip */}
+      <div className="flex flex-col items-center justify-center pt-3 pb-1">
+        {tile.melding && (
+          <p
+            className="text-center leading-snug"
+            style={{
+              fontFamily: "'Caveat', cursive",
+              fontSize: "17px",
+              color: "#3D3530",
+            }}
+          >
+            {tile.melding}
+          </p>
+        )}
+        <p
+          className="mt-2 text-center"
+          style={{
+            fontFamily: "'Lora', serif",
+            fontStyle: "italic",
+            fontSize: "12px",
+            color: "#8B6B5E",
+            opacity: 0.7,
+          }}
+        >
           — {tile.bidragsyterNavn}
         </p>
       </div>
@@ -250,27 +269,42 @@ function SlideshowMode({ board, onClose }: { board: any, onClose: () => void }) 
             transition={{ duration: 1.2, ease: "easeInOut" }}
             className="w-full max-w-3xl px-6"
           >
-            <div className={cn(
-              "p-10 sm:p-16 rounded-[2rem] shadow-warm-xl border border-white/50",
-              currentTile.tileType === 'minne' ? 'bg-card' : 
-              currentTile.tileType === 'skål' ? 'bg-warm-champagne/40' : 'bg-[#FEFBF7]'
-            )}>
-              {currentTile.tileType === "minne" && currentTile.bildeUrl && (
-                <div className="mb-10 w-full max-h-[40vh] rounded-2xl overflow-hidden mx-auto bg-muted">
-                  <img src={currentTile.bildeUrl} alt="Minne" className="w-full h-full object-contain" />
-                </div>
-              )}
+            <div
+              className="mx-auto shadow-warm-xl"
+              style={{
+                background: "white",
+                padding: "20px 20px 80px 20px",
+                borderRadius: "2px",
+                maxWidth: "380px",
+                boxShadow: "6px 12px 40px rgba(90,55,35,0.2)",
+              }}
+            >
+              {/* Slideshow polaroid image */}
+              <div className="w-full overflow-hidden" style={{ aspectRatio: "1 / 1", background: "#F5EDE4" }}>
+                {currentTile.bildeUrl ? (
+                  <img src={currentTile.bildeUrl} alt="Minne" className="w-full h-full object-cover" />
+                ) : (
+                  <Illustrasjon
+                    navn={(currentTile as any).tileIllustrasjon}
+                    className="w-full h-full"
+                  />
+                )}
+              </div>
 
-              {currentTile.tileType === "skål" && (
-                <div className="mb-6 text-5xl text-center opacity-80">🥂</div>
-              )}
-
-              <p className="font-sans text-2xl sm:text-3xl text-foreground leading-relaxed whitespace-pre-wrap text-center">
-                {currentTile.melding}
-              </p>
-
-              <div className="mt-12 pt-8 border-t border-muted-foreground/10 text-center">
-                <p className="font-sans italic text-muted-foreground text-xl">
+              {/* Slideshow text strip */}
+              <div className="flex flex-col items-center justify-center pt-4">
+                {currentTile.melding && (
+                  <p
+                    className="text-center leading-snug"
+                    style={{ fontFamily: "'Caveat', cursive", fontSize: "22px", color: "#3D3530" }}
+                  >
+                    {currentTile.melding}
+                  </p>
+                )}
+                <p
+                  className="mt-3 text-center"
+                  style={{ fontFamily: "'Lora', serif", fontStyle: "italic", fontSize: "14px", color: "#8B6B5E", opacity: 0.75 }}
+                >
                   — {currentTile.bidragsyterNavn}
                 </p>
               </div>

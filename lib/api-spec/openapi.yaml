@@ -257,6 +257,10 @@ components:
         bildetekst:
           type: string
           nullable: true
+        tileIllustrasjon:
+          type: string
+          nullable: true
+          description: Navn på illustrasjon når ingen bilde er lastet opp
         opprettetVed:
           type: string
       required:
@@ -309,6 +313,9 @@ components:
           type: string
           nullable: true
         bildetekst:
+          type: string
+          nullable: true
+        tileIllustrasjon:
           type: string
           nullable: true
       required:

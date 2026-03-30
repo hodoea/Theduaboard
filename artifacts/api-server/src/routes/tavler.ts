@@ -97,7 +97,7 @@ router.post("/tavler/:slug/tiles", async (req, res) => {
       return;
     }
 
-    const { bidragsyterNavn, melding, tileType, bildeUrl, bildetekst } = req.body;
+    const { bidragsyterNavn, melding, tileType, bildeUrl, bildetekst, tileIllustrasjon } = req.body;
     const tileId = `${req.params.slug}:${Date.now()}`;
     const tile = {
       id: tileId,
@@ -107,6 +107,7 @@ router.post("/tavler/:slug/tiles", async (req, res) => {
       tileType: tileType || "hilsen",
       bildeUrl: bildeUrl || null,
       bildetekst: bildetekst || null,
+      tileIllustrasjon: tileIllustrasjon || null,
       opprettetVed: new Date().toISOString(),
     };
 

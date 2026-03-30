@@ -7,6 +7,14 @@ import { useBursdagstavler, useGetTavle } from "@/hooks/use-bursdag";
 import { getGetTavleQueryKey } from "@workspace/api-client-react";
 import { Camera, CheckCircle2 } from "lucide-react";
 import { motion } from "framer-motion";
+import {
+  BotaniskPlassholder,
+  Illustrasjon,
+  tilfeldigIllustrasjon,
+  type IllustrasjonNavn,
+} from "@/lib/illustrations";
+
+type ImageState = "default" | "uploaded" | "no-image";
 
 export default function Contribute() {
   const [, params] = useRoute("/tavle/:slug/bidra");
@@ -20,8 +28,10 @@ export default function Contribute() {
 
   const [name, setName] = useState("");
   const [message, setMessage] = useState("");
+  const [imageState, setImageState] = useState<ImageState>("default");
   const [imageFile, setImageFile] = useState<File | null>(null);
   const [imagePreview, setImagePreview] = useState<string | null>(null);
+  const [chosenIllustrasjon, setChosenIllustrasjon] = useState<IllustrasjonNavn | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
   const [isGettingAI, setIsGettingAI] = useState(false);
@@ -42,7 +52,14 @@ export default function Contribute() {
       const file = e.target.files[0];
       setImageFile(file);
       setImagePreview(URL.createObjectURL(file));
+      setImageState("uploaded");
     }
+  };
+
+  const handleSkipImage = () => {
+    const illustrasjon = tilfeldigIllustrasjon();
+    setChosenIllustrasjon(illustrasjon);
+    setImageState("no-image");
   };
 
   const handleTextareaFocus = async () => {
@@ -70,7 +87,7 @@ export default function Contribute() {
     setIsSubmitting(true);
     try {
       let bildeUrl: string | null = null;
-      if (imageFile) {
+      if (imageState === "uploaded" && imageFile) {
         bildeUrl = await uploadPhoto(imageFile);
       }
       await addTile.mutateAsync({
@@ -81,6 +98,7 @@ export default function Contribute() {
           tileType: "hilsen",
           bildeUrl,
           bildetekst: null,
+          tileIllustrasjon: imageState === "no-image" ? chosenIllustrasjon : null,
         }
       });
       setIsSuccess(true);
@@ -95,6 +113,8 @@ export default function Contribute() {
     setMessage("");
     setImageFile(null);
     setImagePreview(null);
+    setImageState("default");
+    setChosenIllustrasjon(null);
     setIsSuccess(false);
   };
 
@@ -163,7 +183,6 @@ export default function Contribute() {
         style={{ rotate: "1.3deg" }}
         className="relative mx-auto w-full max-w-sm"
       >
-        {/* Washi tape — top right */}
         <WashiTape />
 
         {/* Polaroid frame */}
@@ -180,7 +199,7 @@ export default function Contribute() {
             className="relative w-full cursor-pointer overflow-hidden group"
             style={{ aspectRatio: "1 / 1", background: "#F5EDE4" }}
           >
-            {imagePreview ? (
+            {imageState === "uploaded" && imagePreview ? (
               <>
                 <img
                   src={imagePreview}
@@ -193,19 +212,26 @@ export default function Contribute() {
                   </span>
                 </div>
               </>
+            ) : imageState === "no-image" && chosenIllustrasjon ? (
+              /* State 3 — chosen illustration, not clickable */
+              <Illustrasjon
+                navn={chosenIllustrasjon}
+                className="absolute inset-0 w-full h-full"
+              />
             ) : (
+              /* State 1 — default botanical placeholder */
               <>
-                <BotanicalPlaceholder />
+                <BotaniskPlassholder className="absolute inset-0 w-full h-full opacity-55" />
                 <div className="absolute inset-0 flex flex-col items-center justify-center gap-2">
-                  <span className="text-[#8B6B5E]/80 font-sans text-sm font-medium tracking-wide">
+                  <span className="text-[#8B6B5E]/75 font-sans text-sm font-medium tracking-wide">
                     Last opp bilde
                   </span>
                 </div>
                 <p
-                  className="absolute bottom-3 left-0 right-0 text-center text-[#8B6B5E]/60"
-                  style={{ fontFamily: "'Lora', serif", fontStyle: "italic", fontSize: "12px" }}
+                  className="absolute bottom-3 left-0 right-0 text-center text-[#8B6B5E]/55"
+                  style={{ fontFamily: "'Lora', serif", fontStyle: "italic", fontSize: "13px" }}
                 >
-                  Trykk for å legge til et bilde
+                  Trykk for å legge til et bilde (valgfritt)
                 </p>
               </>
             )}
@@ -219,7 +245,7 @@ export default function Contribute() {
             className="hidden"
           />
 
-          {/* Polaroid text strip — 80px bottom */}
+          {/* Polaroid text strip */}
           <div
             className="absolute bottom-0 left-0 right-0 flex items-center justify-center"
             style={{ height: "80px", padding: "0 20px" }}
@@ -250,8 +276,21 @@ export default function Contribute() {
         </div>
       </motion.div>
 
-      {/* Submit button — below the polaroid */}
-      <div className="mt-10">
+      {/* "Fortsett uten bilde" link — only shown in state 1 */}
+      {imageState === "default" && (
+        <div className="mt-4 text-center">
+          <button
+            onClick={handleSkipImage}
+            className="text-[#8B6B5E]/60 hover:text-[#8B6B5E]/90 transition-colors"
+            style={{ fontFamily: "'Lora', serif", fontStyle: "italic", fontSize: "13px" }}
+          >
+            Fortsett uten bilde →
+          </button>
+        </div>
+      )}
+
+      {/* Submit button */}
+      <div className={imageState === "default" ? "mt-6" : "mt-10"}>
         <Button
           onClick={handleSubmit}
           disabled={!name.trim() || isSubmitting}
@@ -292,44 +331,6 @@ function WashiTape() {
         ))}
       </div>
     </div>
-  );
-}
-
-function BotanicalPlaceholder() {
-  return (
-    <svg
-      viewBox="0 0 300 300"
-      className="absolute inset-0 w-full h-full"
-      style={{ opacity: 0.55 }}
-      xmlns="http://www.w3.org/2000/svg"
-    >
-      <rect width="300" height="300" fill="#F5EDE4" />
-      {/* Stem */}
-      <path d="M150 260 Q148 200 150 150 Q152 100 148 60" stroke="#8B6B5E" strokeWidth="2" fill="none" strokeLinecap="round" />
-      {/* Left branch */}
-      <path d="M150 180 Q120 160 100 140" stroke="#8B6B5E" strokeWidth="1.5" fill="none" strokeLinecap="round" />
-      {/* Right branch */}
-      <path d="M150 160 Q178 140 198 118" stroke="#8B6B5E" strokeWidth="1.5" fill="none" strokeLinecap="round" />
-      {/* Left leaves */}
-      <ellipse cx="92" cy="132" rx="22" ry="12" fill="#C4A882" opacity="0.7" transform="rotate(-30 92 132)" />
-      <ellipse cx="108" cy="148" rx="18" ry="10" fill="#D4BFA0" opacity="0.6" transform="rotate(-20 108 148)" />
-      {/* Right leaves */}
-      <ellipse cx="204" cy="112" rx="22" ry="11" fill="#C4A882" opacity="0.7" transform="rotate(20 204 112)" />
-      <ellipse cx="185" cy="128" rx="16" ry="9" fill="#D4BFA0" opacity="0.6" transform="rotate(15 185 128)" />
-      {/* Top flower */}
-      <circle cx="150" cy="58" r="18" fill="#E8C8B8" opacity="0.8" />
-      <circle cx="150" cy="58" r="10" fill="#D4A5A0" opacity="0.9" />
-      {/* Small leaf sprouts */}
-      <path d="M150 120 Q130 108 122 96" stroke="#8B6B5E" strokeWidth="1.2" fill="none" strokeLinecap="round" />
-      <ellipse cx="116" cy="90" rx="14" ry="8" fill="#C4A882" opacity="0.6" transform="rotate(-40 116 90)" />
-      <path d="M150 100 Q168 88 174 76" stroke="#8B6B5E" strokeWidth="1.2" fill="none" strokeLinecap="round" />
-      <ellipse cx="178" cy="70" rx="14" ry="8" fill="#C4A882" opacity="0.6" transform="rotate(30 178 70)" />
-      {/* Bottom small leaves */}
-      <path d="M150 220 Q128 212 118 200" stroke="#8B6B5E" strokeWidth="1.2" fill="none" strokeLinecap="round" />
-      <ellipse cx="112" cy="196" rx="16" ry="8" fill="#D4BFA0" opacity="0.55" transform="rotate(-25 112 196)" />
-      <path d="M150 210 Q172 200 182 190" stroke="#8B6B5E" strokeWidth="1.2" fill="none" strokeLinecap="round" />
-      <ellipse cx="186" cy="186" rx="14" ry="8" fill="#D4BFA0" opacity="0.55" transform="rotate(20 186 186)" />
-    </svg>
   );
 }
 

@@ -30,6 +30,8 @@ export interface Tile {
   tileType: string;
   bildeUrl?: string | null;
   bildetekst?: string | null;
+  /** Navn på illustrasjon når ingen bilde er lastet opp */
+  tileIllustrasjon?: string | null;
   opprettetVed: string;
 }
 
@@ -50,6 +52,7 @@ export interface AddTileBody {
   tileType: string;
   bildeUrl?: string | null;
   bildetekst?: string | null;
+  tileIllustrasjon?: string | null;
 }
 
 export interface UploadResponse {

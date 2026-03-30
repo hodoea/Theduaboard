@@ -55,6 +55,10 @@ export const GetTavleResponse = zod.object({
       tileType: zod.string(),
       bildeUrl: zod.string().nullish(),
       bildetekst: zod.string().nullish(),
+      tileIllustrasjon: zod
+        .string()
+        .nullish()
+        .describe("Navn på illustrasjon når ingen bilde er lastet opp"),
       opprettetVed: zod.string(),
     }),
   ),
@@ -73,6 +77,7 @@ export const AddTileBody = zod.object({
   tileType: zod.string(),
   bildeUrl: zod.string().nullish(),
   bildetekst: zod.string().nullish(),
+  tileIllustrasjon: zod.string().nullish(),
 });
 
 export const AddTileResponse = zod.object({
@@ -83,6 +88,10 @@ export const AddTileResponse = zod.object({
   tileType: zod.string(),
   bildeUrl: zod.string().nullish(),
   bildetekst: zod.string().nullish(),
+  tileIllustrasjon: zod
+    .string()
+    .nullish()
+    .describe("Navn på illustrasjon når ingen bilde er lastet opp"),
   opprettetVed: zod.string(),
 });
 
