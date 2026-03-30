@@ -1,0 +1,49 @@
+
+Redesign tile-skjemaet i Bursdagstavle fullstendig som et polaroid-bilde. Her er nøyaktig hvordan det skal se ut og fungere.
+
+Polaroid-designet
+Hele skjemaet skal se ut som ett stort polaroid-bilde sentrert på skjermen.
+Den ytre rammen er hvit eller varm kremhvit med tykk kant — 20px på sidene og toppen, 80px på bunnen akkurat som et ekte polaroid. Svak varm skygge rundt hele polaroidet — ikke kald grå, varm brun undertone. Let rotasjon på polaroidet — maksimalt 1.5 grader — så det føles som om det er lagt på et bord, ikke et digitalt skjema. Legg til et lite washi-tape element øverst til høyre på polaroidet akkurat som referansebildet — en liten brun tape-stripe med hjertemønster.
+
+Inne i polaroidet — bildedelen øverst
+Den øvre firkantede delen av polaroidet er klikk- og trykkbar for bildeopplasting. Dette er ikke en separat opplastingsknapp — hele bildeområdet er opplastingssonen.
+Når ingen bilde er lastet opp viser bildeområdet en varm illustrert plassholder — en enkel botanisk illustrasjon eller et mykt abstrakt mønster i varme dempede farger. Ingen kamera-ikon. En "last opp bilde”-tekst inne i bildeområdet. Og en varm, innbydende illustrasjon som ser ut som om den venter på å bli erstattet av et ekte bilde.
+Et subtilt hint nederst på bildeområdet i Lora Italic dempet liten tekst: "Trykk for å legge til et bilde" — dette forsvinner etter at bilde er lastet opp.
+Når bilde er lastet opp fyller det bildeområdet helt med drag og zoom justering som beskrevet tidligere.
+
+Under bildet — tekstfeltet i polaroid-bunnen
+Den hvite bunnseksjonen av polaroidet — de 80px — inneholder én enkelt tekstlinje som om noen har skrevet på polaroidet med penn.
+Teksten i dette feltet skal se håndskrevet ut. Bruk en håndskrift-inspirert font — Caveat fra Google Fonts er perfekt. Størrelse 18px. Farge varm kull #3D3530.
+Placeholder-teksten i dette feltet lyder nøyaktig: "Trenger du hjelp med ordene? ✨" — dette er altså både placeholder OG den subtile AI-hjelpeteksten i ett. Når brukeren begynner å skrive forsvinner placeholder-teksten og de skriver sin egen melding i samme håndskrift-font.
+Når brukeren trykker på placeholder-teksten "Trenger du hjelp med ordene? ✨" før de begynner å skrive — send POST til /api/setningsstarter og sett returnert setningsstarter inn i feltet. Cursor plasseres på slutten. Ladetilstand er én pulserende støvrose prikk inne i tekstfeltet.
+Tekstfeltet har ingen synlig border, ingen bakgrunnsfarge, ingen padding-box — det ser ut som om man skriver direkte på polaroidet.
+
+Over polaroidet — navn-feltet
+Navn-feltet er ikke inne i polaroidet. Det er over det. Enkelt inputfelt med label "Ditt navn" i Lora Regular. Samme stil som resten av skjemaet — varm kremhvit bakgrunn, avrundede hjørner, støvrose border ved fokus.
+
+Under polaroidet — send-knappen
+"Legg til hilsen" knappen er under polaroidet. Samme stil som nå — varm gull bakgrunn, hvit tekst, full bredde, avrundede hjørner.
+
+Overskriften over skjemaet
+Behold "Skriv en hilsen til [Navn]" i Playfair Display Bold nøyaktig som nå. Behold underteksten under. Ingen endringer på disse.
+
+Hva som fjernes
+Fjern "Hva vil du legge til?" seksjonen med Hilsen, Minne og Skål valgene fullstendig — allerede gjort i forrige endring men bekreft at de er borte.
+Fjern alle separate opplastingsknapper og separate meldingsfelt. Alt er nå inne i eller rundt polaroidet.
+
+Fonter å importere
+Legg til Caveat fra Google Fonts for polaroid-teksten:
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;600&display=swap" rel="stylesheet">
+.polaroid-text-input {
+  font-family: 'Caveat', cursive;
+  font-size: 18px;
+  color: #3D3530;
+  background: transparent;
+  border: none;
+  outline: none;
+  width: 100%;
+  text-align: center;
+}
+
+Ikke endre noe annet
+Ikke endre fargepalett, andre skjermbilder, tavlevisning, slideshow, eller noen annen del av produktet. Kun tile-skjemaet redesignes som polaroid.
