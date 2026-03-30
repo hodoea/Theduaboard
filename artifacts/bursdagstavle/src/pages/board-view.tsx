@@ -9,6 +9,7 @@ import { getAssetUrl } from "@/lib/utils";
 import { Illustrasjon } from "@/lib/illustrations";
 import { Plus, X, LayoutGrid } from "lucide-react";
 import type { Tile } from "@workspace/api-client-react";
+import NotFound from "@/pages/not-found";
 
 const TILE_ROTATIONS = [-1.5, 0.8, -0.5, 1.8, -1.2];
 
@@ -16,10 +17,27 @@ export default function BoardView() {
   const [, params] = useRoute("/tavle/:slug");
   const slug = params?.slug;
   const isMobile = useIsMobile();
-  const { data: board, isLoading } = useGetTavle(slug || "", {
+  const { data: board, isLoading, isError, error } = useGetTavle(slug || "", {
     query: { enabled: !!slug, refetchInterval: 10000, queryKey: getGetTavleQueryKey(slug || "") }
   });
   const [mode, setMode] = useState<"scroll" | "slideshow">("scroll");
+
+  if (isError) {
+    const status = error && typeof error === "object" && "status" in error
+      ? (error as { status: number }).status
+      : 0;
+    if (status === 404) {
+      return <NotFound />;
+    }
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-background text-center px-6">
+        <div>
+          <p className="text-lg font-display text-foreground mb-2">Noe gikk galt</p>
+          <p className="text-muted-foreground font-sans text-sm">Prøv igjen senere.</p>
+        </div>
+      </div>
+    );
+  }
 
   if (isLoading || !board) {
     return (

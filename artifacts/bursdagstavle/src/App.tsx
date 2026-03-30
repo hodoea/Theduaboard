@@ -10,11 +10,26 @@ import BoardView from "@/pages/board-view";
 import Contribute from "@/pages/contribute";
 import NotFound from "@/pages/not-found";
 
+function hasHttpStatus(error: unknown): error is { status: number } {
+  return (
+    typeof error === "object" &&
+    error !== null &&
+    "status" in error &&
+    typeof (error as { status: unknown }).status === "number"
+  );
+}
+
 const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
       refetchOnWindowFocus: false,
       staleTime: 1000 * 60 * 5, // 5 minutes
+      retry: (failureCount, error) => {
+        if (hasHttpStatus(error) && error.status >= 400 && error.status < 500) {
+          return false;
+        }
+        return failureCount < 3;
+      },
     },
   },
 });
