@@ -1,23 +1,8 @@
 import { Router, type IRouter } from "express";
-import multer from "multer";
 import Database from "@replit/database";
-import path from "path";
-import fs from "fs";
 
 const router: IRouter = Router();
 const db = new Database();
-
-const UPLOAD_DIR = path.join("/tmp", "bursdagstavle-uploads");
-if (!fs.existsSync(UPLOAD_DIR)) fs.mkdirSync(UPLOAD_DIR, { recursive: true });
-
-const diskStorage = multer.diskStorage({
-  destination: (_req, _file, cb) => cb(null, UPLOAD_DIR),
-  filename: (_req, file, cb) => {
-    const safe = file.originalname.replace(/[^a-zA-Z0-9._-]/g, "_");
-    cb(null, `${Date.now()}-${safe}`);
-  },
-});
-const upload = multer({ storage: diskStorage, limits: { fileSize: 10 * 1024 * 1024 } });
 
 async function dbGet(key: string): Promise<any> {
   const result = await db.get(key);
@@ -129,44 +114,6 @@ router.post("/tavler/:slug/tiles", async (req, res) => {
   } catch (err) {
     req.log.error({ err }, "Feil ved legging til tile");
     res.status(500).json({ error: "Noe gikk galt" });
-  }
-});
-
-// POST /api/upload - last opp bilde
-router.post("/upload", upload.single("file"), async (req, res) => {
-  try {
-    if (!req.file) {
-      res.status(400).json({ error: "Ingen fil lastet opp" });
-      return;
-    }
-    const url = `/api/images/${encodeURIComponent(req.file.filename)}`;
-    res.json({ url });
-  } catch (err) {
-    req.log.error({ err }, "Feil ved bildeopplasting");
-    res.status(500).json({ error: "Opplasting feilet" });
-  }
-});
-
-// GET /api/images/:filename - server opplastede bilder fra disk
-router.get("/images/:filename", async (req, res) => {
-  try {
-    const filename = path.basename(decodeURIComponent(req.params.filename));
-    const filePath = path.join(UPLOAD_DIR, filename);
-    if (!filename || !fs.existsSync(filePath)) {
-      res.status(404).json({ error: "Bilde ikke funnet" });
-      return;
-    }
-    const ext = filename.split(".").pop()?.toLowerCase() || "jpg";
-    const mimeMap: Record<string, string> = {
-      jpg: "image/jpeg", jpeg: "image/jpeg", png: "image/png",
-      gif: "image/gif", webp: "image/webp",
-    };
-    res.setHeader("Content-Type", mimeMap[ext] || "image/jpeg");
-    res.setHeader("Cache-Control", "public, max-age=86400");
-    fs.createReadStream(filePath).pipe(res);
-  } catch (err) {
-    req.log.error({ err }, "Feil ved bildehenting");
-    res.status(500).json({ error: "Kunne ikke hente bilde" });
   }
 });
 

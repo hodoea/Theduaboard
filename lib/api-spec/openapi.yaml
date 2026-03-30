@@ -12,6 +12,8 @@ tags:
     description: Health operations
   - name: tavler
     description: Tavle operations
+  - name: Storage
+    description: Object storage upload and serving endpoints.
 paths:
   /healthz:
     get:
@@ -88,28 +90,61 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Tile"
-  /upload:
+  /storage/uploads/request-url:
     post:
-      operationId: uploadBilde
-      tags: [tavler]
-      summary: Last opp bilde
+      tags: [Storage]
+      operationId: requestUploadUrl
+      summary: Request a presigned URL for file upload
       requestBody:
         required: true
         content:
-          multipart/form-data:
+          application/json:
             schema:
-              type: object
-              properties:
-                file:
-                  type: string
-                  format: binary
+              $ref: '#/components/schemas/UploadUrlRequest'
       responses:
-        "200":
-          description: Bilde lastet opp
+        '200':
+          description: Presigned upload URL generated.
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/UploadResponse"
+                $ref: '#/components/schemas/UploadUrlResponse'
+        '400':
+          description: Missing or invalid required fields.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '500':
+          description: Failed to generate upload URL.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+  /storage/objects/{objectPath}:
+    get:
+      tags: [Storage]
+      operationId: getStorageObject
+      summary: Serve an uploaded object
+      parameters:
+        - name: objectPath
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Object content.
+          content:
+            '*/*':
+              schema:
+                type: string
+                format: binary
+        '404':
+          description: Object not found.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
   /setningsstarter:
     post:
       operationId: getSetningsstarter
@@ -243,13 +278,35 @@ components:
       required:
         - bidragsyterNavn
         - tileType
-    UploadResponse:
+    UploadUrlRequest:
       type: object
+      required: [name, size, contentType]
       properties:
-        url:
+        name:
           type: string
-      required:
-        - url
+          minLength: 1
+        size:
+          type: integer
+          minimum: 1
+        contentType:
+          type: string
+          minLength: 1
+    UploadUrlResponse:
+      type: object
+      required: [uploadURL, objectPath]
+      properties:
+        uploadURL:
+          type: string
+        objectPath:
+          type: string
+        metadata:
+          $ref: '#/components/schemas/UploadUrlRequest'
+    ErrorEnvelope:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: string
     SetningsstarterBody:
       type: object
       properties:

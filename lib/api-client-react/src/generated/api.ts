@@ -20,13 +20,14 @@ import type {
   AddTileBody,
   CreateTavleBody,
   CreateTavleResponse,
+  ErrorEnvelope,
   HealthStatus,
   SetningsstarterBody,
   SetningsstarterResponse,
   TavleMedTiles,
   Tile,
-  UploadBildeBody,
-  UploadResponse,
+  UploadUrlRequest,
+  UploadUrlResponse,
 } from "./api.schemas";
 
 import { customFetch } from "../custom-fetch";
@@ -373,46 +374,42 @@ export const useAddTile = <
 };
 
 /**
- * @summary Last opp bilde
+ * @summary Request a presigned URL for file upload
  */
-export const getUploadBildeUrl = () => {
-  return `/api/upload`;
+export const getRequestUploadUrlUrl = () => {
+  return `/api/storage/uploads/request-url`;
 };
 
-export const uploadBilde = async (
-  uploadBildeBody: UploadBildeBody,
+export const requestUploadUrl = async (
+  uploadUrlRequest: UploadUrlRequest,
   options?: RequestInit,
-): Promise<UploadResponse> => {
-  const formData = new FormData();
-  if (uploadBildeBody.file !== undefined) {
-    formData.append(`file`, uploadBildeBody.file);
-  }
-
-  return customFetch<UploadResponse>(getUploadBildeUrl(), {
+): Promise<UploadUrlResponse> => {
+  return customFetch<UploadUrlResponse>(getRequestUploadUrlUrl(), {
     ...options,
     method: "POST",
-    body: formData,
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(uploadUrlRequest),
   });
 };
 
-export const getUploadBildeMutationOptions = <
-  TError = ErrorType<unknown>,
+export const getRequestUploadUrlMutationOptions = <
+  TError = ErrorType<ErrorEnvelope>,
   TContext = unknown,
 >(options?: {
   mutation?: UseMutationOptions<
-    Awaited<ReturnType<typeof uploadBilde>>,
+    Awaited<ReturnType<typeof requestUploadUrl>>,
     TError,
-    { data: BodyType<UploadBildeBody> },
+    { data: BodyType<UploadUrlRequest> },
     TContext
   >;
   request?: SecondParameter<typeof customFetch>;
 }): UseMutationOptions<
-  Awaited<ReturnType<typeof uploadBilde>>,
+  Awaited<ReturnType<typeof requestUploadUrl>>,
   TError,
-  { data: BodyType<UploadBildeBody> },
+  { data: BodyType<UploadUrlRequest> },
   TContext
 > => {
-  const mutationKey = ["uploadBilde"];
+  const mutationKey = ["requestUploadUrl"];
   const { mutation: mutationOptions, request: requestOptions } = options
     ? options.mutation &&
       "mutationKey" in options.mutation &&
@@ -422,45 +419,134 @@ export const getUploadBildeMutationOptions = <
     : { mutation: { mutationKey }, request: undefined };
 
   const mutationFn: MutationFunction<
-    Awaited<ReturnType<typeof uploadBilde>>,
-    { data: BodyType<UploadBildeBody> }
+    Awaited<ReturnType<typeof requestUploadUrl>>,
+    { data: BodyType<UploadUrlRequest> }
   > = (props) => {
     const { data } = props ?? {};
 
-    return uploadBilde(data, requestOptions);
+    return requestUploadUrl(data, requestOptions);
   };
 
   return { mutationFn, ...mutationOptions };
 };
 
-export type UploadBildeMutationResult = NonNullable<
-  Awaited<ReturnType<typeof uploadBilde>>
+export type RequestUploadUrlMutationResult = NonNullable<
+  Awaited<ReturnType<typeof requestUploadUrl>>
 >;
-export type UploadBildeMutationBody = BodyType<UploadBildeBody>;
-export type UploadBildeMutationError = ErrorType<unknown>;
+export type RequestUploadUrlMutationBody = BodyType<UploadUrlRequest>;
+export type RequestUploadUrlMutationError = ErrorType<ErrorEnvelope>;
 
 /**
- * @summary Last opp bilde
+ * @summary Request a presigned URL for file upload
  */
-export const useUploadBilde = <
-  TError = ErrorType<unknown>,
+export const useRequestUploadUrl = <
+  TError = ErrorType<ErrorEnvelope>,
   TContext = unknown,
 >(options?: {
   mutation?: UseMutationOptions<
-    Awaited<ReturnType<typeof uploadBilde>>,
+    Awaited<ReturnType<typeof requestUploadUrl>>,
     TError,
-    { data: BodyType<UploadBildeBody> },
+    { data: BodyType<UploadUrlRequest> },
     TContext
   >;
   request?: SecondParameter<typeof customFetch>;
 }): UseMutationResult<
-  Awaited<ReturnType<typeof uploadBilde>>,
+  Awaited<ReturnType<typeof requestUploadUrl>>,
   TError,
-  { data: BodyType<UploadBildeBody> },
+  { data: BodyType<UploadUrlRequest> },
   TContext
 > => {
-  return useMutation(getUploadBildeMutationOptions(options));
+  return useMutation(getRequestUploadUrlMutationOptions(options));
 };
+
+/**
+ * @summary Serve an uploaded object
+ */
+export const getGetStorageObjectUrl = (objectPath: string) => {
+  return `/api/storage/objects/${objectPath}`;
+};
+
+export const getStorageObject = async (
+  objectPath: string,
+  options?: RequestInit,
+): Promise<Blob> => {
+  return customFetch<Blob>(getGetStorageObjectUrl(objectPath), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetStorageObjectQueryKey = (objectPath: string) => {
+  return [`/api/storage/objects/${objectPath}`] as const;
+};
+
+export const getGetStorageObjectQueryOptions = <
+  TData = Awaited<ReturnType<typeof getStorageObject>>,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  objectPath: string,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getStorageObject>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ?? getGetStorageObjectQueryKey(objectPath);
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof getStorageObject>>
+  > = ({ signal }) =>
+    getStorageObject(objectPath, { signal, ...requestOptions });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: !!objectPath,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof getStorageObject>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetStorageObjectQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getStorageObject>>
+>;
+export type GetStorageObjectQueryError = ErrorType<ErrorEnvelope>;
+
+/**
+ * @summary Serve an uploaded object
+ */
+
+export function useGetStorageObject<
+  TData = Awaited<ReturnType<typeof getStorageObject>>,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  objectPath: string,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getStorageObject>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetStorageObjectQueryOptions(objectPath, options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
 
 /**
  * @summary Hent AI-setningsstarter

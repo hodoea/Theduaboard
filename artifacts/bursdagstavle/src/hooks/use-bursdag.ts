@@ -4,7 +4,7 @@ import {
   useCreateTavle,
   useGetTavle,
   useAddTile,
-  useUploadBilde,
+  useRequestUploadUrl,
   useGetSetningsstarter,
   getGetTavleQueryKey,
   type Tile,
@@ -26,8 +26,25 @@ export function useBursdagstavler() {
     },
   });
 
-  const uploadPhoto = useUploadBilde();
+  const requestUploadUrl = useRequestUploadUrl();
   const getAIStarter = useGetSetningsstarter();
+
+  const uploadPhoto = async (file: File): Promise<string | null> => {
+    try {
+      const { uploadURL, objectPath } = await requestUploadUrl.mutateAsync({
+        data: { name: file.name, size: file.size, contentType: file.type },
+      });
+      await fetch(uploadURL, {
+        method: "PUT",
+        body: file,
+        headers: { "Content-Type": file.type },
+      });
+      // objectPath is like /objects/uploads/uuid — prepend /api/storage to get serving URL
+      return `/api/storage${objectPath}`;
+    } catch {
+      return null;
+    }
+  };
 
   return {
     createBoard,

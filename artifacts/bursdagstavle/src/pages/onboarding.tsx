@@ -45,14 +45,9 @@ export default function Onboarding() {
   const handleSubmit = async () => {
     setIsSubmitting(true);
     try {
-      let bildeUrl = null;
+      let bildeUrl: string | null = null;
       if (imageFile) {
-        try {
-          const uploadRes = await uploadPhoto.mutateAsync({ data: { file: imageFile } });
-          bildeUrl = uploadRes.url;
-        } catch {
-          // Continue without image if upload fails
-        }
+        bildeUrl = await uploadPhoto(imageFile);
       }
 
       const res = await createBoard.mutateAsync({

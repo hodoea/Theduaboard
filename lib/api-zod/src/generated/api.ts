@@ -87,14 +87,32 @@ export const AddTileResponse = zod.object({
 });
 
 /**
- * @summary Last opp bilde
+ * @summary Request a presigned URL for file upload
  */
-export const UploadBildeBody = zod.object({
-  file: zod.instanceof(File).optional(),
+
+export const RequestUploadUrlBody = zod.object({
+  name: zod.string().min(1),
+  size: zod.number().min(1),
+  contentType: zod.string().min(1),
 });
 
-export const UploadBildeResponse = zod.object({
-  url: zod.string(),
+export const RequestUploadUrlResponse = zod.object({
+  uploadURL: zod.string(),
+  objectPath: zod.string(),
+  metadata: zod
+    .object({
+      name: zod.string().min(1),
+      size: zod.number().min(1),
+      contentType: zod.string().min(1),
+    })
+    .optional(),
+});
+
+/**
+ * @summary Serve an uploaded object
+ */
+export const GetStorageObjectParams = zod.object({
+  objectPath: zod.coerce.string(),
 });
 
 /**

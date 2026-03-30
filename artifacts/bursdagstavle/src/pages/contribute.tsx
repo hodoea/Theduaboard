@@ -74,14 +74,9 @@ export default function Contribute() {
     if (!name.trim()) return;
     setIsSubmitting(true);
     try {
-      let bildeUrl = null;
+      let bildeUrl: string | null = null;
       if (type === "minne" && imageFile) {
-        try {
-          const uploadRes = await uploadPhoto.mutateAsync({ data: { file: imageFile } });
-          bildeUrl = uploadRes.url;
-        } catch {
-          // Continue without image if upload fails
-        }
+        bildeUrl = await uploadPhoto(imageFile);
       }
 
       await addTile.mutateAsync({
