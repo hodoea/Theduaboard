@@ -410,6 +410,20 @@ export default function Contribute() {
                 style={{ background: "white", minHeight: "200px" }}
                 onClick={() => textareaRef.current?.focus()}
               >
+                {/* Horizontal ruled lines — enough to cover any expansion */}
+                {Array.from({ length: 20 }).map((_, i) => (
+                  <div
+                    key={i}
+                    className="absolute left-3 right-3 pointer-events-none"
+                    style={{
+                      top: `${62 + i * 44}px`,
+                      height: "1px",
+                      background:
+                        "linear-gradient(to right, transparent, rgba(212,165,160,0.55) 15%, rgba(212,165,160,0.65) 50%, rgba(212,165,160,0.55) 85%, transparent)",
+                    }}
+                  />
+                ))}
+
                 {/* Placeholder with blinking cursor */}
                 {!message && !isTextareaFocused && (
                   <div
@@ -461,10 +475,7 @@ export default function Contribute() {
                     fontFamily: "'Caveat', cursive",
                     fontSize: "18px",
                     color: "#3D3530",
-                    backgroundColor: "white",
-                    backgroundImage:
-                      "repeating-linear-gradient(transparent 43px, rgba(200,168,208,0.45) 43px, rgba(200,168,208,0.45) 44px)",
-                    backgroundPosition: "0 62px",
+                    backgroundColor: "transparent",
                     border: "none",
                     outline: "none",
                     resize: "none",
