@@ -318,15 +318,27 @@ export default function Contribute() {
     );
   }
 
+  const navn = board.pasientNavn;
+  const age = (() => {
+    if (!board.bursdagDato) return null;
+    const bday = new Date(board.bursdagDato);
+    if (isNaN(bday.getTime())) return null;
+    const today = new Date();
+    let a = today.getFullYear() - bday.getFullYear();
+    const m = today.getMonth() - bday.getMonth();
+    if (m < 0 || (m === 0 && today.getDate() < bday.getDate())) a--;
+    return a > 0 ? a : null;
+  })();
+
   return (
     <PageWrapper className="py-10 px-4 sm:px-6 max-w-2xl mx-auto w-full bg-background">
       {/* Header */}
       <div className="text-center mb-8 space-y-2">
-        <h1 className="text-4xl font-display text-foreground">
-          Skriv en hilsen til {board.pasientNavn}
+        <h1 className="text-4xl font-display font-bold text-foreground">
+          Hurra! {navn} fyller {age !== null ? `${age} år` : "år"} 🎂
         </h1>
-        <p className="text-muted-foreground font-sans text-base">
-          Legg til et bilde og en melding på polaroidet ditt.
+        <p className="text-muted-foreground text-base" style={{ fontFamily: "'Lora', serif", fontStyle: "italic" }}>
+          Her er en liten hjemmelaget bursdagstavle for {navn} — legg igjen en hilsen eller et bilde sammen med oss, så lager vi en vakker kollasje fra alle som er glad i {navn}.
         </p>
       </div>
 
