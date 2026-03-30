@@ -26,6 +26,8 @@ import type {
   SetningsstarterResponse,
   TavleMedTiles,
   Tile,
+  UploadBildeBody,
+  UploadResponse,
   UploadUrlRequest,
   UploadUrlResponse,
 } from "./api.schemas";
@@ -371,6 +373,94 @@ export const useAddTile = <
   TContext
 > => {
   return useMutation(getAddTileMutationOptions(options));
+};
+
+/**
+ * @summary Last opp bilde til GCS
+ */
+export const getUploadBildeUrl = () => {
+  return `/api/upload`;
+};
+
+export const uploadBilde = async (
+  uploadBildeBody: UploadBildeBody,
+  options?: RequestInit,
+): Promise<UploadResponse> => {
+  const formData = new FormData();
+  formData.append(`file`, uploadBildeBody.file);
+
+  return customFetch<UploadResponse>(getUploadBildeUrl(), {
+    ...options,
+    method: "POST",
+    body: formData,
+  });
+};
+
+export const getUploadBildeMutationOptions = <
+  TError = ErrorType<ErrorEnvelope>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof uploadBilde>>,
+    TError,
+    { data: BodyType<UploadBildeBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof uploadBilde>>,
+  TError,
+  { data: BodyType<UploadBildeBody> },
+  TContext
+> => {
+  const mutationKey = ["uploadBilde"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof uploadBilde>>,
+    { data: BodyType<UploadBildeBody> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return uploadBilde(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type UploadBildeMutationResult = NonNullable<
+  Awaited<ReturnType<typeof uploadBilde>>
+>;
+export type UploadBildeMutationBody = BodyType<UploadBildeBody>;
+export type UploadBildeMutationError = ErrorType<ErrorEnvelope>;
+
+/**
+ * @summary Last opp bilde til GCS
+ */
+export const useUploadBilde = <
+  TError = ErrorType<ErrorEnvelope>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof uploadBilde>>,
+    TError,
+    { data: BodyType<UploadBildeBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof uploadBilde>>,
+  TError,
+  { data: BodyType<UploadBildeBody> },
+  TContext
+> => {
+  return useMutation(getUploadBildeMutationOptions(options));
 };
 
 /**

@@ -1,5 +1,6 @@
 import { Router, type IRouter, type Request, type Response } from "express";
 import { Readable } from "stream";
+import multer from "multer";
 import {
   RequestUploadUrlBody,
   RequestUploadUrlResponse,
@@ -8,6 +9,27 @@ import { ObjectStorageService, ObjectNotFoundError } from "../lib/objectStorage"
 
 const router: IRouter = Router();
 const objectStorageService = new ObjectStorageService();
+const memUpload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 10 * 1024 * 1024 } });
+
+/**
+ * POST /upload
+ *
+ * Receives a file via multipart/form-data, uploads it to GCS,
+ * and returns the serving URL.
+ */
+router.post("/upload", memUpload.single("file"), async (req: Request, res: Response) => {
+  try {
+    if (!req.file) {
+      res.status(400).json({ error: "Ingen fil lastet opp" });
+      return;
+    }
+    const objectPath = await objectStorageService.uploadBuffer(req.file.buffer, req.file.mimetype);
+    res.json({ url: `/api/storage${objectPath}` });
+  } catch (err) {
+    req.log.error({ err }, "Feil ved bildeopplasting");
+    res.status(500).json({ error: "Opplasting feilet" });
+  }
+});
 
 /**
  * POST /storage/uploads/request-url

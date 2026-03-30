@@ -90,6 +90,42 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Tile"
+  /upload:
+    post:
+      operationId: uploadBilde
+      tags: [tavler]
+      summary: Last opp bilde til GCS
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                file:
+                  type: string
+                  format: binary
+              required:
+                - file
+      responses:
+        '200':
+          description: Bilde lastet opp
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UploadResponse'
+        '400':
+          description: Ingen fil lastet opp.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '500':
+          description: Opplasting feilet.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
   /storage/uploads/request-url:
     post:
       tags: [Storage]
@@ -278,6 +314,13 @@ components:
       required:
         - bidragsyterNavn
         - tileType
+    UploadResponse:
+      type: object
+      properties:
+        url:
+          type: string
+      required:
+        - url
     UploadUrlRequest:
       type: object
       required: [name, size, contentType]

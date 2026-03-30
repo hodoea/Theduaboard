@@ -52,6 +52,10 @@ export interface AddTileBody {
   bildetekst?: string | null;
 }
 
+export interface UploadResponse {
+  url: string;
+}
+
 export interface UploadUrlRequest {
   /** @minLength 1 */
   name: string;
@@ -79,3 +83,7 @@ export interface SetningsstarterBody {
 export interface SetningsstarterResponse {
   starter: string;
 }
+
+export type UploadBildeBody = {
+  file: Blob;
+};

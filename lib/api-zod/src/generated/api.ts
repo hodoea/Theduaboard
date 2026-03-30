@@ -87,6 +87,17 @@ export const AddTileResponse = zod.object({
 });
 
 /**
+ * @summary Last opp bilde til GCS
+ */
+export const UploadBildeBody = zod.object({
+  file: zod.instanceof(File),
+});
+
+export const UploadBildeResponse = zod.object({
+  url: zod.string(),
+});
+
+/**
  * @summary Request a presigned URL for file upload
  */
 

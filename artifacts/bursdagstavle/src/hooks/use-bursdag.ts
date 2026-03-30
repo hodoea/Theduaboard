@@ -1,10 +1,8 @@
-// Re-exporting and wrapping hooks to satisfy architecture requirements
-// and add any localized configuration/invalidation logic if needed.
 import {
   useCreateTavle,
   useGetTavle,
   useAddTile,
-  useRequestUploadUrl,
+  useUploadBilde,
   useGetSetningsstarter,
   getGetTavleQueryKey,
   type Tile,
@@ -26,21 +24,13 @@ export function useBursdagstavler() {
     },
   });
 
-  const requestUploadUrl = useRequestUploadUrl();
+  const uploadBilde = useUploadBilde();
   const getAIStarter = useGetSetningsstarter();
 
   const uploadPhoto = async (file: File): Promise<string | null> => {
     try {
-      const { uploadURL, objectPath } = await requestUploadUrl.mutateAsync({
-        data: { name: file.name, size: file.size, contentType: file.type },
-      });
-      await fetch(uploadURL, {
-        method: "PUT",
-        body: file,
-        headers: { "Content-Type": file.type },
-      });
-      // objectPath is like /objects/uploads/uuid — prepend /api/storage to get serving URL
-      return `/api/storage${objectPath}`;
+      const result = await uploadBilde.mutateAsync({ data: { file } });
+      return result.url;
     } catch {
       return null;
     }
@@ -54,5 +44,4 @@ export function useBursdagstavler() {
   };
 }
 
-// Re-export the query hook for direct component usage
 export { useGetTavle };
