@@ -1,8 +1,10 @@
 import { Router, type IRouter } from "express";
 import Database from "@replit/database";
+import { ObjectStorageService } from "../lib/objectStorage";
 
 const router: IRouter = Router();
 const db = new Database();
+const objectStorageService = new ObjectStorageService();
 
 // @replit/database v3 returns Result objects: { ok: true, value } | { ok: false, error }
 async function dbGet(key: string): Promise<any> {
@@ -26,6 +28,25 @@ async function dbList(prefix: string): Promise<string[]> {
   return result.value ?? [];
 }
 
+function normalizeBildeUrl(rawBildeUrl: string | null | undefined): string | null {
+  if (!rawBildeUrl) return null;
+  if (rawBildeUrl.startsWith("/api/storage/objects/")) {
+    return rawBildeUrl;
+  }
+  if (rawBildeUrl.startsWith("/objects/")) {
+    return `/api/storage${rawBildeUrl}`;
+  }
+  try {
+    const normalized = objectStorageService.normalizeObjectEntityPath(rawBildeUrl);
+    if (normalized !== rawBildeUrl && normalized.startsWith("/objects/")) {
+      return `/api/storage${normalized}`;
+    }
+    return normalized;
+  } catch {
+    return rawBildeUrl;
+  }
+}
+
 // POST /api/tavler - opprett tavle
 router.post("/tavler", async (req, res) => {
   try {
@@ -45,7 +66,7 @@ router.post("/tavler", async (req, res) => {
     const board = {
       slug,
       pasientNavn,
-      bildeUrl: bildeUrl || null,
+      bildeUrl: normalizeBildeUrl(bildeUrl),
       åpningslinje: åpningslinje || null,
       bursdagDato: bursdagDato || null,
       relasjon: relasjon || null,
@@ -105,7 +126,7 @@ router.post("/tavler/:slug/tiles", async (req, res) => {
       bidragsyterNavn: bidragsyterNavn || "Anonym",
       melding: melding || null,
       tileType: tileType || "hilsen",
-      bildeUrl: bildeUrl || null,
+      bildeUrl: normalizeBildeUrl(bildeUrl),
       bildetekst: bildetekst || null,
       tileIllustrasjon: tileIllustrasjon || null,
       opprettetVed: new Date().toISOString(),
