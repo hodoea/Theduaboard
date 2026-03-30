@@ -1,0 +1,30 @@
+Add a real Express backend server to this project. Here is exactly what to build.
+
+What this project currently is
+A Vite React frontend with no backend server. Everything is frontend only. I need a real Express server added so boards and tiles can be saved to a database and retrieved later.
+
+Step 1 — Create an Express server file
+Create a new file called server.js in the root of the project. This server has two responsibilities — serve the built React frontend as static files from the dist folder, and expose API endpoints for creating and fetching boards and tiles.
+The server must always listen on the port provided by the PORT environment variable with host 0.0.0.0. Never hardcode the port number. Add a health check endpoint at /health that returns a 200 status so Replit Autoscale can verify the server is running.
+
+Step 2 — Add API endpoints
+Add the following API endpoints to the Express server.
+Create board — POST to /api/boards. Accepts the patient name, photo URL, opening line, birthday date, and age. Generates a unique readable slug from the name. Saves the board to Replit Database. Returns the slug and the full board URL.
+Fetch board — GET to /api/boards/:slug. Fetches the board from Replit Database using the slug. Fetches all tiles linked to that board. Returns the board object with a tiles array sorted by creation time oldest first.
+Add tile — POST to /api/boards/:slug/tiles. Accepts contributor name, message, photo URL, media type, and caption. Saves the tile to Replit Database linked to the board slug. Returns the saved tile object.
+Upload file — POST to /api/upload. Accepts an image or video file. Saves it to Replit Object Storage. Returns the public URL and whether it is an image or video.
+
+Step 3 — Add required dependencies
+Add express, multer, the Replit Database client, and the Replit Object Storage client as production dependencies in package.json. These must be in dependencies not devDependencies so they are available when the server runs in production.
+
+Step 4 — Add start and build scripts
+Add a build script to package.json that compiles the React app using Vite into the dist folder. Add a start script that runs the Express server using node server.js. The server serves the compiled dist folder as static files and handles all API requests. Any URL that is not an API route should return the React index.html file so client side routing works correctly.
+
+Step 5 — Set the deployment run command
+The run command for Replit Autoscale deployment should first build the React app and then start the Express server. These two steps run in sequence — build first, then start.
+
+Step 6 — Connect the frontend to the API
+Update all frontend data fetching in the React app to call the real API endpoints. All API calls must use relative URLs starting with /api/ so they work correctly in both development on Replit and in production on the deployed domain. Remove any mock data or hardcoded placeholder data that was being used while there was no backend.
+
+What must not change
+Do not change any design, colors, fonts, components, animations, or user flows. Only add the backend server and connect the existing frontend to it. The product should look and behave exactly the same as before — the only difference is that boards and tiles are now saved and retrieved from a real database instead of being lost on refresh.

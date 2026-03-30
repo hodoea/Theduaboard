@@ -156,6 +156,10 @@ app.get("/tavle/:slug", async (req, res) => {
   res.status(200).type("html").send(html);
 });
 
+app.get("/health", (_req, res) => {
+  res.status(200).json({ status: "ok" });
+});
+
 app.use("/api", router);
 
 app.use("/api/{*splat}", (_req, res) => {

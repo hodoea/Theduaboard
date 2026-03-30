@@ -11,11 +11,11 @@ if (Number.isNaN(port) || port <= 0) {
   throw new Error(`Invalid PORT value: "${process.env["PORT"]}"`);
 }
 
-app.listen(port, (err) => {
-  if (err) {
-    logger.error({ err }, "Error listening on port");
-    process.exit(1);
-  }
+const server = app.listen(port, "0.0.0.0", () => {
+  logger.info({ port, host: "0.0.0.0" }, "Server started");
+});
 
-  logger.info({ port }, "Server started");
+server.on("error", (err) => {
+  logger.error({ err }, "Error starting server");
+  process.exit(1);
 });
