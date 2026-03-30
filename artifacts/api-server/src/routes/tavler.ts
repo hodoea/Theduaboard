@@ -4,6 +4,7 @@ import Database from "@replit/database";
 const router: IRouter = Router();
 const db = new Database();
 
+// @replit/database v3 returns Result objects: { ok: true, value } | { ok: false, error }
 async function dbGet(key: string): Promise<any> {
   const result = await db.get(key);
   if (!result.ok) return null;
