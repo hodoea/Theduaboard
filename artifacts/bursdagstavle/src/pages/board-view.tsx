@@ -404,39 +404,10 @@ function MobileSlideshowMode({ board, onClose }: { board: any; onClose: () => vo
           </motion.div>
         ) : currentTile ? (
           <motion.div key={currentTile.id} initial={{ opacity: 0, x: 40 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -40 }} transition={{ duration: 0.4, ease: "easeInOut" }}
-            className="flex flex-col items-center px-8 w-full"
+            className="flex items-center justify-center px-8 w-full"
           >
-            {/* Name above polaroid */}
-            <p className="mb-3 text-[#3D3530]/80" style={{ fontFamily: "'Caveat', cursive", fontSize: "22px" }}>
-              {currentTile.bidragsyterNavn}
-            </p>
-
-            {/* Polaroid with rotation + washi tape */}
-            <div className="relative" style={{ transform: `rotate(${tileRotation}deg)`, maxWidth: "280px", width: "100%" }}>
-              {/* Washi tape */}
-              <div className="absolute z-10" style={{ top: "-10px", right: "20px", transform: "rotate(-2deg)" }}>
-                <div style={{ width: "44px", height: "26px", background: "#C4955A", opacity: 0.85, borderRadius: "2px", display: "flex", alignItems: "center", justifyContent: "center", flexWrap: "wrap", gap: "2px", padding: "3px" }}>
-                  {Array.from({ length: 6 }).map((_, i) => <span key={i} style={{ fontSize: "7px", lineHeight: 1, color: "white" }}>♥</span>)}
-                </div>
-              </div>
-
-              {/* Polaroid frame */}
-              <div style={{ background: "white", padding: "14px 14px 64px 14px", borderRadius: "2px", boxShadow: "5px 10px 32px rgba(90,55,35,0.2)" }}>
-                <div className="w-full overflow-hidden" style={{ aspectRatio: "1 / 1", background: "#F5EDE4" }}>
-                  {currentTile.bildeUrl ? (
-                    <img src={currentTile.bildeUrl} alt="Minne" className="w-full h-full object-cover" />
-                  ) : (
-                    <Illustrasjon navn={(currentTile as any).tileIllustrasjon} className="w-full h-full" />
-                  )}
-                </div>
-                <div className="flex flex-col items-center justify-center pt-3">
-                  {currentTile.melding && (
-                    <p className="text-center leading-snug" style={{ fontFamily: "'Caveat', cursive", fontSize: "17px", color: "#3D3530" }}>
-                      {currentTile.melding}
-                    </p>
-                  )}
-                </div>
-              </div>
+            <div style={{ maxWidth: "280px", width: "100%", "--tile-rotate": `${tileRotation}deg` } as React.CSSProperties}>
+              <TileComponent tile={currentTile} />
             </div>
           </motion.div>
         ) : null}
@@ -499,21 +470,11 @@ function DesktopSlideshowMode({ board, onClose }: { board: any; onClose: () => v
             </div>
           </motion.div>
         ) : currentTile ? (
-          <motion.div key={currentTile.id} initial={{ opacity: 0, filter: "blur(10px)" }} animate={{ opacity: 1, filter: "blur(0px)" }} exit={{ opacity: 0, filter: "blur(10px)", position: "absolute" }} transition={{ duration: 1.2, ease: "easeInOut" }} className="w-full max-w-3xl px-6">
-            <div className="mx-auto shadow-warm-xl" style={{ background: "white", padding: "20px 20px 80px 20px", borderRadius: "2px", maxWidth: "380px", boxShadow: "6px 12px 40px rgba(90,55,35,0.2)" }}>
-              <div className="w-full overflow-hidden" style={{ aspectRatio: "1 / 1", background: "#F5EDE4" }}>
-                {currentTile.bildeUrl ? (
-                  <img src={currentTile.bildeUrl} alt="Minne" className="w-full h-full object-cover" />
-                ) : (
-                  <Illustrasjon navn={(currentTile as any).tileIllustrasjon} className="w-full h-full" />
-                )}
-              </div>
-              <div className="flex flex-col items-center justify-center pt-4">
-                {currentTile.melding && (
-                  <p className="text-center leading-snug" style={{ fontFamily: "'Caveat', cursive", fontSize: "22px", color: "#3D3530" }}>{currentTile.melding}</p>
-                )}
-                <p className="mt-3 text-center" style={{ fontFamily: "'Lora', serif", fontStyle: "italic", fontSize: "14px", color: "#8B6B5E", opacity: 0.75 }}>— {currentTile.bidragsyterNavn}</p>
-              </div>
+          <motion.div key={currentTile.id} initial={{ opacity: 0, filter: "blur(10px)" }} animate={{ opacity: 1, filter: "blur(0px)" }} exit={{ opacity: 0, filter: "blur(10px)", position: "absolute" }} transition={{ duration: 1.2, ease: "easeInOut" }}
+            className="flex items-center justify-center px-8 w-full"
+          >
+            <div style={{ maxWidth: "380px", width: "100%" }}>
+              <TileComponent tile={currentTile} />
             </div>
           </motion.div>
         ) : null}
