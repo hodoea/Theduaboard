@@ -121,7 +121,7 @@ const MAX_SENTENCES = 5;
 
 function splitSentences(text: string): string[] {
   return text
-    .split(/(?<=[.!?])\s+/)
+    .split(/(?<=[.!?])(\s+|(?=[A-ZÆØÅ]))/)
     .map(s => s.trim())
     .filter(Boolean);
 }
@@ -167,7 +167,7 @@ function TileMessage({ melding, fontSize = "15px" }: { melding: string; fontSize
 
 function TileComponent({ tile }: { tile: Tile }) {
   return (
-    <div style={{ background: "white", padding: "10px 10px 16px 10px", borderRadius: "2px", transform: "rotate(var(--tile-rotate, 0deg))", boxShadow: "3px 6px 18px rgba(90,55,35,0.14), 0 2px 5px rgba(90,55,35,0.07)" }}>
+    <div style={{ background: "white", padding: "10px 10px 52px 10px", borderRadius: "2px", transform: "rotate(var(--tile-rotate, 0deg))", boxShadow: "3px 6px 18px rgba(90,55,35,0.14), 0 2px 5px rgba(90,55,35,0.07)" }}>
       <div className="w-full overflow-hidden" style={{ aspectRatio: "1 / 1", background: "#F5EDE4" }}>
         {tile.bildeUrl ? (
           <img src={tile.bildeUrl} alt="Minne" className="w-full h-full object-cover" />
