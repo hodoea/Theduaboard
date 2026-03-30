@@ -106,7 +106,7 @@ app.get("/tavle/:slug", async (req, res) => {
 
   const navn = escapeHtml(board.pasientNavn || "deg");
   const title = `${navn}s bursdagstavle 🎂`;
-  const description = `Her er en liten hjemmelaget bursdagstavle for ${navn} — legg igjen en hilsen eller et bilde sammen med oss, så lager vi en vakker kollasje fra alle som er glad i ${navn}.`;
+  const description = `Her er en liten hjemmelaget bursdagstavle for ${navn} — legg igjen en hilsen/bilde, så lager vi en vakker kollasje fra alle som er glad i ${navn}.`;
   const ogUrl = escapeHtml(`${base}/tavle/${slug}`);
   const ogImage = "https://bursdagstavle.replit.app/images/og-thumbnail.png";
 
