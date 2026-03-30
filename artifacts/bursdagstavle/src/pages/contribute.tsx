@@ -1,4 +1,4 @@
-import { useState, useRef, useCallback } from "react";
+import { useState, useRef, useCallback, useEffect } from "react";
 import { useRoute } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -12,20 +12,59 @@ import { ImageCropEditor } from "@/components/image-crop-editor";
 /* ─── Camera frame icon ────────────────────────────────────────────── */
 function CameraIcon() {
   return (
-    <svg viewBox="0 0 72 60" fill="none" xmlns="http://www.w3.org/2000/svg" style={{ width: 56, height: 48 }}>
-      <rect x="6" y="17" width="60" height="39" rx="9" fill="#D4A5A0" fillOpacity="0.18" stroke="#D4A5A0" strokeWidth="2"/>
-      <rect x="24" y="9" width="24" height="12" rx="5" fill="#D4A5A0" fillOpacity="0.22" stroke="#D4A5A0" strokeWidth="1.5"/>
-      <circle cx="36" cy="36" r="12" fill="#D4A5A0" fillOpacity="0.12" stroke="#D4A5A0" strokeWidth="2"/>
-      <circle cx="36" cy="36" r="6" fill="#D4A5A0" fillOpacity="0.32"/>
-      <circle cx="55" cy="23" r="2.5" fill="#D4A5A0" fillOpacity="0.5"/>
+    <svg
+      viewBox="0 0 72 60"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      style={{ width: 56, height: 48 }}
+    >
+      <rect
+        x="6"
+        y="17"
+        width="60"
+        height="39"
+        rx="9"
+        fill="#D4A5A0"
+        fillOpacity="0.18"
+        stroke="#D4A5A0"
+        strokeWidth="2"
+      />
+      <rect
+        x="24"
+        y="9"
+        width="24"
+        height="12"
+        rx="5"
+        fill="#D4A5A0"
+        fillOpacity="0.22"
+        stroke="#D4A5A0"
+        strokeWidth="1.5"
+      />
+      <circle
+        cx="36"
+        cy="36"
+        r="12"
+        fill="#D4A5A0"
+        fillOpacity="0.12"
+        stroke="#D4A5A0"
+        strokeWidth="2"
+      />
+      <circle cx="36" cy="36" r="6" fill="#D4A5A0" fillOpacity="0.32" />
+      <circle cx="55" cy="23" r="2.5" fill="#D4A5A0" fillOpacity="0.5" />
     </svg>
   );
 }
 
 /* ─── AI starter dropdown ──────────────────────────────────────────── */
 function StarterDropdown({
-  starters, loading, onSelect,
-}: { starters: string[]; loading: boolean; onSelect: (s: string) => void }) {
+  starters,
+  loading,
+  onSelect,
+}: {
+  starters: string[];
+  loading: boolean;
+  onSelect: (s: string) => void;
+}) {
   return (
     <motion.div
       initial={{ opacity: 0, y: 6 }}
@@ -33,12 +72,23 @@ function StarterDropdown({
       exit={{ opacity: 0, y: 6 }}
       transition={{ duration: 0.2 }}
       className="absolute bottom-full left-2 right-2 mb-2 bg-white rounded-xl overflow-hidden z-20"
-      style={{ boxShadow: "0 4px 24px rgba(90,55,35,0.12), 0 1px 6px rgba(90,55,35,0.08)", border: "1px solid rgba(212,165,160,0.25)" }}
+      style={{
+        boxShadow:
+          "0 4px 24px rgba(90,55,35,0.12), 0 1px 6px rgba(90,55,35,0.08)",
+        border: "1px solid rgba(212,165,160,0.25)",
+      }}
     >
       {loading ? (
         <div className="flex items-center justify-center py-6 gap-2">
-          {[0, 1, 2].map(i => (
-            <motion.div key={i} style={{ width: 7, height: 7, borderRadius: "50%", background: "#D4A5A0" }}
+          {[0, 1, 2].map((i) => (
+            <motion.div
+              key={i}
+              style={{
+                width: 7,
+                height: 7,
+                borderRadius: "50%",
+                background: "#D4A5A0",
+              }}
               animate={{ scale: [1, 1.5, 1], opacity: [0.4, 1, 0.4] }}
               transition={{ duration: 1, repeat: Infinity, delay: i * 0.2 }}
             />
@@ -46,9 +96,19 @@ function StarterDropdown({
         </div>
       ) : (
         starters.map((s, i) => (
-          <button key={i} onClick={() => onSelect(s + " ")}
+          <button
+            key={i}
+            onClick={() => onSelect(s + " ")}
             className="w-full text-left px-4 py-2.5 hover:bg-[#FAF4F2] transition-colors"
-            style={{ fontFamily: "'Caveat', cursive", fontSize: "16px", color: "#3D3530", borderBottom: i < starters.length - 1 ? "1px solid rgba(212,165,160,0.18)" : "none" }}
+            style={{
+              fontFamily: "'Caveat', cursive",
+              fontSize: "16px",
+              color: "#3D3530",
+              borderBottom:
+                i < starters.length - 1
+                  ? "1px solid rgba(212,165,160,0.18)"
+                  : "none",
+            }}
           >
             {s}
           </button>
@@ -58,32 +118,47 @@ function StarterDropdown({
   );
 }
 
+const FIXED_STARTERS = [
+  "💛 Hvis jeg måtte beskrive deg i ett øyeblikk ville det være...",
+  "🎈 Det morsomste minnet jeg har med deg er...",
+  "💐 På denne spesielle dagen vil jeg at du skal vite at...",
+];
+
 /* ─── Main component ───────────────────────────────────────────────── */
 export default function Contribute() {
   const [, params] = useRoute("/tavle/:slug/bidra");
   const slug = params?.slug;
 
   const { data: board, isLoading: boardLoading } = useGetTavle(slug || "", {
-    query: { enabled: !!slug, queryKey: getGetTavleQueryKey(slug || "") }
+    query: { enabled: !!slug, queryKey: getGetTavleQueryKey(slug || "") },
   });
 
-  const { addTile, uploadPhoto, getAIStarter } = useBursdagstavler();
+  const { addTile, uploadPhoto } = useBursdagstavler();
 
   const [name, setName] = useState("");
   const [message, setMessage] = useState("");
   const [isTextareaFocused, setIsTextareaFocused] = useState(false);
-  const [imageState, setImageState] = useState<"default" | "uploaded">("default");
+  const [imageState, setImageState] = useState<"default" | "uploaded">(
+    "default",
+  );
   const [imageFile, setImageFile] = useState<File | null>(null);
   const [imagePreview, setImagePreview] = useState<string | null>(null);
   const [editingSrc, setEditingSrc] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
   const [showStarters, setShowStarters] = useState(false);
-  const [starters, setStarters] = useState<string[]>([]);
-  const [loadingStarters, setLoadingStarters] = useState(false);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
+
+  const autoResize = useCallback(() => {
+    const el = textareaRef.current;
+    if (!el) return;
+    el.style.height = "auto";
+    el.style.height = el.scrollHeight + "px";
+  }, []);
+
+  useEffect(() => { autoResize(); }, [message, autoResize]);
 
   if (boardLoading || !board) {
     return (
@@ -111,25 +186,12 @@ export default function Contribute() {
     setImageState("uploaded");
   };
 
-  const handleShowStarters = async () => {
-    if (showStarters) { setShowStarters(false); return; }
-    setShowStarters(true);
-    if (starters.length > 0) return;
-    setLoadingStarters(true);
-    try {
-      const results = await Promise.all(
-        Array.from({ length: 4 }, () =>
-          getAIStarter.mutateAsync({ data: { tileType: "hilsen", pasientNavn: board.pasientNavn } })
-        )
-      );
-      setStarters(results.map(r => r.starter));
-    } catch { } finally {
-      setLoadingStarters(false);
-    }
+  const handleShowStarters = () => {
+    setShowStarters(s => !s);
   };
 
   const handleSelectStarter = (s: string) => {
-    setMessage(s);
+    setMessage(prev => prev + (prev.trim() ? " " : "") + s);
     setShowStarters(false);
     setTimeout(() => {
       if (textareaRef.current) {
@@ -157,7 +219,7 @@ export default function Contribute() {
           bildeUrl,
           bildetekst: null,
           tileIllustrasjon: null,
-        }
+        },
       });
       setIsSuccess(true);
     } catch (error) {
@@ -175,7 +237,6 @@ export default function Contribute() {
     setEditingSrc(null);
     setIsSuccess(false);
     setShowStarters(false);
-    setStarters([]);
   };
 
   if (isSuccess) {
@@ -192,11 +253,22 @@ export default function Contribute() {
           </div>
           <h2 className="text-4xl font-display">Din hilsen er lagt til!</h2>
           <p className="text-muted-foreground text-lg font-sans">
-            Tusen takk for at du bidrar til å gjøre {board.pasientNavn}s dag spesiell.
+            Tusen takk for at du bidrar til å gjøre {board.pasientNavn}s dag
+            spesiell.
           </p>
           <div className="pt-8 space-y-4">
-            <Button onClick={resetForm} variant="outline" className="w-full">Legg til en ny hilsen</Button>
-            <Button onClick={() => window.location.href = `${import.meta.env.BASE_URL}tavle/${slug}`} variant="ghost" className="w-full">Gå til tavlen</Button>
+            <Button onClick={resetForm} variant="outline" className="w-full">
+              Legg til en ny hilsen
+            </Button>
+            <Button
+              onClick={() =>
+                (window.location.href = `${import.meta.env.BASE_URL}tavle/${slug}`)
+              }
+              variant="ghost"
+              className="w-full"
+            >
+              Gå til tavlen
+            </Button>
           </div>
         </motion.div>
       </PageWrapper>
@@ -205,20 +277,25 @@ export default function Contribute() {
 
   return (
     <PageWrapper className="py-10 px-4 sm:px-6 max-w-2xl mx-auto w-full bg-background">
-
       {/* Header */}
       <div className="text-center mb-8 space-y-2">
-        <h1 className="text-4xl font-display text-foreground">Skriv en hilsen til {board.pasientNavn}</h1>
-        <p className="text-muted-foreground font-sans text-base">Legg til et bilde og en melding på polaroidet ditt.</p>
+        <h1 className="text-4xl font-display text-foreground">
+          Skriv en hilsen til {board.pasientNavn}
+        </h1>
+        <p className="text-muted-foreground font-sans text-base">
+          Legg til et bilde og en melding på polaroidet ditt.
+        </p>
       </div>
 
       {/* Name field */}
       <div className="mb-8 space-y-2">
-        <label className="text-sm font-sans font-medium ml-1 text-foreground/80">Ditt navn</label>
+        <label className="text-sm font-sans font-medium ml-1 text-foreground/80">
+          Ditt navn
+        </label>
         <Input
           placeholder="f.eks. Bestemor"
           value={name}
-          onChange={e => setName(e.target.value)}
+          onChange={(e) => setName(e.target.value)}
           className="rounded-xl border-muted-foreground/30 focus:border-[#D4A5A0] bg-[#FAF8F5]"
         />
       </div>
@@ -250,37 +327,77 @@ export default function Contribute() {
 
           {/* Polaroid frame */}
           <div
-            className="relative bg-white rounded-sm overflow-hidden"
-            style={{ boxShadow: "4px 8px 24px rgba(90,55,35,0.18), 0 2px 8px rgba(90,55,35,0.10)", padding: "16px 16px 20px 16px" }}
+            className="relative bg-white rounded-sm"
+            style={{
+              boxShadow:
+                "4px 8px 24px rgba(90,55,35,0.18), 0 2px 8px rgba(90,55,35,0.10)",
+              padding: "16px 16px 20px 16px",
+            }}
           >
             {/* 60/40 split — column on mobile, row on desktop */}
             <div className="flex flex-col sm:flex-row">
-
               {/* LEFT — 40% image area */}
               <div
                 className="relative w-full sm:w-[40%] flex-shrink-0 overflow-hidden"
-                style={{ background: "#F5EDE4", minHeight: "200px", aspectRatio: "1/1" }}
-                onClick={() => imageState !== "uploaded" && fileInputRef.current?.click()}
+                style={{
+                  background: "#F5EDE4",
+                  minHeight: "200px",
+                  aspectRatio: "1/1",
+                }}
+                onClick={() =>
+                  imageState !== "uploaded" && fileInputRef.current?.click()
+                }
               >
                 {imageState === "uploaded" && imagePreview ? (
                   /* Uploaded image */
                   <div
                     className="absolute inset-0 cursor-pointer group"
-                    onClick={e => { e.stopPropagation(); fileInputRef.current?.click(); }}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      fileInputRef.current?.click();
+                    }}
                   >
-                    <img src={imagePreview} alt="Polaroid" className="w-full h-full object-cover" />
+                    <img
+                      src={imagePreview}
+                      alt="Polaroid"
+                      className="w-full h-full object-cover"
+                    />
                     <div className="absolute inset-0 bg-black/30 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-                      <span className="text-white text-sm" style={{ fontFamily: "'Lora', serif", fontStyle: "italic" }}>Bytt bilde</span>
+                      <span
+                        className="text-white text-sm"
+                        style={{
+                          fontFamily: "'Lora', serif",
+                          fontStyle: "italic",
+                        }}
+                      >
+                        Bytt bilde
+                      </span>
                     </div>
                   </div>
                 ) : (
                   /* Default: camera icon + text */
                   <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 cursor-pointer select-none">
                     <CameraIcon />
-                    <p style={{ fontFamily: "'Lora', serif", fontStyle: "italic", fontSize: "13px", color: "#8B6B5E", opacity: 0.75 }}>
+                    <p
+                      style={{
+                        fontFamily: "'Lora', serif",
+                        fontStyle: "italic",
+                        fontSize: "13px",
+                        color: "#8B6B5E",
+                        opacity: 0.75,
+                      }}
+                    >
                       Last opp bilde
                     </p>
-                    <p style={{ fontFamily: "'Lora', serif", fontStyle: "italic", fontSize: "11px", color: "#8B6B5E", opacity: 0.5 }}>
+                    <p
+                      style={{
+                        fontFamily: "'Lora', serif",
+                        fontStyle: "italic",
+                        fontSize: "11px",
+                        color: "#8B6B5E",
+                        opacity: 0.5,
+                      }}
+                    >
                       (valgfritt)
                     </p>
                   </div>
@@ -289,76 +406,96 @@ export default function Contribute() {
 
               {/* RIGHT — 60% lined text area */}
               <div
-                className="relative w-full sm:w-[60%] overflow-hidden"
+                className="relative w-full sm:w-[60%] flex flex-col"
                 style={{ background: "white", minHeight: "200px" }}
                 onClick={() => textareaRef.current?.focus()}
               >
-                {/* 4 horizontal lines */}
-                {[0, 1, 2, 3].map(i => (
-                  <div
-                    key={i}
-                    className="absolute left-4 right-4"
-                    style={{
-                      top: `${62 + i * 44}px`,
-                      height: "1px",
-                      background: "linear-gradient(to right, transparent, #C8A8D0 15%, #D4A5A0 50%, #C8A8D0 85%, transparent)",
-                      opacity: 0.45,
-                    }}
-                  />
-                ))}
-
                 {/* Placeholder with blinking cursor */}
                 {!message && !isTextareaFocused && (
                   <div
                     className="absolute pointer-events-none"
-                    style={{ top: "26px", left: "16px", right: "16px", textAlign: "center" }}
+                    style={{
+                      top: "26px",
+                      left: "16px",
+                      right: "16px",
+                      textAlign: "center",
+                    }}
                   >
-                    <span style={{ fontFamily: "'Lora', serif", fontStyle: "italic", fontSize: "13px", color: "#8B6B5E", opacity: 0.55 }}>
+                    <span
+                      style={{
+                        fontFamily: "'Lora', serif",
+                        fontStyle: "italic",
+                        fontSize: "13px",
+                        color: "#8B6B5E",
+                        opacity: 0.55,
+                      }}
+                    >
                       Legg igjen en melding...
                     </span>
-                    <span className="blinking-cursor" style={{ marginLeft: "2px", fontFamily: "'Lora', serif", fontSize: "14px", color: "#8B6B5E", opacity: 0.55 }}>|</span>
+                    <span
+                      className="blinking-cursor"
+                      style={{
+                        marginLeft: "2px",
+                        fontFamily: "'Lora', serif",
+                        fontSize: "14px",
+                        color: "#8B6B5E",
+                        opacity: 0.55,
+                      }}
+                    >
+                      |
+                    </span>
                   </div>
                 )}
 
-                {/* Textarea — transparent, overlays lines */}
+                {/* Textarea — auto-expanding, lined paper via CSS background */}
                 <textarea
                   ref={textareaRef}
                   value={message}
-                  onChange={e => setMessage(e.target.value)}
+                  onChange={(e) => { setMessage(e.target.value); autoResize(); }}
                   onFocus={() => setIsTextareaFocused(true)}
                   onBlur={() => setIsTextareaFocused(false)}
-                  rows={4}
                   style={{
-                    position: "absolute",
-                    top: "14px",
-                    left: "12px",
-                    right: "12px",
-                    bottom: "52px",
-                    width: "calc(100% - 24px)",
+                    display: "block",
+                    width: "100%",
+                    minHeight: `${62 + 4 * 44}px`,
                     fontFamily: "'Caveat', cursive",
                     fontSize: "18px",
                     color: "#3D3530",
-                    background: "transparent",
+                    backgroundColor: "white",
+                    backgroundImage:
+                      "repeating-linear-gradient(transparent 43px, rgba(200,168,208,0.45) 43px, rgba(200,168,208,0.45) 44px)",
+                    backgroundPosition: "0 62px",
                     border: "none",
                     outline: "none",
                     resize: "none",
                     lineHeight: "44px",
-                    paddingTop: "24px",
-                    paddingLeft: "4px",
-                    paddingRight: "4px",
+                    paddingTop: "18px",
+                    paddingLeft: "12px",
+                    paddingRight: "12px",
+                    paddingBottom: "16px",
                     overflowY: "hidden",
                   }}
                 />
 
-                {/* AI starters link (below 4th line) */}
+                {/* AI starters link */}
                 <div
-                  className="absolute left-0 right-0"
-                  style={{ bottom: "12px", textAlign: "center" }}
+                  className="relative"
+                  style={{ textAlign: "center", padding: "8px 0 12px" }}
                 >
                   <button
                     type="button"
-                    onClick={e => { e.stopPropagation(); handleShowStarters(); }}
-                    style={{ fontFamily: "'Lora', serif", fontStyle: "italic", fontSize: "13px", color: "#C4955A", textDecoration: "underline", textUnderlineOffset: "3px" }}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      handleShowStarters();
+                    }}
+                    style={{
+                      fontFamily: "'Lora', serif",
+                      fontStyle: "italic",
+                      fontSize: "13px",
+                      color: "#C4955A",
+                      textDecoration: "underline",
+                      textUnderlineOffset: "3px",
+                    }}
                   >
                     Eller finn de første ordene her
                   </button>
@@ -366,8 +503,8 @@ export default function Contribute() {
                   <AnimatePresence>
                     {showStarters && (
                       <StarterDropdown
-                        starters={starters}
-                        loading={loadingStarters}
+                        starters={FIXED_STARTERS}
+                        loading={false}
                         onSelect={handleSelectStarter}
                       />
                     )}
@@ -379,7 +516,13 @@ export default function Contribute() {
         </motion.div>
       )}
 
-      <input type="file" ref={fileInputRef} onChange={handleFileChange} accept="image/*" className="hidden" />
+      <input
+        type="file"
+        ref={fileInputRef}
+        onChange={handleFileChange}
+        accept="image/*"
+        className="hidden"
+      />
 
       {/* Submit */}
       {!editingSrc && (
@@ -400,10 +543,29 @@ export default function Contribute() {
 
 function WashiTape() {
   return (
-    <div className="absolute z-10" style={{ top: "-10px", right: "24px", transform: "rotate(-2deg)" }}>
-      <div style={{ width: "48px", height: "28px", background: "#C4955A", opacity: 0.85, borderRadius: "2px", display: "flex", alignItems: "center", justifyContent: "center", flexWrap: "wrap", gap: "2px", padding: "4px" }}>
+    <div
+      className="absolute z-10"
+      style={{ top: "-10px", right: "24px", transform: "rotate(-2deg)" }}
+    >
+      <div
+        style={{
+          width: "48px",
+          height: "28px",
+          background: "#C4955A",
+          opacity: 0.85,
+          borderRadius: "2px",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          flexWrap: "wrap",
+          gap: "2px",
+          padding: "4px",
+        }}
+      >
         {Array.from({ length: 6 }).map((_, i) => (
-          <span key={i} style={{ fontSize: "8px", lineHeight: 1 }}>♥</span>
+          <span key={i} style={{ fontSize: "8px", lineHeight: 1 }}>
+            ♥
+          </span>
         ))}
       </div>
     </div>

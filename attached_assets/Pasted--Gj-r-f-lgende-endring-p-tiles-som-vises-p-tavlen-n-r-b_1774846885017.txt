@@ -1,0 +1,83 @@
+
+Gjør følgende endring på tiles som vises på tavlen når bidragsyter ikke har lastet opp bilde. Ikke endre noe annet.
+
+Tile uten bilde — nytt design
+Når en tile ikke har noe bilde skal den vises på tavlen med dette designet inspirert av et notat-kort med tape:
+Ytre lag — en lett rotert kremgul bakgrunnskort bak hovedkortet. Rotasjon minus 2 grader. Samme bredde som hovedkortet. Gir dybde og håndlaget følelse.
+Hovedkortet — hvit bakgrunn. Liten rotasjon pluss 1 grad. Varm skygge. Avrundede hjørner 12px. Padding 28px.
+Tape øverst — et lite rektangel sentrert øverst på hovedkortet som ser ut som tape. Brun farge #8B6B47. Bredde 48px høyde 20px. Litt ujevne kanter med border-radius 3px. Posisjonert halvveis utenfor toppen av kortet slik at det ser ut som det holder kortet fast.
+Meldingsteksten — Caveat font 20px varm kull #3D3530. Sentrert eller venstrejustert. Generøs linjehøyde 1.6. Meldingen vises i sin helhet — ingen avkorting. Hvis meldingen er lang ekspanderer kortet nedover.
+Navn under meldingen — bidragsyterens navn i Lora Italic 14px dempet #8B7355. Sentrert. Et lite tankestrek foran: — Bestemor
+
+CSS for dette tile-designet
+.tile-uten-bilde {
+  position: relative;
+  margin: 16px auto;
+}
+
+.tile-uten-bilde::before {
+  content: '';
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  right: -4px;
+  bottom: -4px;
+  background: #F0E6D3;
+  border-radius: 12px;
+  transform: rotate(-2deg);
+  z-index: 0;
+}
+
+.tile-kort {
+  position: relative;
+  background: #FFFFFF;
+  border-radius: 12px;
+  padding: 28px 24px 24px;
+  transform: rotate(1deg);
+  box-shadow: 0px 4px 20px rgba(61, 53, 48, 0.10);
+  z-index: 1;
+}
+
+.tile-tape {
+  position: absolute;
+  top: -10px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 48px;
+  height: 20px;
+  background: #8B6B47;
+  border-radius: 3px;
+  opacity: 0.85;
+  z-index: 2;
+}
+
+.tile-melding {
+  font-family: 'Caveat', cursive;
+  font-size: 20px;
+  color: #3D3530;
+  line-height: 1.6;
+  text-align: left;
+  margin-top: 8px;
+  word-break: break-word;
+}
+
+.tile-navn {
+  font-family: 'Lora', serif;
+  font-style: italic;
+  font-size: 14px;
+  color: #8B7355;
+  text-align: center;
+  margin-top: 16px;
+}
+
+HTML-struktur for tile uten bilde
+<div class="tile-uten-bilde">
+  <div class="tile-kort">
+    <div class="tile-tape"></div>
+    <p class="tile-melding">{{melding}}</p>
+    <p class="tile-navn">— {{navn}}</p>
+  </div>
+</div>
+
+Tiles med bilde forblir uendret
+Polaroid-designet med bilde forblir nøyaktig som det er. Kun tiles uten bilde får dette nye notat-kort designet.
