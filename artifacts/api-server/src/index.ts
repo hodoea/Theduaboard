@@ -1,18 +1,14 @@
 import app from "./app";
 import { logger } from "./lib/logger";
 
-const rawPort = process.env["PORT"];
-
-if (!rawPort) {
-  throw new Error(
-    "PORT environment variable is required but was not provided.",
-  );
+if (!process.env["ANTHROPIC_API_KEY"]) {
+  logger.warn("ANTHROPIC_API_KEY is not set — AI sentence starters will use fallback mode");
 }
 
-const port = Number(rawPort);
+const port = parseInt(process.env["PORT"] || "3000", 10);
 
 if (Number.isNaN(port) || port <= 0) {
-  throw new Error(`Invalid PORT value: "${rawPort}"`);
+  throw new Error(`Invalid PORT value: "${process.env["PORT"]}"`);
 }
 
 app.listen(port, (err) => {
@@ -21,5 +17,5 @@ app.listen(port, (err) => {
     process.exit(1);
   }
 
-  logger.info({ port }, "Server listening");
+  logger.info({ port }, "Server started");
 });
