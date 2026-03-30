@@ -217,7 +217,7 @@ function splitSentences(text: string): string[] {
     .filter(Boolean);
 }
 
-function TileMessage({ melding, fontSize = "15px" }: { melding: string; fontSize?: string }) {
+function TileMessage({ melding, fontSize = "15px", lineHeight }: { melding: string; fontSize?: string; lineHeight?: string }) {
   const [expanded, setExpanded] = useState(false);
   const sentences = splitSentences(melding);
   const needsToggle = sentences.length > MAX_SENTENCES;
@@ -228,13 +228,14 @@ function TileMessage({ melding, fontSize = "15px" }: { melding: string; fontSize
   return (
     <div className="w-full">
       <p
-        className="text-center leading-snug"
+        className="text-center"
         style={{
           fontFamily: "'Caveat', cursive",
           fontSize,
           color: "#3D3530",
           whiteSpace: "pre-wrap",
           overflowWrap: "break-word",
+          lineHeight: lineHeight ?? "1.375",
           ...(expanded ? { maxHeight: "160px", overflowY: "auto" } : {}),
         }}
       >
@@ -256,15 +257,67 @@ function TileMessage({ melding, fontSize = "15px" }: { melding: string; fontSize
   );
 }
 
+function deterministicHash(id: string): number {
+  let h = 0;
+  for (let i = 0; i < id.length; i++) {
+    h = (h * 31 + id.charCodeAt(i)) >>> 0;
+  }
+  return h;
+}
+
+function TextTileComponent({ tile }: { tile: Tile }) {
+  const hash = deterministicHash(tile.id ?? "x");
+  const rotation = -2 + (hash % 400) / 100;
+  const decorType = hash % 3;
+  const colorAlt = (hash >> 4) % 2;
+  const decorColor = colorAlt === 0 ? "#D4A5A0" : "#8FAF8C";
+
+  const HeartDecor = () => (
+    <svg width="16" height="16" viewBox="0 0 18 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M9 14.5C9 14.5 1 9 1 4.5C1 2.5 2.5 1 4.5 1C6 1 7.5 2 9 3.5C10.5 2 12 1 13.5 1C15.5 1 17 2.5 17 4.5C17 9 9 14.5 9 14.5Z" fill={decorColor} opacity="0.85" />
+    </svg>
+  );
+
+  const LeafDecor = () => (
+    <svg width="16" height="16" viewBox="0 0 16 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M8 19C8 19 1 13 1 7C1 3.5 4 1 8 1C12 1 15 3.5 15 7C15 13 8 19 8 19Z" fill={decorColor} opacity="0.8" />
+      <line x1="8" y1="1" x2="8" y2="19" stroke={decorColor} strokeWidth="1" opacity="0.5" />
+    </svg>
+  );
+
+  const SymbolDecor = () => (
+    <span style={{ color: decorColor, fontSize: "16px", opacity: 0.85 }}>♡ ♡</span>
+  );
+
+  const decorators = [HeartDecor, LeafDecor, SymbolDecor];
+  const Decor = decorators[decorType];
+
+  return (
+    <div style={{ width: "100%", transform: `rotate(${rotation}deg)`, padding: "12px 8px 8px 8px", textAlign: "center" }}>
+      <div style={{ marginBottom: "6px" }}>
+        <Decor />
+      </div>
+      {tile.melding && <TileMessage melding={tile.melding} fontSize="22px" lineHeight="1.5" />}
+      <div style={{ marginTop: "10px" }}>
+        <svg width="80" height="8" viewBox="0 0 80 8" fill="none" xmlns="http://www.w3.org/2000/svg" style={{ display: "block", margin: "0 auto 4px auto", opacity: 0.5 }}>
+          <path d="M2 4 Q12 1 22 4 Q32 7 42 4 Q52 1 62 4 Q72 7 78 4" stroke="#8B7355" strokeWidth="1.5" fill="none" strokeLinecap="round" />
+        </svg>
+        <p style={{ fontFamily: "'Caveat', cursive", fontSize: "16px", color: "#8B7355", lineHeight: 1.4 }}>
+          {tile.bidragsyterNavn}
+        </p>
+      </div>
+    </div>
+  );
+}
+
 function TileComponent({ tile }: { tile: Tile }) {
+  if (!tile.bildeUrl) {
+    return <TextTileComponent tile={tile} />;
+  }
   return (
     <div style={{ background: "white", padding: "10px 10px 52px 10px", borderRadius: "2px", transform: "rotate(var(--tile-rotate, 0deg))", boxShadow: "3px 6px 18px rgba(90,55,35,0.14), 0 2px 5px rgba(90,55,35,0.07)" }}>
       <div className="w-full overflow-hidden" style={{ aspectRatio: "1 / 1", background: "#F5EDE4" }}>
-        {tile.bildeUrl ? (
-          <img src={tile.bildeUrl} alt="Minne" className="w-full h-full object-cover" />
-        ) : (
-          <Illustrasjon navn={(tile as any).tileIllustrasjon} className="w-full h-full" />
-        )}
+        <img src={tile.bildeUrl} alt="Minne" className="w-full h-full object-cover" />
       </div>
       <div className="flex flex-col items-center justify-center pt-2">
         {tile.melding && <TileMessage melding={tile.melding} fontSize="15px" />}
