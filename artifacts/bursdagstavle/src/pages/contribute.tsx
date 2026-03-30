@@ -407,7 +407,7 @@ export default function Contribute() {
               {/* RIGHT — 60% lined text area */}
               <div
                 className="relative w-full sm:w-[60%] flex flex-col"
-                style={{ background: "white", minHeight: "200px" }}
+                style={{ background: "white", minHeight: "200px", overflow: "hidden" }}
                 onClick={() => textareaRef.current?.focus()}
               >
                 {/* Horizontal ruled lines — enough to cover any expansion */}
