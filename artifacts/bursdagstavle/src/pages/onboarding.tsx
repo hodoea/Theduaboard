@@ -138,7 +138,7 @@ export default function Onboarding() {
               className="w-full space-y-8"
             >
               <h2 className="text-4xl font-display text-center leading-tight">
-                Hvem feirer <span className="italic text-primary">{name || "vi"}</span>?
+                Hvem skal feires?
               </h2>
               
               <div className="space-y-6 bg-card p-8 rounded-3xl shadow-warm-md border border-white">
