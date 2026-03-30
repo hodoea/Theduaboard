@@ -373,6 +373,35 @@ export default function Contribute() {
                         Bytt bilde
                       </span>
                     </div>
+                    <button
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setImagePreview(null);
+                        setImageState("default");
+                        if (fileInputRef.current) fileInputRef.current.value = "";
+                      }}
+                      style={{
+                        position: "absolute",
+                        top: "8px",
+                        right: "8px",
+                        width: "28px",
+                        height: "28px",
+                        borderRadius: "50%",
+                        background: "#FAF3EC",
+                        border: "none",
+                        cursor: "pointer",
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "center",
+                        padding: 0,
+                      }}
+                      aria-label="Fjern bilde"
+                    >
+                      <svg width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <line x1="2" y1="2" x2="12" y2="12" stroke="#C8A09A" strokeWidth="2" strokeLinecap="round"/>
+                        <line x1="12" y1="2" x2="2" y2="12" stroke="#C8A09A" strokeWidth="2" strokeLinecap="round"/>
+                      </svg>
+                    </button>
                   </div>
                 ) : (
                   /* Default: camera icon + text */
@@ -432,7 +461,7 @@ export default function Contribute() {
                       top: "26px",
                       left: "16px",
                       right: "16px",
-                      textAlign: "center",
+                      textAlign: "left",
                     }}
                   >
                     <span
@@ -485,6 +514,8 @@ export default function Contribute() {
                     paddingRight: "12px",
                     paddingBottom: "16px",
                     overflowY: "hidden",
+                    textAlign: "left",
+                    verticalAlign: "top",
                   }}
                 />
 
