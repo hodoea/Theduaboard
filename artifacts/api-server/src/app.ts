@@ -74,7 +74,7 @@ function normalizeBildeUrl(rawBildeUrl: string): string {
   }
 }
 
-const BURSDAGSTAVLE_DIST = path.resolve(__dirname, "../../bursdagstavle/dist");
+const BURSDAGSTAVLE_DIST = path.resolve(__dirname, "../../bursdagstavle/dist/public");
 const BURSDAGSTAVLE_PUBLIC = path.resolve(__dirname, "../../bursdagstavle/public");
 
 function readBuiltIndexHtml(): string | null {
