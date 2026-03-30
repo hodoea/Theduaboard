@@ -7,6 +7,7 @@ import { useBursdagstavler, useGetTavle, addMineTileId } from "@/hooks/use-bursd
 import { getGetTavleQueryKey } from "@workspace/api-client-react";
 import { CheckCircle2 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
+import { CircularImageEditor, type ImageTransform } from "@/components/circular-image-editor";
 
 
 /* ─── Camera frame icon ────────────────────────────────────────────── */
@@ -143,6 +144,11 @@ export default function Contribute() {
   );
   const [imageFile, setImageFile] = useState<File | null>(null);
   const [imagePreview, setImagePreview] = useState<string | null>(null);
+  const [adjustingSrc, setAdjustingSrc] = useState<string | null>(null);
+  const [adjustingFile, setAdjustingFile] = useState<File | null>(null);
+  const [imageTransform, setImageTransform] = useState<ImageTransform | null>(null);
+  const imageAreaRef = useRef<HTMLDivElement>(null);
+  const [imageAreaSize, setImageAreaSize] = useState(256);
 
   const [nameError, setNameError] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -161,6 +167,12 @@ export default function Contribute() {
 
   useEffect(() => { autoResize(); }, [message, autoResize]);
 
+  useEffect(() => {
+    if (imageAreaRef.current) {
+      setImageAreaSize(imageAreaRef.current.offsetWidth);
+    }
+  }, [imageState]);
+
   if (boardLoading || !board) {
     return (
       <PageWrapper className="items-center justify-center bg-card">
@@ -172,11 +184,25 @@ export default function Contribute() {
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files[0]) {
       const file = e.target.files[0];
-      setImageFile(file);
-      setImagePreview(URL.createObjectURL(file));
-      setImageState("uploaded");
+      setAdjustingSrc(URL.createObjectURL(file));
+      setAdjustingFile(file);
       e.target.value = "";
     }
+  };
+
+  const handleEditorConfirm = (transform: ImageTransform) => {
+    if (!adjustingFile || !adjustingSrc) return;
+    setImageFile(adjustingFile);
+    setImagePreview(adjustingSrc);
+    setImageTransform(transform);
+    setImageState("uploaded");
+    setAdjustingSrc(null);
+    setAdjustingFile(null);
+  };
+
+  const handleEditorCancel = () => {
+    setAdjustingSrc(null);
+    setAdjustingFile(null);
   };
 
   const handleShowStarters = () => {
@@ -234,10 +260,27 @@ export default function Contribute() {
     setImageFile(null);
     setImagePreview(null);
     setImageState("default");
+    setImageTransform(null);
+    setAdjustingSrc(null);
+    setAdjustingFile(null);
     setNameError(false);
     setIsSuccess(false);
     setShowStarters(false);
   };
+
+  if (adjustingSrc) {
+    return (
+      <PageWrapper className="items-center justify-center p-6 bg-card">
+        <CircularImageEditor
+          src={adjustingSrc}
+          onConfirm={handleEditorConfirm}
+          onCancel={handleEditorCancel}
+          size={256}
+          maskType="rectangle"
+        />
+      </PageWrapper>
+    );
+  }
 
   if (isSuccess) {
     return (
@@ -339,6 +382,7 @@ export default function Contribute() {
             <div className="flex flex-col sm:flex-row">
               {/* LEFT — 40% image area */}
               <div
+                ref={imageAreaRef}
                 className="relative w-full sm:w-[40%] flex-shrink-0 overflow-hidden"
                 style={{
                   background: "#F5EDE4",
@@ -361,7 +405,17 @@ export default function Contribute() {
                     <img
                       src={imagePreview}
                       alt="Polaroid"
-                      className="w-full h-full object-cover"
+                      style={imageTransform ? {
+                        position: "absolute",
+                        top: "50%",
+                        left: "50%",
+                        transform: `translate(calc(-50% + ${imageTransform.x * imageAreaSize}px), calc(-50% + ${imageTransform.y * imageAreaSize}px)) scale(${imageTransform.scale})`,
+                        transformOrigin: "center center",
+                        minWidth: "100%",
+                        minHeight: "100%",
+                        objectFit: "contain",
+                      } : undefined}
+                      className={imageTransform ? "" : "w-full h-full object-cover"}
                     />
                     <div className="absolute inset-0 bg-black/30 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
                       <span
@@ -378,6 +432,8 @@ export default function Contribute() {
                       onClick={(e) => {
                         e.stopPropagation();
                         setImagePreview(null);
+                        setImageFile(null);
+                        setImageTransform(null);
                         setImageState("default");
                         if (fileInputRef.current) fileInputRef.current.value = "";
                       }}

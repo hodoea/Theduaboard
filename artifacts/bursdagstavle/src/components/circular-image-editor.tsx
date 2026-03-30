@@ -12,6 +12,7 @@ interface CircularImageEditorProps {
   onConfirm: (transform: ImageTransform) => void;
   onCancel: () => void;
   size?: number;
+  maskType?: "circle" | "rectangle";
 }
 
 export function CircularImageEditor({
@@ -19,6 +20,7 @@ export function CircularImageEditor({
   onConfirm,
   onCancel,
   size = 256,
+  maskType = "circle",
 }: CircularImageEditorProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const imgRef = useRef<HTMLImageElement | null>(null);
@@ -31,6 +33,8 @@ export function CircularImageEditor({
     lastY: 0,
     lastDist: null as number | null,
   });
+
+  const maskRadius = maskType === "circle" ? "50%" : "12px";
 
   useEffect(() => {
     const img = new Image();
@@ -197,14 +201,14 @@ export function CircularImageEditor({
             <img
               src={src}
               alt=""
-              style={{ ...imgStyle, opacity: 0.25 }}
+              style={{ ...imgStyle, opacity: 0.25, borderRadius: maskRadius }}
               draggable={false}
             />
             <div
               style={{
                 position: "absolute",
                 inset: 0,
-                borderRadius: "50%",
+                borderRadius: maskRadius,
                 overflow: "hidden",
               }}
             >
@@ -219,7 +223,7 @@ export function CircularImageEditor({
               style={{
                 position: "absolute",
                 inset: 0,
-                borderRadius: "50%",
+                borderRadius: maskRadius,
                 border: "3px dashed rgba(180,140,110,0.5)",
                 pointerEvents: "none",
               }}
