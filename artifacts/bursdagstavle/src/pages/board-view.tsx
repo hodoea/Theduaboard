@@ -83,22 +83,113 @@ export default function BoardView() {
   );
 }
 
-function BoardHeader({ board }: { board: any }) {
+function getAge(bursdagDato: string | null | undefined): number | null {
+  if (!bursdagDato) return null;
+  const bday = new Date(bursdagDato);
+  if (isNaN(bday.getTime())) return null;
+  const today = new Date();
+  let age = today.getFullYear() - bday.getFullYear();
+  const m = today.getMonth() - bday.getMonth();
+  if (m < 0 || (m === 0 && today.getDate() < bday.getDate())) age--;
+  return age > 0 ? age : null;
+}
+
+function BotanicalLeaf({ mirrored = false }: { mirrored?: boolean }) {
+  const petal = "M 0 0 C -8 -18 -8 -52 0 -76 C 8 -52 8 -18 0 0";
   return (
-    <div className="pt-16 pb-8 text-center px-4 relative">
+    <svg
+      width="120"
+      height="120"
+      viewBox="-60 -100 120 105"
+      style={{ overflow: "visible", display: "block", transform: mirrored ? "scaleX(-1)" : undefined }}
+    >
+      <path d={petal} fill="#C4896A" transform="rotate(-48) scale(1)"    opacity="0.75" />
+      <path d={petal} fill="#D4A898" transform="rotate(-30) scale(1.18)" opacity="0.88" />
+      <path d={petal} fill="#C4896A" transform="rotate(-12) scale(1.25)" opacity="0.82" />
+      <path d={petal} fill="#D4A898" transform="rotate(6)  scale(1.15)" opacity="0.88" />
+      <path d={petal} fill="#C4896A" transform="rotate(22) scale(1.0)"   opacity="0.72" />
+    </svg>
+  );
+}
+
+function BoardHeader({ board }: { board: any }) {
+  const age = getAge(board.bursdagDato);
+  const nameLabel = age !== null ? `${board.pasientNavn} ${age} år` : board.pasientNavn;
+
+  return (
+    <div className="pt-12 pb-8 text-center px-4 relative flex flex-col items-center">
+      {/* Soft glow */}
       <div className="absolute top-0 left-0 w-full h-full overflow-hidden -z-10 opacity-50 pointer-events-none">
         <div className="absolute top-[-50%] left-[20%] w-[60%] h-[150%] rounded-full bg-warm-champagne/40 blur-[120px]" />
       </div>
-      <div className="w-28 h-28 mx-auto rounded-full border-4 border-white shadow-warm-lg overflow-hidden mb-6 relative z-10 bg-card">
-        {board.bildeUrl ? (
-          <img src={board.bildeUrl} alt={board.pasientNavn} className="w-full h-full object-cover" />
-        ) : (
-          <img src={getAssetUrl("images/wreath.png")} alt="Wreath" className="w-full h-full object-cover opacity-80 p-2" />
-        )}
+
+      {/* Circle + leaves composition */}
+      <div
+        className="relative flex items-end justify-center"
+        style={{ width: "clamp(280px, 50vw, 340px)", height: "clamp(180px, 28vw, 220px)" }}
+      >
+        {/* Left botanical leaf */}
+        <div style={{ position: "absolute", left: 0, bottom: 0, zIndex: 4 }}>
+          <BotanicalLeaf />
+        </div>
+
+        {/* Circle photo */}
+        <div
+          className="rounded-full border-4 border-white overflow-hidden bg-card flex-shrink-0"
+          style={{
+            width: "clamp(160px, 22vw, 200px)",
+            height: "clamp(160px, 22vw, 200px)",
+            boxShadow: "0 8px 32px rgba(90,55,35,0.18), 0 2px 8px rgba(90,55,35,0.10)",
+            position: "absolute",
+            left: "50%",
+            transform: "translateX(-50%)",
+            top: 0,
+            zIndex: 10,
+          }}
+        >
+          {board.bildeUrl ? (
+            <img src={board.bildeUrl} alt={board.pasientNavn} className="w-full h-full object-cover" />
+          ) : (
+            <img src={getAssetUrl("images/wreath.png")} alt="Wreath" className="w-full h-full object-cover opacity-80 p-2" />
+          )}
+        </div>
+
+        {/* Right botanical leaf */}
+        <div style={{ position: "absolute", right: 0, bottom: 0, zIndex: 4 }}>
+          <BotanicalLeaf mirrored />
+        </div>
       </div>
-      <h1 className="text-4xl sm:text-6xl font-display text-foreground mb-3">{board.pasientNavn}</h1>
+
+      {/* Name badge — pill with cream background */}
+      <div
+        style={{
+          marginTop: "10px",
+          background: "#FFF3E0",
+          borderRadius: "32px",
+          padding: "8px 28px",
+          display: "inline-block",
+          position: "relative",
+          zIndex: 20,
+        }}
+      >
+        <span
+          style={{
+            fontFamily: "'Playfair Display', serif",
+            fontStyle: "italic",
+            fontWeight: 700,
+            fontSize: "clamp(26px, 5vw, 42px)",
+            color: "#C4896A",
+            whiteSpace: "nowrap",
+          }}
+        >
+          {nameLabel}
+        </span>
+      </div>
+
       {board.åpningslinje && (
-        <p className="font-sans italic text-lg text-muted-foreground max-w-lg mx-auto leading-relaxed">"{board.åpningslinje}"</p>
+        <p className="font-sans italic text-base text-muted-foreground max-w-lg mx-auto leading-relaxed mt-4">
+          "{board.åpningslinje}"
+        </p>
       )}
     </div>
   );
