@@ -8,7 +8,45 @@ import {
   type Tile,
   type AddTileBody,
 } from "@workspace/api-client-react";
-import { useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+
+const LOCAL_STORAGE_KEY = "bursdagstavle_mine_tiles";
+
+export function getMineTileIds(): string[] {
+  try {
+    const raw = localStorage.getItem(LOCAL_STORAGE_KEY);
+    return raw ? JSON.parse(raw) : [];
+  } catch {
+    return [];
+  }
+}
+
+export function addMineTileId(id: string): void {
+  try {
+    const existing = getMineTileIds();
+    if (!existing.includes(id)) {
+      localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify([...existing, id]));
+    }
+  } catch {
+  }
+}
+
+export function removeMineTileId(id: string): void {
+  try {
+    const existing = getMineTileIds();
+    localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(existing.filter((i: string) => i !== id)));
+  } catch {
+  }
+}
+
+async function apiFetch<T>(url: string, options: RequestInit): Promise<T> {
+  const res = await fetch(url, options);
+  if (!res.ok) {
+    const body = await res.json().catch(() => ({}));
+    throw new Error(body.error ?? `HTTP ${res.status}`);
+  }
+  return res.json() as Promise<T>;
+}
 
 export function useBursdagstavler() {
   const queryClient = useQueryClient();
@@ -21,6 +59,39 @@ export function useBursdagstavler() {
           queryKey: getGetTavleQueryKey(variables.slug),
         });
       },
+    },
+  });
+
+  const updateTile = useMutation({
+    mutationFn: async ({
+      slug,
+      tileId,
+      data,
+    }: {
+      slug: string;
+      tileId: string;
+      data: { melding?: string | null; bildeUrl?: string | null; bidragsyterNavn?: string };
+    }) => {
+      return apiFetch<Tile>(`/api/tavler/${slug}/tiles/${encodeURIComponent(tileId)}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data),
+      });
+    },
+    onSuccess: (_result: Tile, variables: { slug: string; tileId: string }) => {
+      queryClient.invalidateQueries({ queryKey: getGetTavleQueryKey(variables.slug) });
+    },
+  });
+
+  const deleteTile = useMutation({
+    mutationFn: async ({ slug, tileId }: { slug: string; tileId: string }) => {
+      return apiFetch<{ ok: boolean }>(`/api/tavler/${slug}/tiles/${encodeURIComponent(tileId)}`, {
+        method: "DELETE",
+      });
+    },
+    onSuccess: (_result: unknown, variables: { slug: string; tileId: string }) => {
+      removeMineTileId(variables.tileId);
+      queryClient.invalidateQueries({ queryKey: getGetTavleQueryKey(variables.slug) });
     },
   });
 
@@ -39,6 +110,8 @@ export function useBursdagstavler() {
   return {
     createBoard,
     addTile,
+    updateTile,
+    deleteTile,
     uploadPhoto,
     getAIStarter,
   };

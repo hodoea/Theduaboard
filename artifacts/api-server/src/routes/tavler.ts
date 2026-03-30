@@ -140,6 +140,50 @@ router.post("/tavler/:slug/tiles", async (req, res) => {
   }
 });
 
+// PUT /api/tavler/:slug/tiles/:tileId - oppdater tile
+router.put("/tavler/:slug/tiles/:tileId", async (req, res) => {
+  try {
+    const { slug, tileId } = req.params;
+    const existing = await dbGet(`tile:${tileId}`);
+    if (!existing || existing.boardSlug !== slug) {
+      res.status(404).json({ error: "Tile ikke funnet" });
+      return;
+    }
+
+    const { melding, bildeUrl, bidragsyterNavn } = req.body;
+    const updated = {
+      ...existing,
+      melding: melding !== undefined ? (melding || null) : existing.melding,
+      bildeUrl: bildeUrl !== undefined ? normalizeBildeUrl(bildeUrl) : existing.bildeUrl,
+      bidragsyterNavn: bidragsyterNavn !== undefined ? (bidragsyterNavn || existing.bidragsyterNavn) : existing.bidragsyterNavn,
+    };
+
+    await dbSet(`tile:${tileId}`, updated);
+    res.json(updated);
+  } catch (err) {
+    req.log.error({ err }, "Feil ved oppdatering av tile");
+    res.status(500).json({ error: "Noe gikk galt" });
+  }
+});
+
+// DELETE /api/tavler/:slug/tiles/:tileId - slett tile
+router.delete("/tavler/:slug/tiles/:tileId", async (req, res) => {
+  try {
+    const { slug, tileId } = req.params;
+    const existing = await dbGet(`tile:${tileId}`);
+    if (!existing || existing.boardSlug !== slug) {
+      res.status(404).json({ error: "Tile ikke funnet" });
+      return;
+    }
+
+    await db.delete(`tile:${tileId}`);
+    res.json({ ok: true });
+  } catch (err) {
+    req.log.error({ err }, "Feil ved sletting av tile");
+    res.status(500).json({ error: "Noe gikk galt" });
+  }
+});
+
 // POST /api/setningsstarter - AI-hjelp for å finne ord
 router.post("/setningsstarter", async (req, res) => {
   const { tileType, pasientNavn } = req.body;

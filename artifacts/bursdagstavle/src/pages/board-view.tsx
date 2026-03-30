@@ -1,13 +1,13 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
 import { useRoute, Link } from "wouter";
-import { useGetTavle } from "@/hooks/use-bursdag";
+import { useGetTavle, useBursdagstavler, getMineTileIds } from "@/hooks/use-bursdag";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { getGetTavleQueryKey } from "@workspace/api-client-react";
 import { Button } from "@/components/ui/button";
 import { motion, AnimatePresence } from "framer-motion";
 import { getAssetUrl } from "@/lib/utils";
 import { Illustrasjon } from "@/lib/illustrations";
-import { Plus, X, LayoutGrid } from "lucide-react";
+import { Plus, X, LayoutGrid, Pencil, Trash2 } from "lucide-react";
 import type { Tile } from "@workspace/api-client-react";
 import NotFound from "@/pages/not-found";
 
@@ -21,6 +21,12 @@ export default function BoardView() {
     query: { enabled: !!slug, refetchInterval: 10000, queryKey: getGetTavleQueryKey(slug || "") }
   });
   const [mode, setMode] = useState<"scroll" | "slideshow">("scroll");
+  const [mineTileIds, setMineTileIds] = useState<string[]>([]);
+  const [editingTile, setEditingTile] = useState<Tile | null>(null);
+
+  useEffect(() => {
+    setMineTileIds(getMineTileIds());
+  }, []);
 
   if (isError) {
     const status = error && typeof error === "object" && "status" in error
@@ -48,6 +54,11 @@ export default function BoardView() {
   }
 
   const hasTiles = board.tiles && board.tiles.length > 0;
+
+  const handleEditClose = () => {
+    setEditingTile(null);
+    setMineTileIds(getMineTileIds());
+  };
 
   return (
     <div className="min-h-screen bg-background relative selection:bg-primary/20">
@@ -82,7 +93,11 @@ export default function BoardView() {
                   <div className="masonry-grid">
                     {board.tiles.map((tile, i) => (
                       <motion.div key={tile.id} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, delay: i * 0.08, ease: "easeOut" }} className="masonry-item">
-                        <TileComponent tile={tile} />
+                        <TileComponent
+                          tile={tile}
+                          isOwn={mineTileIds.includes(tile.id)}
+                          onEdit={() => setEditingTile(tile)}
+                        />
                       </motion.div>
                     ))}
                   </div>
@@ -105,7 +120,282 @@ export default function BoardView() {
           <DesktopSlideshowMode key="slideshow-desktop" board={board} onClose={() => setMode("scroll")} />
         )}
       </AnimatePresence>
+
+      {/* Inline edit panel */}
+      <AnimatePresence>
+        {editingTile && (
+          <EditTilePanel
+            tile={editingTile}
+            slug={slug!}
+            onClose={handleEditClose}
+          />
+        )}
+      </AnimatePresence>
     </div>
+  );
+}
+
+/* ─── Edit Tile Panel ──────────────────────────────────────────── */
+
+function EditTilePanel({ tile, slug, onClose }: { tile: Tile; slug: string; onClose: () => void }) {
+  const { updateTile, deleteTile, uploadPhoto } = useBursdagstavler();
+  const [name, setName] = useState(tile.bidragsyterNavn || "");
+  const [message, setMessage] = useState(tile.melding || "");
+  const [imageFile, setImageFile] = useState<File | null>(null);
+  const [imagePreview, setImagePreview] = useState<string | null>(tile.bildeUrl || null);
+  const [imageClearedUrl, setImageClearedUrl] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
+  const [isDeleting, setIsDeleting] = useState(false);
+  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
+
+  const autoResize = useCallback(() => {
+    const el = textareaRef.current;
+    if (!el) return;
+    el.style.height = "auto";
+    el.style.height = el.scrollHeight + "px";
+  }, []);
+
+  useEffect(() => { autoResize(); }, [message, autoResize]);
+
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (e.target.files && e.target.files[0]) {
+      const file = e.target.files[0];
+      setImageFile(file);
+      setImagePreview(URL.createObjectURL(file));
+      setImageClearedUrl(false);
+      e.target.value = "";
+    }
+  };
+
+  const handleSave = async () => {
+    if (!name.trim()) return;
+    setIsSaving(true);
+    try {
+      let bildeUrl: string | null | undefined = undefined;
+      if (imageFile) {
+        bildeUrl = await uploadPhoto(imageFile);
+      } else if (imageClearedUrl) {
+        bildeUrl = null;
+      }
+      await updateTile.mutateAsync({
+        slug,
+        tileId: tile.id,
+        data: {
+          bidragsyterNavn: name,
+          melding: message || null,
+          ...(bildeUrl !== undefined ? { bildeUrl } : {}),
+        },
+      });
+      onClose();
+    } catch (err) {
+      console.error(err);
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  const handleDelete = async () => {
+    setIsDeleting(true);
+    try {
+      await deleteTile.mutateAsync({ slug, tileId: tile.id });
+      onClose();
+    } catch (err) {
+      console.error(err);
+    } finally {
+      setIsDeleting(false);
+    }
+  };
+
+  return (
+    <motion.div
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      transition={{ duration: 0.25 }}
+      className="fixed inset-0 z-[100] flex items-end sm:items-center justify-center"
+      style={{ background: "rgba(60,40,25,0.45)", backdropFilter: "blur(4px)" }}
+      onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}
+    >
+      <motion.div
+        initial={{ y: 60, opacity: 0 }}
+        animate={{ y: 0, opacity: 1 }}
+        exit={{ y: 60, opacity: 0 }}
+        transition={{ duration: 0.3, ease: "easeOut" }}
+        className="relative bg-[#FAF8F5] w-full max-w-lg rounded-t-3xl sm:rounded-3xl shadow-2xl overflow-hidden"
+        style={{ maxHeight: "92dvh", overflowY: "auto" }}
+        onClick={(e) => e.stopPropagation()}
+      >
+        {/* Header */}
+        <div className="flex items-center justify-between px-6 pt-6 pb-4 border-b border-[#EDE5DC]">
+          <span style={{ fontFamily: "'Playfair Display', serif", fontStyle: "italic", fontSize: "22px", color: "#5A3723" }}>
+            Rediger hilsen
+          </span>
+          <button
+            onClick={onClose}
+            className="w-9 h-9 flex items-center justify-center rounded-full hover:bg-[#EDE5DC] transition-colors"
+          >
+            <X className="w-4 h-4 text-[#8B6B5E]" />
+          </button>
+        </div>
+
+        <div className="px-6 py-5 space-y-5">
+          {/* Name */}
+          <div className="space-y-1.5">
+            <label className="text-sm font-sans font-medium text-foreground/70">Ditt navn</label>
+            <input
+              type="text"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              className="w-full rounded-xl border border-[#D4A5A0]/40 bg-white px-3 py-2.5 text-sm font-sans focus:outline-none focus:border-[#D4A5A0] transition-colors"
+              placeholder="skriv navnet ditt her"
+            />
+          </div>
+
+          {/* Image area */}
+          <div className="space-y-1.5">
+            <label className="text-sm font-sans font-medium text-foreground/70">Bilde (valgfritt)</label>
+            <div
+              className="relative overflow-hidden rounded-xl border border-[#D4A5A0]/30 bg-[#F5EDE4] cursor-pointer"
+              style={{ aspectRatio: "16/7" }}
+              onClick={() => fileInputRef.current?.click()}
+            >
+              {imagePreview && !imageClearedUrl ? (
+                <div className="absolute inset-0 group">
+                  <img src={imagePreview} alt="Bilde" className="w-full h-full object-cover" />
+                  <div className="absolute inset-0 bg-black/30 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                    <span style={{ fontFamily: "'Lora', serif", fontStyle: "italic", fontSize: "13px", color: "white" }}>Bytt bilde</span>
+                  </div>
+                  <button
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setImagePreview(null);
+                      setImageFile(null);
+                      setImageClearedUrl(true);
+                    }}
+                    className="absolute top-2 right-2 w-7 h-7 rounded-full bg-white/90 flex items-center justify-center shadow"
+                    aria-label="Fjern bilde"
+                  >
+                    <X className="w-3.5 h-3.5 text-[#C8A09A]" />
+                  </button>
+                </div>
+              ) : (
+                <div className="absolute inset-0 flex flex-col items-center justify-center gap-1">
+                  <span style={{ fontFamily: "'Lora', serif", fontStyle: "italic", fontSize: "13px", color: "#8B6B5E", opacity: 0.7 }}>
+                    Klikk for å laste opp bilde
+                  </span>
+                </div>
+              )}
+            </div>
+            <input type="file" ref={fileInputRef} onChange={handleFileChange} accept="image/*" className="hidden" />
+          </div>
+
+          {/* Message */}
+          <div className="space-y-1.5">
+            <label className="text-sm font-sans font-medium text-foreground/70">Melding</label>
+            <div
+              className="relative rounded-xl border border-[#D4A5A0]/40 bg-white overflow-hidden"
+              style={{ minHeight: "120px" }}
+              onClick={() => textareaRef.current?.focus()}
+            >
+              {Array.from({ length: 8 }).map((_, i) => (
+                <div
+                  key={i}
+                  className="absolute left-3 right-3 pointer-events-none"
+                  style={{
+                    top: `${44 + i * 34}px`,
+                    height: "1px",
+                    background: "linear-gradient(to right, transparent, rgba(212,165,160,0.45) 15%, rgba(212,165,160,0.55) 50%, rgba(212,165,160,0.45) 85%, transparent)",
+                  }}
+                />
+              ))}
+              <textarea
+                ref={textareaRef}
+                value={message}
+                onChange={(e) => { setMessage(e.target.value); autoResize(); }}
+                style={{
+                  display: "block",
+                  width: "100%",
+                  minHeight: "120px",
+                  fontFamily: "'Caveat', cursive",
+                  fontSize: "18px",
+                  color: "#3D3530",
+                  backgroundColor: "transparent",
+                  border: "none",
+                  outline: "none",
+                  resize: "none",
+                  lineHeight: "34px",
+                  paddingTop: "14px",
+                  paddingLeft: "12px",
+                  paddingRight: "12px",
+                  paddingBottom: "12px",
+                  overflowY: "hidden",
+                }}
+                placeholder="Legg igjen en melding..."
+              />
+            </div>
+          </div>
+
+          {/* Actions */}
+          <div className="flex gap-3 pt-1">
+            <Button
+              onClick={handleSave}
+              disabled={!name.trim() || isSaving}
+              className="flex-1 h-11"
+            >
+              {isSaving ? "Lagrer..." : "Lagre endringer"}
+            </Button>
+            <Button
+              variant="outline"
+              onClick={onClose}
+              className="h-11"
+              disabled={isSaving}
+            >
+              Avbryt
+            </Button>
+          </div>
+
+          {/* Delete section */}
+          <div className="pt-2 border-t border-[#EDE5DC]">
+            {!showDeleteConfirm ? (
+              <button
+                onClick={() => setShowDeleteConfirm(true)}
+                className="flex items-center gap-2 text-sm font-sans text-red-400 hover:text-red-500 transition-colors"
+                style={{ fontFamily: "'Lora', serif", fontStyle: "italic" }}
+              >
+                <Trash2 className="w-4 h-4" />
+                Slett hilsen
+              </button>
+            ) : (
+              <div className="space-y-3">
+                <p className="text-sm font-sans text-foreground/70">Er du sikker? Dette kan ikke angres.</p>
+                <div className="flex gap-3">
+                  <Button
+                    variant="destructive"
+                    onClick={handleDelete}
+                    disabled={isDeleting}
+                    size="sm"
+                    className="h-9"
+                  >
+                    {isDeleting ? "Sletter..." : "Ja, slett"}
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    onClick={() => setShowDeleteConfirm(false)}
+                    size="sm"
+                    className="h-9"
+                    disabled={isDeleting}
+                  >
+                    Avbryt
+                  </Button>
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+      </motion.div>
+    </motion.div>
   );
 }
 
@@ -291,7 +581,36 @@ function deterministicHash(id: string): number {
   return h;
 }
 
-function TextTileComponent({ tile }: { tile: Tile }) {
+function EditButton({ onClick }: { onClick: () => void }) {
+  return (
+    <button
+      onClick={(e) => { e.stopPropagation(); onClick(); }}
+      title="Rediger din hilsen"
+      style={{
+        position: "absolute",
+        top: "6px",
+        right: "6px",
+        width: "26px",
+        height: "26px",
+        borderRadius: "50%",
+        background: "rgba(255,255,255,0.88)",
+        border: "1px solid rgba(212,165,160,0.4)",
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+        cursor: "pointer",
+        zIndex: 10,
+        boxShadow: "0 1px 4px rgba(90,55,35,0.12)",
+        padding: 0,
+      }}
+      aria-label="Rediger hilsen"
+    >
+      <Pencil style={{ width: "11px", height: "11px", color: "#C4896A" }} />
+    </button>
+  );
+}
+
+function TextTileComponent({ tile, isOwn, onEdit }: { tile: Tile; isOwn?: boolean; onEdit?: () => void }) {
   const hash = deterministicHash(tile.id ?? "x");
   const rotation = -2 + (hash % 400) / 100;
   const decorType = hash % 3;
@@ -319,7 +638,8 @@ function TextTileComponent({ tile }: { tile: Tile }) {
   const Decor = decorators[decorType];
 
   return (
-    <div style={{ width: "100%", transform: `rotate(${rotation}deg)`, padding: "12px 8px 8px 8px", textAlign: "center" }}>
+    <div style={{ position: "relative", width: "100%", transform: `rotate(${rotation}deg)`, padding: "12px 8px 8px 8px", textAlign: "center" }}>
+      {isOwn && onEdit && <EditButton onClick={onEdit} />}
       <div style={{ marginBottom: "6px" }}>
         <Decor />
       </div>
@@ -336,12 +656,13 @@ function TextTileComponent({ tile }: { tile: Tile }) {
   );
 }
 
-function TileComponent({ tile }: { tile: Tile }) {
+function TileComponent({ tile, isOwn, onEdit }: { tile: Tile; isOwn?: boolean; onEdit?: () => void }) {
   if (!tile.bildeUrl) {
-    return <TextTileComponent tile={tile} />;
+    return <TextTileComponent tile={tile} isOwn={isOwn} onEdit={onEdit} />;
   }
   return (
-    <div style={{ background: "white", padding: "10px 10px 52px 10px", borderRadius: "2px", transform: "rotate(var(--tile-rotate, 0deg))", boxShadow: "3px 6px 18px rgba(90,55,35,0.14), 0 2px 5px rgba(90,55,35,0.07)" }}>
+    <div style={{ position: "relative", background: "white", padding: "10px 10px 52px 10px", borderRadius: "2px", transform: "rotate(var(--tile-rotate, 0deg))", boxShadow: "3px 6px 18px rgba(90,55,35,0.14), 0 2px 5px rgba(90,55,35,0.07)" }}>
+      {isOwn && onEdit && <EditButton onClick={onEdit} />}
       <div className="w-full overflow-hidden" style={{ aspectRatio: "1 / 1", background: "#F5EDE4" }}>
         <img src={tile.bildeUrl} alt="Minne" className="w-full h-full object-cover" />
       </div>

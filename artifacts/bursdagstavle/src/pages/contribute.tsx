@@ -3,7 +3,7 @@ import { useRoute } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { PageWrapper } from "@/components/page-wrapper";
-import { useBursdagstavler, useGetTavle } from "@/hooks/use-bursdag";
+import { useBursdagstavler, useGetTavle, addMineTileId } from "@/hooks/use-bursdag";
 import { getGetTavleQueryKey } from "@workspace/api-client-react";
 import { CheckCircle2 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
@@ -202,7 +202,7 @@ export default function Contribute() {
       if (imageState === "uploaded" && imageFile) {
         bildeUrl = await uploadPhoto(imageFile);
       }
-      await addTile.mutateAsync({
+      const newTile = await addTile.mutateAsync({
         slug: slug!,
         data: {
           bidragsyterNavn: name,
@@ -213,6 +213,9 @@ export default function Contribute() {
           tileIllustrasjon: null,
         },
       });
+      if (newTile?.id) {
+        addMineTileId(newTile.id);
+      }
       setIsSuccess(true);
     } catch (error) {
       console.error(error);
