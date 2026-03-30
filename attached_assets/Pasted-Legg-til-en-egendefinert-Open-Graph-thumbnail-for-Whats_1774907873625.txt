@@ -1,0 +1,27 @@
+Legg til en egendefinert Open Graph thumbnail for WhatsApp-deling av tavle-lenker. Ikke endre noe annet.
+
+Hva som skal skje
+Når organisatoren deler tavle-lenken på WhatsApp skal forhåndsvisningen vise et spesifikt bilde jeg lager selv i stedet for et auto-generert bilde. Bildet er allerede laget og skal brukes som Open Graph bilde for alle tavler.
+
+Steg 1 — Legg til thumbnail-bildet
+Kopier thumbnail-bildet til /public/images/og-thumbnail.png i Replit-prosjektet. Dette bildet er vedlagt og heter Screenshot_2026-03-30_at_23_55_10.png. Gi det nytt navn til og lagre det som og-thumbnail.png i public/images mappen.
+Bildet må være tilgjengelig på en offentlig URL — https://bursdagstavle.replit.app/images/og-thumbnail.png
+
+Steg 2 — Legg til Open Graph meta-tagger
+På hver tavle-side som serveres fra Express-serveren legg til følgende meta-tagger i head-seksjonen. Disse må genereres server-side slik at WhatsApp kan lese dem når lenken deles.
+Title skal være dynamisk: "[Navn]s Bursdagstavle 🎂"
+Description skal være dynamisk: "Legg til en bursdagshilsen til [Navn]. Tar to minutter — ingen konto nødvendig."
+Image skal alltid peke til den faste thumbnail-URLen: https://bursdagstavle.replit.app/images/og-thumbnail.png
+Image width: 1200
+Image height: 630
+Image type: image/png
+Legg også til Twitter Card meta-tagger med samme verdier slik at bildet vises korrekt på tvers av alle plattformer.
+
+Steg 3 — Server-side rendering av meta-tagger
+Meta-taggene må injiseres server-side i Express før siden sendes til klienten. Client-side React kan ikke generere Open Graph tagger som WhatsApp leser — de må ligge i den initielle HTML-responsen fra serveren.
+I Express-serveren for GET /:slug ruten — hent tavledata fra databasen, bygg en HTML-streng med korrekte meta-tagger i head, og send den tilbake. Resten av React-appen lastes deretter normalt av klienten.
+
+Steg 4 — Test WhatsApp-deling
+Etter deployment — test ved å sende en tavle-lenke på WhatsApp. Forhåndsvisningen skal vise thumbnail-bildet, det dynamiske navnet, og beskrivelsen. Hvis bildet ikke vises umiddelbart — WhatsApp cacher Open Graph data. Bruk https://developers.facebook.com/tools/debug/ og lim inn tavle-URLen for å tvinge en oppdatering av cachen.
+
+Ikke endre noe annet i produktet.

@@ -106,31 +106,28 @@ app.get("/tavle/:slug", async (req, res) => {
 
   const navn = escapeHtml(board.pasientNavn || "deg");
   const title = `${navn}s Bursdagstavle 🎂`;
-  const description = `Legg til en bursdagshilsen og et minne til ${navn}. Tar to minutter — ingen konto nødvendig.`;
+  const description = `Legg til en bursdagshilsen til ${navn}. Tar to minutter — ingen konto nødvendig.`;
   const ogUrl = escapeHtml(`${base}/tavle/${slug}`);
-
-  let ogImage: string;
-  if (board.bildeUrl) {
-    const normalized = normalizeBildeUrl(board.bildeUrl);
-    if (normalized.startsWith("http://") || normalized.startsWith("https://")) {
-      ogImage = escapeHtml(normalized);
-    } else {
-      ogImage = escapeHtml(`${base}${normalized}`);
-    }
-  } else {
-    ogImage = escapeHtml(`${base}/opengraph.jpg`);
-  }
+  const ogImage = "https://bursdagstavle.replit.app/images/og-thumbnail.png";
 
   const builtHtml = readBuiltIndexHtml();
 
-  let html: string;
-  if (builtHtml) {
-    const ogTags = `<title>${title}</title>
+  const ogTags = `<title>${title}</title>
   <meta property="og:title" content="${title}" />
   <meta property="og:description" content="${description}" />
   <meta property="og:image" content="${ogImage}" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:type" content="image/png" />
   <meta property="og:url" content="${ogUrl}" />
-  <meta property="og:type" content="website" />`;
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="${title}" />
+  <meta name="twitter:description" content="${description}" />
+  <meta name="twitter:image" content="${ogImage}" />`;
+
+  let html: string;
+  if (builtHtml) {
     html = builtHtml.replace("<head>", `<head>\n  ${ogTags}`);
   } else {
     const devOrigin = process.env.VITE_DEV_URL || "http://localhost:5173";
@@ -139,12 +136,7 @@ app.get("/tavle/:slug", async (req, res) => {
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1" />
-  <title>${title}</title>
-  <meta property="og:title" content="${title}" />
-  <meta property="og:description" content="${description}" />
-  <meta property="og:image" content="${ogImage}" />
-  <meta property="og:url" content="${ogUrl}" />
-  <meta property="og:type" content="website" />
+  ${ogTags}
 </head>
 <body>
   <div id="root"></div>
