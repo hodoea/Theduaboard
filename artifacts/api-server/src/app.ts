@@ -105,17 +105,7 @@ app.get("/tavle/:slug", async (req, res) => {
   }
 
   const navn = escapeHtml(board.pasientNavn || "deg");
-  const age = (() => {
-    if (!board.bursdagDato) return null;
-    const bday = new Date(board.bursdagDato);
-    if (isNaN(bday.getTime())) return null;
-    const today = new Date();
-    let a = today.getFullYear() - bday.getFullYear();
-    const m = today.getMonth() - bday.getMonth();
-    if (m < 0 || (m === 0 && today.getDate() < bday.getDate())) a--;
-    return a > 0 ? a : null;
-  })();
-  const title = age !== null ? `Hurra! ${navn} fyller ${age} år 🎂` : `Hurra! ${navn} har bursdag 🎂`;
+  const title = `${navn}s bursdagstavle 🎂`;
   const description = `Her er en liten hjemmelaget bursdagstavle for ${navn} — legg igjen en hilsen eller et bilde sammen med oss, så lager vi en vakker kollasje fra alle som er glad i ${navn}.`;
   const ogUrl = escapeHtml(`${base}/tavle/${slug}`);
   const ogImage = "https://bursdagstavle.replit.app/images/og-thumbnail.png";

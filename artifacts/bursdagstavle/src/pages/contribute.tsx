@@ -319,16 +319,7 @@ export default function Contribute() {
   }
 
   const navn = board.pasientNavn;
-  const age = (() => {
-    if (!board.bursdagDato) return null;
-    const bday = new Date(board.bursdagDato);
-    if (isNaN(bday.getTime())) return null;
-    const today = new Date();
-    let a = today.getFullYear() - bday.getFullYear();
-    const m = today.getMonth() - bday.getMonth();
-    if (m < 0 || (m === 0 && today.getDate() < bday.getDate())) a--;
-    return a > 0 ? a : null;
-  })();
+  const age: number | null = board.alder ?? null;
 
   return (
     <PageWrapper className="py-10 px-4 sm:px-6 max-w-2xl mx-auto w-full bg-background">

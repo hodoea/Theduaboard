@@ -17,6 +17,7 @@ export interface BildeJustering {
 
 export interface CreateTavleBody {
   pasientNavn: string;
+  alder?: number | null;
   bildeUrl?: string | null;
   bildejustering?: BildeJustering | null;
   åpningslinje?: string | null;
@@ -45,6 +46,7 @@ export interface Tile {
 export interface TavleMedTiles {
   slug: string;
   pasientNavn: string;
+  alder?: number | null;
   bildeUrl?: string | null;
   bildejustering?: BildeJustering | null;
   åpningslinje?: string | null;

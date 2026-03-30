@@ -226,6 +226,9 @@ components:
       properties:
         pasientNavn:
           type: string
+        alder:
+          type: integer
+          nullable: true
         bildeUrl:
           type: string
           nullable: true
@@ -292,6 +295,9 @@ components:
           type: string
         pasientNavn:
           type: string
+        alder:
+          type: integer
+          nullable: true
         bildeUrl:
           type: string
           nullable: true

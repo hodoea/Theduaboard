@@ -17,6 +17,7 @@ export default function Onboarding() {
   const { createBoard, uploadPhoto } = useBursdagstavler();
   
   const [name, setName] = useState("");
+  const [alder, setAlder] = useState<string>("");
   const [imageFile, setImageFile] = useState<File | null>(null);
   const [imagePreview, setImagePreview] = useState<string | null>(null);
   const [adjustingSrc, setAdjustingSrc] = useState<string | null>(null);
@@ -69,9 +70,11 @@ export default function Onboarding() {
         bildeUrl = await uploadPhoto(imageFile);
       }
 
+      const alderVal = alder.trim() !== "" ? parseInt(alder, 10) : undefined;
       const res = await createBoard.mutateAsync({
         data: {
           pasientNavn: name,
+          alder: alderVal ?? null,
           bildeUrl,
           bildejustering: imageTransform ?? undefined,
           åpningslinje: openingLine || null,
@@ -160,6 +163,18 @@ export default function Onboarding() {
                     placeholder="f.eks. Henrik" 
                     value={name} 
                     onChange={e => setName(e.target.value)} 
+                    className="text-lg"
+                  />
+                </div>
+                <div className="space-y-2">
+                  <label className="text-sm font-medium text-foreground ml-2">Hvor mange år fyller de?</label>
+                  <Input
+                    type="number"
+                    placeholder="f.eks. 30"
+                    min={1}
+                    max={120}
+                    value={alder}
+                    onChange={e => setAlder(e.target.value)}
                     className="text-lg"
                   />
                 </div>

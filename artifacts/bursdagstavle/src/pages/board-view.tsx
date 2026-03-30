@@ -429,7 +429,7 @@ function BotanicalLeaf({ mirrored = false }: { mirrored?: boolean }) {
 }
 
 function BoardHeader({ board }: { board: any }) {
-  const age = getAge(board.bursdagDato);
+  const age = board.alder ?? null;
   const nameLabel = age !== null ? `${board.pasientNavn} ${age} år` : board.pasientNavn;
   const profileRef = useRef<HTMLDivElement>(null);
   const [profileSize, setProfileSize] = useState(200);
