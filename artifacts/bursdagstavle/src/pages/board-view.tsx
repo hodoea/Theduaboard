@@ -372,11 +372,11 @@ function EditTilePanel({ tile, slug, onClose }: { tile: Tile; slug: string; onCl
                 <p className="text-sm font-sans text-foreground/70">Er du sikker? Dette kan ikke angres.</p>
                 <div className="flex gap-3">
                   <Button
-                    variant="destructive"
+                    variant="outline"
                     onClick={handleDelete}
                     disabled={isDeleting}
                     size="sm"
-                    className="h-9"
+                    className="h-9 border-red-300 text-red-600 hover:bg-red-50"
                   >
                     {isDeleting ? "Sletter..." : "Ja, slett"}
                   </Button>

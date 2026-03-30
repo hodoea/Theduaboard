@@ -78,7 +78,7 @@ export function useBursdagstavler() {
         body: JSON.stringify(data),
       });
     },
-    onSuccess: (_result: Tile, variables: { slug: string; tileId: string }) => {
+    onSuccess: (_result: Tile, variables: { slug: string; tileId: string; data: { melding?: string | null; bildeUrl?: string | null; bidragsyterNavn?: string } }) => {
       queryClient.invalidateQueries({ queryKey: getGetTavleQueryKey(variables.slug) });
     },
   });

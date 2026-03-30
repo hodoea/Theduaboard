@@ -1,0 +1,23 @@
+
+Legg til bildeJustering for bursdagsbarnets bilde i onboarding steget der bildet lastes opp. Ikke endre noe annet.
+
+Hva som skal skje
+Når organisatoren laster opp et bilde av bursdagsbarnet skal bildet ikke lagres og vises direkte. I stedet åpnes en justeringsvisning der organisatoren kan dra bildet for å velge hvilken del som vises i sirkelen og zoome inn og ut med to fingre på mobil eller scroll på desktop.
+
+Justeringsvisningen
+Vis bildet inne i en sirkulær maske — samme sirkel som brukes for å vise bildet på tavlen. Utenfor sirkelen er bildet dempet med lav opacity slik at organisatoren ser hva som er innenfor og hva som er utenfor sirkelen.
+En instruksjonslinje vises under sirkelen i Lora Italic dempet liten tekst: "Dra for å justere — klyp for å zoome"
+To knapper under instruksjonslinjen. En bekreftelsesknapp: "Bruk dette bildet" i varm rosa. En avbrytknapp: "Last opp annet bilde" som tilbakestiller til opplastingsflaten.
+
+Interaksjon
+Dra — brukeren kan dra bildet i alle retninger inne i sirkelen for å velge midtpunkt. Bildet skal aldri dras så langt at sirkelen blir tom — bildet skal alltid fylle hele sirkelen.
+Zoom — to fingre på mobil for å zoome inn og ut. Scroll på desktop. Minimum zoom er det nivået der bildet akkurat fyller hele sirkelen. Maksimum zoom er 3x.
+
+Lagring
+Når brukeren trykker "Bruk dette bildet" lagres posisjonen og zoom-nivået som CSS transform verdier — translateX, translateY og scale. Disse verdiene sendes med når tavlen opprettes og brukes til å vise bildet korrekt på tavlen med nøyaktig samme justering organisatoren valgte.
+
+Teknisk implementasjon
+Implementer drag med pointermove events — fungerer på både touch og mouse uten ekstra bibliotek. Implementer zoom med wheel event på desktop og pinch gesture via touch events på mobil. Beregn og begrens posisjonen slik at bildet aldri kan dras utenfor sirkelens grenser.
+Ikke bruk noe eksternt bilderedigerings-bibliotek. Implementer alt med vanilla JavaScript pointer events og CSS transform.
+
+Ikke endre noe annet i produktet.

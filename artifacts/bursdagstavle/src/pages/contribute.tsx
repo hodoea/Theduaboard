@@ -144,6 +144,7 @@ export default function Contribute() {
   const [imageFile, setImageFile] = useState<File | null>(null);
   const [imagePreview, setImagePreview] = useState<string | null>(null);
 
+  const [nameError, setNameError] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
   const [showStarters, setShowStarters] = useState(false);
@@ -195,7 +196,10 @@ export default function Contribute() {
   };
 
   const handleSubmit = async () => {
-    if (!name.trim()) return;
+    if (!name.trim()) {
+      setNameError(true);
+      return;
+    }
     setIsSubmitting(true);
     try {
       let bildeUrl: string | null = null;
@@ -225,10 +229,12 @@ export default function Contribute() {
   };
 
   const resetForm = () => {
+    setName("");
     setMessage("");
     setImageFile(null);
     setImagePreview(null);
     setImageState("default");
+    setNameError(false);
     setIsSuccess(false);
     setShowStarters(false);
   };
@@ -289,9 +295,25 @@ export default function Contribute() {
         <Input
           placeholder="skriv navnet ditt her"
           value={name}
-          onChange={(e) => setName(e.target.value)}
-          className="rounded-xl border-muted-foreground/30 focus:border-[#D4A5A0] bg-[#FAF8F5]"
+          onChange={(e) => {
+            setName(e.target.value);
+            if (nameError) setNameError(false);
+          }}
+          className={`rounded-xl bg-[#FAF8F5] transition-colors duration-200 ${nameError ? "border-[#D4A5A0] border-2 focus:border-[#D4A5A0]" : "border-muted-foreground/30 focus:border-[#D4A5A0]"}`}
         />
+        <AnimatePresence>
+          {nameError && (
+            <motion.p
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.25 }}
+              className="ml-1 text-sm italic font-serif text-[#D4A5A0]"
+            >
+              Skriv navnet ditt for å gå videre
+            </motion.p>
+          )}
+        </AnimatePresence>
       </div>
 
       {/* Polaroid */}
@@ -548,7 +570,7 @@ export default function Contribute() {
       <div className="mt-10">
         <Button
           onClick={handleSubmit}
-          disabled={!name.trim() || isSubmitting}
+          disabled={isSubmitting}
           size="lg"
           className="w-full text-lg h-14 shadow-warm-lg"
         >
