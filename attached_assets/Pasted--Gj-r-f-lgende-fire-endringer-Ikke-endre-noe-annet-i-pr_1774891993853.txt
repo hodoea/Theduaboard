@@ -1,0 +1,40 @@
+
+Gjør følgende fire endringer. Ikke endre noe annet i produktet.
+
+Forberedelse — kopier alle filer
+Før du gjør noen endringer kopier følgende filer fra opplastingsmappen til /public/images/ i Replit-prosjektet. Alle filer er vedlagt av brukeren og tilgjengelige i prosjektet.
+tekstboks.png — brukes som bakgrunnsmal for tekst-tiles i slideshow.
+Tekstnavn.png — brukes som stilreferanse for bursdagsbarnets navn øverst på tavlen.
+pynten.png — brukes som takdekorasjon øverst på tavlen.
+planter.png — brukes på hver side av profilbildet.
+
+Endring 1 — Tekst-tiles i slideshow vises som post-it lapp
+Når en tile uten bilde vises i slideshow-modus skal den rendres med tekstboks.png som bakgrunnsmal.
+Vis tekstboks.png som et bakgrunnsbilde bak teksten. Skaler bildet til å passe skjermbredden minus 48px padding på hver side. Høyden skalerer proporsjonalt med bredden — aldri hardkod høyden.
+Legg bidragsyterens melding som dynamisk tekst sentrert inne i lappen. Fonten skal være Caveat 20px varm kull. Teksten skal ha word-break og overflow-wrap satt til break-word og aldri renne utenfor png-rammen.
+Legg bidragsyterens navn under meldingen med bindestrek foran i Caveat italic 16px dempet — akkurat som stilreferansen i png-filen.
+Binders-ikonet øverst og hjerte-bølgelinjen nederst er en del av png-filen og vises automatisk. Ikke legg til disse separat.
+Sentrér hele komposisjonen midt på slideshow-skjermen vertikalt og horisontalt på den mørke varme bakgrunnen.
+
+Endring 2 — Bursdagsbarnets navn vises i Tekstnavn.png stil
+Tekstnavn.png viser stilreferansen — kremgul bakgrunn med avrundet outline rundt teksten og botaniske bladelementer på hver side.
+Ikke bruk png-filen som et statisk bilde. Gjenskap denne stilen dynamisk i CSS og HTML slik at det faktiske navnet og alderen fra databasen vises i denne stilen.
+Navn og alder vises i Playfair Display Bold italic. Stor skriftstørrelse — 42px på desktop, 32px på mobil. Farge varm brun #8B5E3C.
+Bakgrunnen bak teksten er kremgul #FFF3E0 med border-radius 32px og padding 8px 28px. En tynn avrundet outline i samme varme brun #8B5E3C rundt bakgrunnen.
+Botaniske bladelementer på hver side hentes fra planter.png — se endring 4. Bladene flankerer teksten horisontalt på samme nivå som navneteksten.
+Hele komposisjonen er sentrert under profilbildet. Aldri bredere enn skjermbredden minus 32px padding på hver side. Teksten skal aldri brytes over to linjer — skriftstørrelsen skalerer ned hvis nødvendig.
+
+Endring 3 — Takdekorasjon øverst på tavlen
+Legg pynten.png som et bakgrunnselement fast posisjonert øverst på tavlesiden slik at det ser ut som pynt som henger ned fra taket.
+Bildet posisjoneres med position fixed eller position absolute øverst på siden. Bredde 100% av skjermbredden. Høyden er auto og proporsjonalt med bredden. Bildet skal aldri scrolle med innholdet — det er fast i toppen.
+Opacity mellom 0.10 og 0.15 — synlig men aldri dominerende. Z-index lavere enn alle tiles og innholdselementer slik at det alltid er bak innholdet.
+Ikke legg til pynt noe annet sted på siden enn i toppen.
+
+Endring 4 — Planter på hver side av profilbildet
+Erstatt eksisterende blader på hver side av profilbildet med planter.png.
+Vis planter.png to ganger — én til venstre og én til høyre for profilbildet. Den venstre planten brukes som den er. Den høyre planten speiles horisontalt med CSS transform scaleX(-1).
+Størrelsen på plantene skal ikke overstige halve høyden av profilbildets radius. Profilbildet er 160px diameter på mobil og 200px på desktop — plantene skal derfor ikke overstige 80px høyde på mobil og 100px høyde på desktop.
+Plantene skal overlappe lett med bunnen av profilbildet — ca 15-20px overlapp vertikalt — slik at de ser ut som de vokser rundt bildet og ikke er løsrevet fra det.
+Plasser plante-elementene inne i bilde-wrapper containeren slik at de alltid følger profilbildet og aldri forskyves på ulike skjermstørrelser.
+
+Ikke endre farger, fonter, masonry-layout, slideshow-logikk, skjema, onboarding, eller noen annen del av produktet.

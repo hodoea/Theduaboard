@@ -1,0 +1,19 @@
+Gjør følgende fire endringer. Ikke endre noe annet.
+
+Endring 1 — Tekst-tiles i slideshow bruker standalone_text_in_slideshow.svg stil
+Når en tile uten bilde vises i slideshow-modus skal den rendres som en post-it lapp inspirert av standalone_text_in_slideshow.svg. Filen er lagt ved— kopier den til /public/images/ i Replit-prosjektet.
+Bruk SVG-filen som bakgrunnsmal for tekst-tiles i slideshow. Legg bidragsyterens melding som dynamisk tekst sentrert inne i lappen. Legg bidragsyterens navn under meldingen med bindestrek foran — akkurat som i SVG-filen. Binders-ikonet øverst og hjerte-bølgelinjen nederst skal alltid vises fra SVG-filen uavhengig av tekstinnhold. Sentrér hele lappen midt på slideshow-skjermen på mørk varm bakgrunn.
+
+Endring 2 — Bursdagsbarnets navn bruker Tekstnavn.svg stil
+Filen er lagt ved — kopier den til /public/images/ i Replit-prosjektet.
+Bytt ut eksisterende navn-styling øverst på tavlen med denne SVG-stilen. Generer SVG-en dynamisk ved å erstatte navneteksten og alderstallet med bursdagsbarnets faktiske navn og alder fra databasen. Behold kremgul bakgrunn, avrundet outline rundt teksten, og botaniske bladelementer på hver side nøyaktig som i SVG-filen. Størrelsen skal skalere responsivt — aldri bredere enn skjermen minus 32px padding på hver side.
+
+Endring 3 — Ballonger og gaver som bakgrunnsdekorasjon
+Filen er lagt ved — kopier den til /public/images/ i Replit-prosjektet.
+Legg til ballonger og gaveikoner fra denne SVG-filen som subtile bakgrunnsdetaljer på tavlesiden. Plasser dem spredt rundt i bakgrunnen — ikke i masonry-layouten men bak den som et bakgrunnslag. Lav opacity mellom 0.08 og 0.12 slik at de er synlige men aldri dominerende. Noen øverst til venstre, noen øverst til høyre, noen langs bunnen. Aldri plassert direkte bak tiles der de forstyrrer lesing av meldinger.
+
+Endring 4 — Planter på hver side av profilbildet
+Filen er lagt ved— kopier den til /public/images/ i Replit-prosjektet.
+Erstatt eksisterende SVG-blader på hver side av bursdagsbarnets profilbilde med planter.svg. Bruk samme fil på begge sider — speil høyre side horisontalt med CSS transform scaleX minus 1. Størrelsen på plantene skal stå i naturlig proporsjon til profilbildet — ikke større enn halve bilderadien i høyde. Plantene skal overlappe lett med bunnen av profilbildet akkurat som i referansebilde 1.
+
+Ikke endre noe annet i produktet.
