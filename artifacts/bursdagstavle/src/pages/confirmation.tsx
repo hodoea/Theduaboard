@@ -3,6 +3,7 @@ import { useRoute } from "wouter";
 import { Button } from "@/components/ui/button";
 import { PageWrapper } from "@/components/page-wrapper";
 import { useGetTavle } from "@/hooks/use-bursdag";
+import { getGetTavleQueryKey } from "@workspace/api-client-react";
 import { Copy, MessageCircle, ArrowRight } from "lucide-react";
 import { getAssetUrl } from "@/lib/utils";
 import { Link } from "wouter";
@@ -13,7 +14,7 @@ export default function Confirmation() {
   const [copied, setCopied] = useState(false);
 
   const { data: board, isLoading } = useGetTavle(slug || "", {
-    query: { enabled: !!slug }
+    query: { enabled: !!slug, queryKey: getGetTavleQueryKey(slug || "") }
   });
 
   if (isLoading || !board) {

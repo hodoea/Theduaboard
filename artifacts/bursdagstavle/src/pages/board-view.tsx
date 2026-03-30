@@ -1,19 +1,20 @@
 import { useState, useEffect } from "react";
 import { useRoute, Link } from "wouter";
 import { useGetTavle } from "@/hooks/use-bursdag";
+import { getGetTavleQueryKey } from "@workspace/api-client-react";
 import { PageWrapper } from "@/components/page-wrapper";
 import { Button } from "@/components/ui/button";
 import { motion, AnimatePresence } from "framer-motion";
 import { cn, getAssetUrl } from "@/lib/utils";
 import { Plus, Maximize2, LayoutGrid, Play } from "lucide-react";
-import type { Tile } from "@/lib/api-client-react/src/generated/api.schemas";
+import type { Tile } from "@workspace/api-client-react";
 
 export default function BoardView() {
   const [, params] = useRoute("/tavle/:slug");
   const slug = params?.slug;
 
   const { data: board, isLoading } = useGetTavle(slug || "", {
-    query: { enabled: !!slug, refetchInterval: 10000 } // Live updates every 10s
+    query: { enabled: !!slug, refetchInterval: 10000, queryKey: getGetTavleQueryKey(slug || "") }
   });
 
   const [mode, setMode] = useState<"scroll" | "slideshow">("scroll");

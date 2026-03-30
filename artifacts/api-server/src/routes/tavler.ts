@@ -88,11 +88,11 @@ router.get("/tavler/:slug", async (req, res) => {
       keys.map((key: string) => dbGet(key))
     );
 
-    const sortedTiles = tiles
-      .filter(Boolean)
-      .sort(
-        (a: any, b: any) =>
-          new Date(a.opprettetVed).getTime() - new Date(b.opprettetVed).getTime()
+    interface StoredTile { opprettetVed: string; [key: string]: unknown }
+    const sortedTiles = (tiles as (StoredTile | null)[])
+      .filter((t): t is StoredTile => t !== null)
+      .sort((a, b) =>
+        new Date(a.opprettetVed).getTime() - new Date(b.opprettetVed).getTime()
       );
 
     res.json({ ...board, tiles: sortedTiles });
@@ -150,9 +150,9 @@ router.post("/upload", upload.single("file"), async (req, res) => {
 // GET /api/images/:filename - server opplastede bilder fra disk
 router.get("/images/:filename", async (req, res) => {
   try {
-    const filename = decodeURIComponent(req.params.filename);
+    const filename = path.basename(decodeURIComponent(req.params.filename));
     const filePath = path.join(UPLOAD_DIR, filename);
-    if (!fs.existsSync(filePath)) {
+    if (!filename || !fs.existsSync(filePath)) {
       res.status(404).json({ error: "Bilde ikke funnet" });
       return;
     }
@@ -202,7 +202,7 @@ router.post("/setningsstarter", async (req, res) => {
         messages: [{ role: "user", content: prompt }],
       }),
     });
-    const data = (await response.json()) as any;
+    const data = (await response.json()) as { content: { text: string }[] };
     res.json({ starter: data.content[0].text.trim() });
   } catch (err) {
     req.log.error({ err }, "Feil ved setningsstarter");

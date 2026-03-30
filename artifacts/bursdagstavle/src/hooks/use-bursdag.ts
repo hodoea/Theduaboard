@@ -7,6 +7,8 @@ import {
   useUploadBilde,
   useGetSetningsstarter,
   getGetTavleQueryKey,
+  type Tile,
+  type AddTileBody,
 } from "@workspace/api-client-react";
 import { useQueryClient } from "@tanstack/react-query";
 
@@ -16,8 +18,7 @@ export function useBursdagstavler() {
   const createBoard = useCreateTavle();
   const addTile = useAddTile({
     mutation: {
-      onSuccess: (_, variables) => {
-        // Invalidate the specific board query when a tile is added
+      onSuccess: (_result: Tile, variables: { slug: string; data: AddTileBody }) => {
         queryClient.invalidateQueries({
           queryKey: getGetTavleQueryKey(variables.slug),
         });

@@ -5,6 +5,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { PageWrapper } from "@/components/page-wrapper";
 import { useBursdagstavler, useGetTavle } from "@/hooks/use-bursdag";
+import { getGetTavleQueryKey } from "@workspace/api-client-react";
 import { Camera, Image as ImageIcon, Sparkles, CheckCircle2 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { cn } from "@/lib/utils";
@@ -16,7 +17,7 @@ export default function Contribute() {
   const slug = params?.slug;
 
   const { data: board, isLoading: boardLoading } = useGetTavle(slug || "", {
-    query: { enabled: !!slug }
+    query: { enabled: !!slug, queryKey: getGetTavleQueryKey(slug || "") }
   });
 
   const { addTile, uploadPhoto, getAIStarter } = useBursdagstavler();
