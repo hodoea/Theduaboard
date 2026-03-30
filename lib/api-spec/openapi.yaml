@@ -208,6 +208,19 @@ components:
           type: string
       required:
         - status
+    BildeJustering:
+      type: object
+      properties:
+        x:
+          type: number
+        y:
+          type: number
+        scale:
+          type: number
+      required:
+        - x
+        - y
+        - scale
     CreateTavleBody:
       type: object
       properties:
@@ -215,6 +228,9 @@ components:
           type: string
         bildeUrl:
           type: string
+          nullable: true
+        bildejustering:
+          $ref: "#/components/schemas/BildeJustering"
           nullable: true
         åpningslinje:
           type: string
@@ -278,6 +294,9 @@ components:
           type: string
         bildeUrl:
           type: string
+          nullable: true
+        bildejustering:
+          $ref: "#/components/schemas/BildeJustering"
           nullable: true
         åpningslinje:
           type: string

@@ -50,7 +50,7 @@ function normalizeBildeUrl(rawBildeUrl: string | null | undefined): string | nul
 // POST /api/tavler - opprett tavle
 router.post("/tavler", async (req, res) => {
   try {
-    const { pasientNavn, bildeUrl, åpningslinje, bursdagDato, relasjon } = req.body;
+    const { pasientNavn, bildeUrl, bildejustering, åpningslinje, bursdagDato, relasjon } = req.body;
     if (!pasientNavn) {
       res.status(400).json({ error: "pasientNavn er påkrevd" });
       return;
@@ -67,6 +67,7 @@ router.post("/tavler", async (req, res) => {
       slug,
       pasientNavn,
       bildeUrl: normalizeBildeUrl(bildeUrl),
+      bildejustering: bildejustering ?? null,
       åpningslinje: åpningslinje || null,
       bursdagDato: bursdagDato || null,
       relasjon: relasjon || null,

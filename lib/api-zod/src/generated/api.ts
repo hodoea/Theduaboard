@@ -21,6 +21,13 @@ export const HealthCheckResponse = zod.object({
 export const CreateTavleBody = zod.object({
   pasientNavn: zod.string(),
   bildeUrl: zod.string().nullish(),
+  bildejustering: zod
+    .object({
+      x: zod.number(),
+      y: zod.number(),
+      scale: zod.number(),
+    })
+    .nullish(),
   åpningslinje: zod.string().nullish(),
   bursdagDato: zod.string().nullish(),
   relasjon: zod.string().nullish(),
@@ -42,6 +49,13 @@ export const GetTavleResponse = zod.object({
   slug: zod.string(),
   pasientNavn: zod.string(),
   bildeUrl: zod.string().nullish(),
+  bildejustering: zod
+    .object({
+      x: zod.number(),
+      y: zod.number(),
+      scale: zod.number(),
+    })
+    .nullish(),
   åpningslinje: zod.string().nullish(),
   bursdagDato: zod.string().nullish(),
   relasjon: zod.string().nullish(),

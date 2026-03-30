@@ -9,9 +9,16 @@ export interface HealthStatus {
   status: string;
 }
 
+export interface BildeJustering {
+  x: number;
+  y: number;
+  scale: number;
+}
+
 export interface CreateTavleBody {
   pasientNavn: string;
   bildeUrl?: string | null;
+  bildejustering?: BildeJustering | null;
   åpningslinje?: string | null;
   bursdagDato?: string | null;
   relasjon?: string | null;
@@ -39,6 +46,7 @@ export interface TavleMedTiles {
   slug: string;
   pasientNavn: string;
   bildeUrl?: string | null;
+  bildejustering?: BildeJustering | null;
   åpningslinje?: string | null;
   bursdagDato?: string | null;
   relasjon?: string | null;

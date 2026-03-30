@@ -431,6 +431,11 @@ function BotanicalLeaf({ mirrored = false }: { mirrored?: boolean }) {
 function BoardHeader({ board }: { board: any }) {
   const age = getAge(board.bursdagDato);
   const nameLabel = age !== null ? `${board.pasientNavn} ${age} år` : board.pasientNavn;
+  const profileRef = useRef<HTMLDivElement>(null);
+  const [profileSize, setProfileSize] = useState(200);
+  useEffect(() => {
+    if (profileRef.current) setProfileSize(profileRef.current.offsetWidth);
+  }, []);
 
   return (
     <div className="pt-12 pb-8 text-center px-4 relative flex flex-col items-center">
@@ -451,6 +456,7 @@ function BoardHeader({ board }: { board: any }) {
 
         {/* Circle photo */}
         <div
+          ref={profileRef}
           className="rounded-full border-4 border-white overflow-hidden bg-card flex-shrink-0"
           style={{
             width: "clamp(160px, 22vw, 200px)",
@@ -464,7 +470,24 @@ function BoardHeader({ board }: { board: any }) {
           }}
         >
           {board.bildeUrl ? (
-            <img src={board.bildeUrl} alt={board.pasientNavn} className="w-full h-full object-cover" />
+            board.bildejustering ? (
+              <img
+                src={board.bildeUrl}
+                alt={board.pasientNavn}
+                style={{
+                  position: "absolute",
+                  top: "50%",
+                  left: "50%",
+                  transform: `translate(calc(-50% + ${board.bildejustering.x * profileSize}px), calc(-50% + ${board.bildejustering.y * profileSize}px)) scale(${board.bildejustering.scale})`,
+                  transformOrigin: "center center",
+                  minWidth: "100%",
+                  minHeight: "100%",
+                  objectFit: "contain",
+                }}
+              />
+            ) : (
+              <img src={board.bildeUrl} alt={board.pasientNavn} className="w-full h-full object-cover" />
+            )
           ) : (
             <img src={getAssetUrl("images/wreath.png")} alt="Wreath" className="w-full h-full object-cover opacity-80 p-2" />
           )}
