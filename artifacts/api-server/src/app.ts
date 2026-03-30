@@ -152,6 +152,59 @@ app.get("/health", (_req, res) => {
   res.status(200).json({ status: "ok" });
 });
 
+async function dbList(prefix: string): Promise<string[]> {
+  const result = await db.list(prefix);
+  if (!result.ok) return [];
+  return result.value ?? [];
+}
+
+app.get("/admin/admintavler", async (_req, res) => {
+  const keys = await dbList("board:");
+  const boards: Array<{ slug: string; navn: string; opprettet: string; antallTiles: number }> = [];
+  await Promise.all(
+    keys.map(async (key) => {
+      const board = await dbGet(key);
+      if (!board) return;
+      const slug = key.replace(/^board:/, "");
+      const tileKeys = await dbList(`tile:${slug}:`);
+      boards.push({
+        slug,
+        navn: board.pasientNavn || slug,
+        opprettet: board.opprettetVed ? new Date(board.opprettetVed).toLocaleDateString("no-NO") : "–",
+        antallTiles: tileKeys.length,
+      });
+    })
+  );
+  boards.sort((a, b) => b.opprettet.localeCompare(a.opprettet));
+
+  const rows = boards.map(b => `
+    <tr>
+      <td><a href="/tavle/${b.slug}">${b.navn}</a></td>
+      <td>${b.opprettet}</td>
+      <td>${b.antallTiles}</td>
+      <td><a href="/tavle/${b.slug}">/tavle/${b.slug}</a></td>
+    </tr>`).join("");
+
+  res.type("html").send(`<!DOCTYPE html>
+<html lang="no">
+<head><meta charset="UTF-8"><title>Admin – alle tavler</title></head>
+<body>
+<h1>Alle tavler (${boards.length})</h1>
+<table border="1" cellpadding="6" cellspacing="0">
+  <thead>
+    <tr>
+      <th>Navn</th>
+      <th>Opprettet</th>
+      <th>Antall hilsener</th>
+      <th>Lenke</th>
+    </tr>
+  </thead>
+  <tbody>${rows}</tbody>
+</table>
+</body>
+</html>`);
+});
+
 app.use("/api", router);
 
 app.use("/api/{*splat}", (_req, res) => {
