@@ -117,9 +117,57 @@ function EmptyState({ slug, name }: { slug: string; name: string }) {
   );
 }
 
+const MAX_SENTENCES = 5;
+
+function splitSentences(text: string): string[] {
+  return text
+    .split(/(?<=[.!?])\s+/)
+    .map(s => s.trim())
+    .filter(Boolean);
+}
+
+function TileMessage({ melding, fontSize = "15px" }: { melding: string; fontSize?: string }) {
+  const [expanded, setExpanded] = useState(false);
+  const sentences = splitSentences(melding);
+  const needsToggle = sentences.length > MAX_SENTENCES;
+  const displayed = needsToggle && !expanded
+    ? sentences.slice(0, MAX_SENTENCES).join(" ")
+    : melding;
+
+  return (
+    <div className="w-full">
+      <p
+        className="text-center leading-snug"
+        style={{
+          fontFamily: "'Caveat', cursive",
+          fontSize,
+          color: "#3D3530",
+          whiteSpace: "pre-wrap",
+          overflowWrap: "break-word",
+          ...(expanded ? { maxHeight: "160px", overflowY: "auto" } : {}),
+        }}
+      >
+        {displayed}
+      </p>
+      {needsToggle && (
+        <button
+          onClick={e => { e.stopPropagation(); setExpanded(v => !v); }}
+          className="flex items-center gap-1 mx-auto mt-1"
+          style={{ fontFamily: "'Lora', serif", fontStyle: "italic", fontSize: "11px", color: "#C4955A", textDecoration: "underline", textUnderlineOffset: "2px" }}
+        >
+          {expanded ? "Vis mindre" : "Les mer"}
+          <span style={{ display: "inline-block", transform: expanded ? "rotate(180deg)" : "rotate(0deg)", transition: "transform 0.25s ease", lineHeight: 1 }}>
+            &#8964;
+          </span>
+        </button>
+      )}
+    </div>
+  );
+}
+
 function TileComponent({ tile }: { tile: Tile }) {
   return (
-    <div style={{ background: "white", padding: "10px 10px 52px 10px", borderRadius: "2px", transform: "rotate(var(--tile-rotate, 0deg))", boxShadow: "3px 6px 18px rgba(90,55,35,0.14), 0 2px 5px rgba(90,55,35,0.07)" }}>
+    <div style={{ background: "white", padding: "10px 10px 16px 10px", borderRadius: "2px", transform: "rotate(var(--tile-rotate, 0deg))", boxShadow: "3px 6px 18px rgba(90,55,35,0.14), 0 2px 5px rgba(90,55,35,0.07)" }}>
       <div className="w-full overflow-hidden" style={{ aspectRatio: "1 / 1", background: "#F5EDE4" }}>
         {tile.bildeUrl ? (
           <img src={tile.bildeUrl} alt="Minne" className="w-full h-full object-cover" />
@@ -128,11 +176,7 @@ function TileComponent({ tile }: { tile: Tile }) {
         )}
       </div>
       <div className="flex flex-col items-center justify-center pt-2">
-        {tile.melding && (
-          <p className="text-center leading-snug line-clamp-2" style={{ fontFamily: "'Caveat', cursive", fontSize: "15px", color: "#3D3530" }}>
-            {tile.melding}
-          </p>
-        )}
+        {tile.melding && <TileMessage melding={tile.melding} fontSize="15px" />}
         <p className="mt-1 text-center" style={{ fontFamily: "'Lora', serif", fontStyle: "italic", fontSize: "11px", color: "#8B6B5E", opacity: 0.7 }}>
           — {tile.bidragsyterNavn}
         </p>
