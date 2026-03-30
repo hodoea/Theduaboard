@@ -7,7 +7,7 @@ import { useBursdagstavler, useGetTavle } from "@/hooks/use-bursdag";
 import { getGetTavleQueryKey } from "@workspace/api-client-react";
 import { CheckCircle2 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
-import { ImageCropEditor } from "@/components/image-crop-editor";
+
 
 /* ─── Camera frame icon ────────────────────────────────────────────── */
 function CameraIcon() {
@@ -143,7 +143,7 @@ export default function Contribute() {
   );
   const [imageFile, setImageFile] = useState<File | null>(null);
   const [imagePreview, setImagePreview] = useState<string | null>(null);
-  const [editingSrc, setEditingSrc] = useState<string | null>(null);
+
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
   const [showStarters, setShowStarters] = useState(false);
@@ -171,19 +171,11 @@ export default function Contribute() {
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files[0]) {
       const file = e.target.files[0];
-      setEditingSrc(URL.createObjectURL(file));
-      setImagePreview(null);
-      setImageFile(null);
+      setImageFile(file);
+      setImagePreview(URL.createObjectURL(file));
+      setImageState("uploaded");
       e.target.value = "";
     }
-  };
-
-  const handleCropConfirm = (blob: Blob) => {
-    const file = new File([blob], "photo.jpg", { type: "image/jpeg" });
-    setImageFile(file);
-    setImagePreview(URL.createObjectURL(blob));
-    setEditingSrc(null);
-    setImageState("uploaded");
   };
 
   const handleShowStarters = () => {
@@ -234,7 +226,6 @@ export default function Contribute() {
     setImageFile(null);
     setImagePreview(null);
     setImageState("default");
-    setEditingSrc(null);
     setIsSuccess(false);
     setShowStarters(false);
   };
@@ -300,23 +291,8 @@ export default function Contribute() {
         />
       </div>
 
-      {/* Crop editor (outside polaroid, replaces polaroid while editing) */}
-      {editingSrc && (
-        <div className="mb-8">
-          <ImageCropEditor
-            src={editingSrc}
-            onConfirm={handleCropConfirm}
-            shape="square"
-            outputWidth={800}
-            outputHeight={800}
-            containerClassName="w-full aspect-square"
-          />
-        </div>
-      )}
-
       {/* Polaroid */}
-      {!editingSrc && (
-        <motion.div
+      <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6, ease: "easeOut" }}
@@ -556,7 +532,6 @@ export default function Contribute() {
             </div>
           </div>
         </motion.div>
-      )}
 
       <input
         type="file"
@@ -567,18 +542,16 @@ export default function Contribute() {
       />
 
       {/* Submit */}
-      {!editingSrc && (
-        <div className="mt-10">
-          <Button
-            onClick={handleSubmit}
-            disabled={!name.trim() || isSubmitting}
-            size="lg"
-            className="w-full text-lg h-14 shadow-warm-lg"
-          >
-            {isSubmitting ? "Sender kjærlighet..." : "Legg til hilsen"}
-          </Button>
-        </div>
-      )}
+      <div className="mt-10">
+        <Button
+          onClick={handleSubmit}
+          disabled={!name.trim() || isSubmitting}
+          size="lg"
+          className="w-full text-lg h-14 shadow-warm-lg"
+        >
+          {isSubmitting ? "Sender kjærlighet..." : "Legg til hilsen"}
+        </Button>
+      </div>
     </PageWrapper>
   );
 }

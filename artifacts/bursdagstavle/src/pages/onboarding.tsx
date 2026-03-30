@@ -8,7 +8,7 @@ import { PageWrapper } from "@/components/page-wrapper";
 import { useBursdagstavler } from "@/hooks/use-bursdag";
 import { getAssetUrl } from "@/lib/utils";
 import { ChevronLeft, Camera, Upload, CalendarHeart } from "lucide-react";
-import { ImageCropEditor } from "@/components/image-crop-editor";
+
 
 export default function Onboarding() {
   const [, setLocation] = useLocation();
@@ -18,7 +18,7 @@ export default function Onboarding() {
   const [name, setName] = useState("");
   const [imageFile, setImageFile] = useState<File | null>(null);
   const [imagePreview, setImagePreview] = useState<string | null>(null);
-  const [editingSrc, setEditingSrc] = useState<string | null>(null);
+
   const [date, setDate] = useState("");
   const [openingLine, setOpeningLine] = useState("");
   
@@ -36,19 +36,10 @@ export default function Onboarding() {
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files[0]) {
       const file = e.target.files[0];
-      const url = URL.createObjectURL(file);
-      setEditingSrc(url);
-      setImagePreview(null);
-      setImageFile(null);
+      setImageFile(file);
+      setImagePreview(URL.createObjectURL(file));
       e.target.value = "";
     }
-  };
-
-  const handleCropConfirm = (blob: Blob) => {
-    const file = new File([blob], "photo.jpg", { type: "image/jpeg" });
-    setImageFile(file);
-    setImagePreview(URL.createObjectURL(blob));
-    setEditingSrc(null);
   };
 
   const handleSubmit = async () => {
@@ -176,61 +167,46 @@ export default function Onboarding() {
                 Legg til et bilde av {name}
               </h2>
 
-              {editingSrc ? (
-                <div className="flex flex-col items-center">
-                  <ImageCropEditor
-                    src={editingSrc}
-                    onConfirm={handleCropConfirm}
-                    shape="circle"
-                    outputWidth={600}
-                    outputHeight={600}
-                    containerClassName="w-64 h-64 rounded-full border-4 border-dashed border-muted shadow-warm-md"
-                  />
-                </div>
-              ) : (
-                <>
-                  <div className="flex justify-center">
-                    <div
-                      className="relative w-64 h-64 rounded-full border-4 border-dashed border-muted bg-card shadow-warm-md flex items-center justify-center overflow-hidden group"
-                      onClick={() => imagePreview && fileInputRef.current?.click()}
-                    >
-                      {imagePreview ? (
-                        <img src={imagePreview} alt="Preview" className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" />
-                      ) : (
-                        <div className="w-full h-full p-4 flex items-center justify-center relative">
-                          <img src={getAssetUrl("images/wreath.png")} alt="Wreath" className="w-full h-full object-contain opacity-60" />
-                          <Camera className="absolute w-12 h-12 text-muted-foreground/50" />
-                        </div>
-                      )}
-                      
-                      <div className={`absolute inset-0 bg-background/40 backdrop-blur-sm flex items-center justify-center transition-opacity duration-500 ${imagePreview ? 'opacity-0 group-hover:opacity-100' : 'opacity-0'}`}>
-                        <Button variant="secondary" size="sm" onClick={() => fileInputRef.current?.click()}>
-                          Bytt bilde
-                        </Button>
-                      </div>
+              <div className="flex justify-center">
+                <div
+                  className="relative w-64 h-64 rounded-full border-4 border-dashed border-muted bg-card shadow-warm-md flex items-center justify-center overflow-hidden group"
+                  onClick={() => imagePreview && fileInputRef.current?.click()}
+                >
+                  {imagePreview ? (
+                    <img src={imagePreview} alt="Preview" className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" />
+                  ) : (
+                    <div className="w-full h-full p-4 flex items-center justify-center relative">
+                      <img src={getAssetUrl("images/wreath.png")} alt="Wreath" className="w-full h-full object-contain opacity-60" />
+                      <Camera className="absolute w-12 h-12 text-muted-foreground/50" />
                     </div>
-                  </div>
+                  )}
 
-                  <input 
-                    type="file" 
-                    ref={fileInputRef} 
-                    onChange={handleFileChange} 
-                    accept="image/*" 
-                    className="hidden" 
-                  />
-
-                  <div className="flex flex-col gap-4 max-w-xs mx-auto">
-                    {!imagePreview && (
-                      <Button variant="secondary" onClick={() => fileInputRef.current?.click()} className="w-full">
-                        <Upload className="w-5 h-5 mr-2" /> Velg bilde
-                      </Button>
-                    )}
-                    <Button onClick={handleNext} size="lg" className="w-full">
-                      {imagePreview ? "Ser bra ut, neste" : "Hopp over for nå"}
+                  <div className={`absolute inset-0 bg-background/40 backdrop-blur-sm flex items-center justify-center transition-opacity duration-500 ${imagePreview ? 'opacity-0 group-hover:opacity-100' : 'opacity-0'}`}>
+                    <Button variant="secondary" size="sm" onClick={() => fileInputRef.current?.click()}>
+                      Bytt bilde
                     </Button>
                   </div>
-                </>
-              )}
+                </div>
+              </div>
+
+              <input
+                type="file"
+                ref={fileInputRef}
+                onChange={handleFileChange}
+                accept="image/*"
+                className="hidden"
+              />
+
+              <div className="flex flex-col gap-4 max-w-xs mx-auto">
+                {!imagePreview && (
+                  <Button variant="secondary" onClick={() => fileInputRef.current?.click()} className="w-full">
+                    <Upload className="w-5 h-5 mr-2" /> Velg bilde
+                  </Button>
+                )}
+                <Button onClick={handleNext} size="lg" className="w-full">
+                  {imagePreview ? "Ser bra ut, neste" : "Hopp over for nå"}
+                </Button>
+              </div>
             </motion.div>
           )}
 
