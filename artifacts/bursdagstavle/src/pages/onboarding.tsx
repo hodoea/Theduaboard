@@ -47,8 +47,12 @@ export default function Onboarding() {
     try {
       let bildeUrl = null;
       if (imageFile) {
-        const uploadRes = await uploadPhoto.mutateAsync({ data: { file: imageFile } });
-        bildeUrl = uploadRes.url;
+        try {
+          const uploadRes = await uploadPhoto.mutateAsync({ data: { file: imageFile } });
+          bildeUrl = uploadRes.url;
+        } catch {
+          // Continue without image if upload fails
+        }
       }
 
       const res = await createBoard.mutateAsync({
