@@ -103,7 +103,7 @@ export default function BoardView() {
                   </div>
                 </>
               ) : (
-                <EmptyState slug={slug!} name={board.pasientNavn} />
+                <EmptyState name={board.pasientNavn} />
               )}
             </div>
             <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50">
@@ -534,15 +534,14 @@ function BoardHeader({ board }: { board: any }) {
   );
 }
 
-function EmptyState({ slug, name }: { slug: string; name: string }) {
+function EmptyState({ name }: { name: string }) {
   return (
     <div className="text-center py-16 bg-card rounded-3xl border border-white border-dashed shadow-warm-sm">
       <div className="w-16 h-16 bg-muted rounded-full flex items-center justify-center mx-auto mb-6 opacity-50">
         <LayoutGrid className="w-8 h-8 text-muted-foreground" />
       </div>
       <h3 className="text-2xl font-display mb-2">Tavlen er helt fersk</h3>
-      <p className="text-muted-foreground mb-8">Vær den første til å skrive en hilsen til {name}.</p>
-      <Link href={`/tavle/${slug}/bidra`}><Button>Skriv den første hilsenen</Button></Link>
+      <p className="text-muted-foreground">Vær den første til å legge til din kjærlighet.</p>
     </div>
   );
 }
