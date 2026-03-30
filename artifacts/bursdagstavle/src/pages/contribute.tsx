@@ -293,7 +293,7 @@ export default function Contribute() {
           Ditt navn
         </label>
         <Input
-          placeholder="f.eks. Bestemor"
+          placeholder="skriv navnet ditt her"
           value={name}
           onChange={(e) => setName(e.target.value)}
           className="rounded-xl border-muted-foreground/30 focus:border-[#D4A5A0] bg-[#FAF8F5]"
