@@ -276,15 +276,6 @@ export default function Contribute() {
                 ) : (
                   /* Default: camera icon + text */
                   <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 cursor-pointer select-none">
-                    {/* Subtle botanical pattern */}
-                    <svg viewBox="0 0 120 120" className="absolute inset-0 w-full h-full opacity-[0.07] pointer-events-none" fill="#8B6B5E">
-                      <circle cx="20" cy="20" r="6"/><circle cx="100" cy="20" r="4"/><circle cx="20" cy="100" r="4"/><circle cx="100" cy="100" r="6"/>
-                      <circle cx="60" cy="60" r="8"/><circle cx="40" cy="60" r="3"/><circle cx="80" cy="60" r="3"/>
-                      <line x1="60" y1="52" x2="60" y2="20" stroke="#8B6B5E" strokeWidth="1.5"/>
-                      <line x1="60" y1="68" x2="60" y2="100" stroke="#8B6B5E" strokeWidth="1.5"/>
-                      <line x1="45" y1="35" x2="60" y2="52" stroke="#8B6B5E" strokeWidth="1"/>
-                      <line x1="75" y1="35" x2="60" y2="52" stroke="#8B6B5E" strokeWidth="1"/>
-                    </svg>
                     <CameraIcon />
                     <p style={{ fontFamily: "'Lora', serif", fontStyle: "italic", fontSize: "13px", color: "#8B6B5E", opacity: 0.75 }}>
                       Last opp bilde
@@ -308,7 +299,7 @@ export default function Contribute() {
                     key={i}
                     className="absolute left-4 right-4"
                     style={{
-                      top: `${52 + i * 44}px`,
+                      top: `${62 + i * 44}px`,
                       height: "1px",
                       background: "linear-gradient(to right, transparent, #C8A8D0 15%, #D4A5A0 50%, #C8A8D0 85%, transparent)",
                       opacity: 0.45,
