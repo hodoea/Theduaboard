@@ -1,22 +1,64 @@
-import { useState, useRef } from "react";
+import { useState, useRef, useCallback } from "react";
 import { useRoute } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { PageWrapper } from "@/components/page-wrapper";
 import { useBursdagstavler, useGetTavle } from "@/hooks/use-bursdag";
 import { getGetTavleQueryKey } from "@workspace/api-client-react";
-import { Camera, CheckCircle2 } from "lucide-react";
-import { motion } from "framer-motion";
-import {
-  BotaniskPlassholder,
-  Illustrasjon,
-  tilfeldigIllustrasjon,
-  type IllustrasjonNavn,
-} from "@/lib/illustrations";
+import { CheckCircle2 } from "lucide-react";
+import { motion, AnimatePresence } from "framer-motion";
 import { ImageCropEditor } from "@/components/image-crop-editor";
 
-type ImageState = "default" | "uploaded" | "no-image";
+/* ─── Camera frame icon ────────────────────────────────────────────── */
+function CameraIcon() {
+  return (
+    <svg viewBox="0 0 72 60" fill="none" xmlns="http://www.w3.org/2000/svg" style={{ width: 56, height: 48 }}>
+      <rect x="6" y="17" width="60" height="39" rx="9" fill="#D4A5A0" fillOpacity="0.18" stroke="#D4A5A0" strokeWidth="2"/>
+      <rect x="24" y="9" width="24" height="12" rx="5" fill="#D4A5A0" fillOpacity="0.22" stroke="#D4A5A0" strokeWidth="1.5"/>
+      <circle cx="36" cy="36" r="12" fill="#D4A5A0" fillOpacity="0.12" stroke="#D4A5A0" strokeWidth="2"/>
+      <circle cx="36" cy="36" r="6" fill="#D4A5A0" fillOpacity="0.32"/>
+      <circle cx="55" cy="23" r="2.5" fill="#D4A5A0" fillOpacity="0.5"/>
+    </svg>
+  );
+}
 
+/* ─── AI starter dropdown ──────────────────────────────────────────── */
+function StarterDropdown({
+  starters, loading, onSelect,
+}: { starters: string[]; loading: boolean; onSelect: (s: string) => void }) {
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 6 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={{ opacity: 0, y: 6 }}
+      transition={{ duration: 0.2 }}
+      className="absolute bottom-full left-2 right-2 mb-2 bg-white rounded-xl overflow-hidden z-20"
+      style={{ boxShadow: "0 4px 24px rgba(90,55,35,0.12), 0 1px 6px rgba(90,55,35,0.08)", border: "1px solid rgba(212,165,160,0.25)" }}
+    >
+      {loading ? (
+        <div className="flex items-center justify-center py-6 gap-2">
+          {[0, 1, 2].map(i => (
+            <motion.div key={i} style={{ width: 7, height: 7, borderRadius: "50%", background: "#D4A5A0" }}
+              animate={{ scale: [1, 1.5, 1], opacity: [0.4, 1, 0.4] }}
+              transition={{ duration: 1, repeat: Infinity, delay: i * 0.2 }}
+            />
+          ))}
+        </div>
+      ) : (
+        starters.map((s, i) => (
+          <button key={i} onClick={() => onSelect(s + " ")}
+            className="w-full text-left px-4 py-2.5 hover:bg-[#FAF4F2] transition-colors"
+            style={{ fontFamily: "'Caveat', cursive", fontSize: "16px", color: "#3D3530", borderBottom: i < starters.length - 1 ? "1px solid rgba(212,165,160,0.18)" : "none" }}
+          >
+            {s}
+          </button>
+        ))
+      )}
+    </motion.div>
+  );
+}
+
+/* ─── Main component ───────────────────────────────────────────────── */
 export default function Contribute() {
   const [, params] = useRoute("/tavle/:slug/bidra");
   const slug = params?.slug;
@@ -29,14 +71,16 @@ export default function Contribute() {
 
   const [name, setName] = useState("");
   const [message, setMessage] = useState("");
-  const [imageState, setImageState] = useState<ImageState>("default");
+  const [isTextareaFocused, setIsTextareaFocused] = useState(false);
+  const [imageState, setImageState] = useState<"default" | "uploaded">("default");
   const [imageFile, setImageFile] = useState<File | null>(null);
   const [imagePreview, setImagePreview] = useState<string | null>(null);
-  const [chosenIllustrasjon, setChosenIllustrasjon] = useState<IllustrasjonNavn | null>(null);
   const [editingSrc, setEditingSrc] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
-  const [isGettingAI, setIsGettingAI] = useState(false);
+  const [showStarters, setShowStarters] = useState(false);
+  const [starters, setStarters] = useState<string[]>([]);
+  const [loadingStarters, setLoadingStarters] = useState(false);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
@@ -52,8 +96,7 @@ export default function Contribute() {
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files[0]) {
       const file = e.target.files[0];
-      const url = URL.createObjectURL(file);
-      setEditingSrc(url);
+      setEditingSrc(URL.createObjectURL(file));
       setImagePreview(null);
       setImageFile(null);
       e.target.value = "";
@@ -68,30 +111,33 @@ export default function Contribute() {
     setImageState("uploaded");
   };
 
-  const handleSkipImage = () => {
-    const illustrasjon = tilfeldigIllustrasjon();
-    setChosenIllustrasjon(illustrasjon);
-    setImageState("no-image");
+  const handleShowStarters = async () => {
+    if (showStarters) { setShowStarters(false); return; }
+    setShowStarters(true);
+    if (starters.length > 0) return;
+    setLoadingStarters(true);
+    try {
+      const results = await Promise.all(
+        Array.from({ length: 4 }, () =>
+          getAIStarter.mutateAsync({ data: { tileType: "hilsen", pasientNavn: board.pasientNavn } })
+        )
+      );
+      setStarters(results.map(r => r.starter));
+    } catch { } finally {
+      setLoadingStarters(false);
+    }
   };
 
-  const handleTextareaFocus = async () => {
-    if (message.trim() || isGettingAI) return;
-    setIsGettingAI(true);
-    try {
-      const res = await getAIStarter.mutateAsync({
-        data: { tileType: "hilsen", pasientNavn: board.pasientNavn }
-      });
-      setMessage(res.starter + " ");
-      setTimeout(() => {
-        if (textareaRef.current) {
-          const len = textareaRef.current.value.length;
-          textareaRef.current.setSelectionRange(len, len);
-        }
-      }, 0);
-    } catch {
-    } finally {
-      setIsGettingAI(false);
-    }
+  const handleSelectStarter = (s: string) => {
+    setMessage(s);
+    setShowStarters(false);
+    setTimeout(() => {
+      if (textareaRef.current) {
+        textareaRef.current.focus();
+        const len = textareaRef.current.value.length;
+        textareaRef.current.setSelectionRange(len, len);
+      }
+    }, 0);
   };
 
   const handleSubmit = async () => {
@@ -110,7 +156,7 @@ export default function Contribute() {
           tileType: "hilsen",
           bildeUrl,
           bildetekst: null,
-          tileIllustrasjon: imageState === "no-image" ? chosenIllustrasjon : null,
+          tileIllustrasjon: null,
         }
       });
       setIsSuccess(true);
@@ -126,9 +172,10 @@ export default function Contribute() {
     setImageFile(null);
     setImagePreview(null);
     setImageState("default");
-    setChosenIllustrasjon(null);
     setEditingSrc(null);
     setIsSuccess(false);
+    setShowStarters(false);
+    setStarters([]);
   };
 
   if (isSuccess) {
@@ -143,21 +190,13 @@ export default function Contribute() {
           <div className="w-24 h-24 rounded-full bg-accent/20 text-accent mx-auto flex items-center justify-center mb-6">
             <CheckCircle2 className="w-12 h-12" />
           </div>
-          <h2 className="text-4xl font-display">Din hilsen er lagt til! 🎉</h2>
+          <h2 className="text-4xl font-display">Din hilsen er lagt til!</h2>
           <p className="text-muted-foreground text-lg font-sans">
             Tusen takk for at du bidrar til å gjøre {board.pasientNavn}s dag spesiell.
           </p>
           <div className="pt-8 space-y-4">
-            <Button onClick={resetForm} variant="outline" className="w-full">
-              Legg til en ny hilsen
-            </Button>
-            <Button
-              onClick={() => window.location.href = `${import.meta.env.BASE_URL}tavle/${slug}`}
-              variant="ghost"
-              className="w-full"
-            >
-              Gå til tavlen
-            </Button>
+            <Button onClick={resetForm} variant="outline" className="w-full">Legg til en ny hilsen</Button>
+            <Button onClick={() => window.location.href = `${import.meta.env.BASE_URL}tavle/${slug}`} variant="ghost" className="w-full">Gå til tavlen</Button>
           </div>
         </motion.div>
       </PageWrapper>
@@ -165,19 +204,15 @@ export default function Contribute() {
   }
 
   return (
-    <PageWrapper className="py-10 px-4 sm:px-6 max-w-lg mx-auto w-full bg-background">
+    <PageWrapper className="py-10 px-4 sm:px-6 max-w-2xl mx-auto w-full bg-background">
 
       {/* Header */}
       <div className="text-center mb-8 space-y-2">
-        <h1 className="text-4xl font-display text-foreground">
-          Skriv en hilsen til {board.pasientNavn}
-        </h1>
-        <p className="text-muted-foreground font-sans text-base">
-          Legg til et bilde og en melding på polaroidet ditt.
-        </p>
+        <h1 className="text-4xl font-display text-foreground">Skriv en hilsen til {board.pasientNavn}</h1>
+        <p className="text-muted-foreground font-sans text-base">Legg til et bilde og en melding på polaroidet ditt.</p>
       </div>
 
-      {/* Name field — above the polaroid */}
+      {/* Name field */}
       <div className="mb-8 space-y-2">
         <label className="text-sm font-sans font-medium ml-1 text-foreground/80">Ditt navn</label>
         <Input
@@ -188,7 +223,7 @@ export default function Contribute() {
         />
       </div>
 
-      {/* Image crop editor — shown outside the polaroid while editing */}
+      {/* Crop editor (outside polaroid, replaces polaroid while editing) */}
       {editingSrc && (
         <div className="mb-8">
           <ImageCropEditor
@@ -209,120 +244,155 @@ export default function Contribute() {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6, ease: "easeOut" }}
           style={{ rotate: "1.3deg" }}
-          className="relative mx-auto w-full max-w-sm"
+          className="relative mx-auto w-full"
         >
           <WashiTape />
 
           {/* Polaroid frame */}
           <div
             className="relative bg-white rounded-sm overflow-hidden"
-            style={{
-              padding: "20px 20px 80px 20px",
-              boxShadow: "4px 8px 24px rgba(90, 55, 35, 0.18), 0 2px 8px rgba(90, 55, 35, 0.10)",
-            }}
+            style={{ boxShadow: "4px 8px 24px rgba(90,55,35,0.18), 0 2px 8px rgba(90,55,35,0.10)", padding: "16px 16px 20px 16px" }}
           >
-            {/* Image area */}
-            <div
-              onClick={() => imageState !== "no-image" && fileInputRef.current?.click()}
-              className="relative w-full overflow-hidden group"
-              style={{
-                aspectRatio: "1 / 1",
-                background: "#F5EDE4",
-                cursor: imageState === "no-image" ? "default" : "pointer",
-              }}
-            >
-              {imageState === "uploaded" && imagePreview ? (
-                <>
-                  <img
-                    src={imagePreview}
-                    alt="Polaroid preview"
-                    className="w-full h-full object-cover"
-                  />
-                  <div className="absolute inset-0 bg-black/30 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-                    <span className="text-white text-sm font-medium flex items-center gap-2">
-                      <Camera className="w-4 h-4" /> Bytt bilde
-                    </span>
-                  </div>
-                </>
-              ) : imageState === "no-image" && chosenIllustrasjon ? (
-                <Illustrasjon
-                  navn={chosenIllustrasjon}
-                  className="absolute inset-0 w-full h-full"
-                />
-              ) : (
-                <>
-                  <BotaniskPlassholder className="absolute inset-0 w-full h-full opacity-55" />
-                  <div className="absolute inset-0 flex flex-col items-center justify-center gap-2">
-                    <span className="text-[#8B6B5E]/75 font-sans text-sm font-medium tracking-wide">
-                      Last opp bilde
-                    </span>
-                  </div>
-                  <p
-                    className="absolute bottom-3 left-0 right-0 text-center text-[#8B6B5E]/55"
-                    style={{ fontFamily: "'Lora', serif", fontStyle: "italic", fontSize: "13px" }}
+            {/* 60/40 split — column on mobile, row on desktop */}
+            <div className="flex flex-col sm:flex-row">
+
+              {/* LEFT — 40% image area */}
+              <div
+                className="relative w-full sm:w-[40%] flex-shrink-0 overflow-hidden"
+                style={{ background: "#F5EDE4", minHeight: "200px", aspectRatio: "1/1" }}
+                onClick={() => imageState !== "uploaded" && fileInputRef.current?.click()}
+              >
+                {imageState === "uploaded" && imagePreview ? (
+                  /* Uploaded image */
+                  <div
+                    className="absolute inset-0 cursor-pointer group"
+                    onClick={e => { e.stopPropagation(); fileInputRef.current?.click(); }}
                   >
-                    Trykk for å legge til et bilde (valgfritt)
-                  </p>
-                </>
-              )}
-            </div>
+                    <img src={imagePreview} alt="Polaroid" className="w-full h-full object-cover" />
+                    <div className="absolute inset-0 bg-black/30 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                      <span className="text-white text-sm" style={{ fontFamily: "'Lora', serif", fontStyle: "italic" }}>Bytt bilde</span>
+                    </div>
+                  </div>
+                ) : (
+                  /* Default: camera icon + text */
+                  <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 cursor-pointer select-none">
+                    {/* Subtle botanical pattern */}
+                    <svg viewBox="0 0 120 120" className="absolute inset-0 w-full h-full opacity-[0.07] pointer-events-none" fill="#8B6B5E">
+                      <circle cx="20" cy="20" r="6"/><circle cx="100" cy="20" r="4"/><circle cx="20" cy="100" r="4"/><circle cx="100" cy="100" r="6"/>
+                      <circle cx="60" cy="60" r="8"/><circle cx="40" cy="60" r="3"/><circle cx="80" cy="60" r="3"/>
+                      <line x1="60" y1="52" x2="60" y2="20" stroke="#8B6B5E" strokeWidth="1.5"/>
+                      <line x1="60" y1="68" x2="60" y2="100" stroke="#8B6B5E" strokeWidth="1.5"/>
+                      <line x1="45" y1="35" x2="60" y2="52" stroke="#8B6B5E" strokeWidth="1"/>
+                      <line x1="75" y1="35" x2="60" y2="52" stroke="#8B6B5E" strokeWidth="1"/>
+                    </svg>
+                    <CameraIcon />
+                    <p style={{ fontFamily: "'Lora', serif", fontStyle: "italic", fontSize: "13px", color: "#8B6B5E", opacity: 0.75 }}>
+                      Last opp bilde
+                    </p>
+                    <p style={{ fontFamily: "'Lora', serif", fontStyle: "italic", fontSize: "11px", color: "#8B6B5E", opacity: 0.5 }}>
+                      (valgfritt)
+                    </p>
+                  </div>
+                )}
+              </div>
 
-            <input
-              type="file"
-              ref={fileInputRef}
-              onChange={handleFileChange}
-              accept="image/*"
-              className="hidden"
-            />
+              {/* RIGHT — 60% lined text area */}
+              <div
+                className="relative w-full sm:w-[60%] overflow-hidden"
+                style={{ background: "white", minHeight: "200px" }}
+                onClick={() => textareaRef.current?.focus()}
+              >
+                {/* 4 horizontal lines */}
+                {[0, 1, 2, 3].map(i => (
+                  <div
+                    key={i}
+                    className="absolute left-4 right-4"
+                    style={{
+                      top: `${52 + i * 44}px`,
+                      height: "1px",
+                      background: "linear-gradient(to right, transparent, #C8A8D0 15%, #D4A5A0 50%, #C8A8D0 85%, transparent)",
+                      opacity: 0.45,
+                    }}
+                  />
+                ))}
 
-            {/* Polaroid text strip */}
-            <div
-              className="absolute bottom-0 left-0 right-0 flex items-center justify-center"
-              style={{ height: "80px", padding: "0 20px" }}
-            >
-              {isGettingAI ? (
-                <AILoadingDot />
-              ) : (
+                {/* Placeholder with blinking cursor */}
+                {!message && !isTextareaFocused && (
+                  <div
+                    className="absolute pointer-events-none"
+                    style={{ top: "26px", left: "16px", right: "16px", textAlign: "center" }}
+                  >
+                    <span style={{ fontFamily: "'Lora', serif", fontStyle: "italic", fontSize: "13px", color: "#8B6B5E", opacity: 0.55 }}>
+                      Legg igjen en melding...
+                    </span>
+                    <span className="blinking-cursor" style={{ marginLeft: "2px", fontFamily: "'Lora', serif", fontSize: "14px", color: "#8B6B5E", opacity: 0.55 }}>|</span>
+                  </div>
+                )}
+
+                {/* Textarea — transparent, overlays lines */}
                 <textarea
                   ref={textareaRef}
                   value={message}
                   onChange={e => setMessage(e.target.value)}
-                  onFocus={handleTextareaFocus}
-                  placeholder="Trenger du hjelp med ordene? ✨"
-                  rows={2}
-                  className="w-full resize-none text-center leading-snug placeholder:text-[#A08070]/60"
+                  onFocus={() => setIsTextareaFocused(true)}
+                  onBlur={() => setIsTextareaFocused(false)}
+                  rows={4}
                   style={{
+                    position: "absolute",
+                    top: "14px",
+                    left: "12px",
+                    right: "12px",
+                    bottom: "52px",
+                    width: "calc(100% - 24px)",
                     fontFamily: "'Caveat', cursive",
                     fontSize: "18px",
                     color: "#3D3530",
                     background: "transparent",
                     border: "none",
                     outline: "none",
-                    padding: 0,
+                    resize: "none",
+                    lineHeight: "44px",
+                    paddingTop: "24px",
+                    paddingLeft: "4px",
+                    paddingRight: "4px",
+                    overflowY: "hidden",
                   }}
                 />
-              )}
+
+                {/* AI starters link (below 4th line) */}
+                <div
+                  className="absolute left-0 right-0"
+                  style={{ bottom: "12px", textAlign: "center" }}
+                >
+                  <button
+                    type="button"
+                    onClick={e => { e.stopPropagation(); handleShowStarters(); }}
+                    style={{ fontFamily: "'Lora', serif", fontStyle: "italic", fontSize: "13px", color: "#C4955A", textDecoration: "underline", textUnderlineOffset: "3px" }}
+                  >
+                    Eller finn de første ordene her
+                  </button>
+
+                  <AnimatePresence>
+                    {showStarters && (
+                      <StarterDropdown
+                        starters={starters}
+                        loading={loadingStarters}
+                        onSelect={handleSelectStarter}
+                      />
+                    )}
+                  </AnimatePresence>
+                </div>
+              </div>
             </div>
           </div>
         </motion.div>
       )}
 
-      {/* "Fortsett uten bilde" link — only shown in default state */}
-      {!editingSrc && imageState === "default" && (
-        <div className="mt-4 text-center">
-          <button
-            onClick={handleSkipImage}
-            className="text-[#8B6B5E]/60 hover:text-[#8B6B5E]/90 transition-colors"
-            style={{ fontFamily: "'Lora', serif", fontStyle: "italic", fontSize: "13px" }}
-          >
-            Fortsett uten bilde →
-          </button>
-        </div>
-      )}
+      <input type="file" ref={fileInputRef} onChange={handleFileChange} accept="image/*" className="hidden" />
 
-      {/* Submit button */}
+      {/* Submit */}
       {!editingSrc && (
-        <div className={imageState === "default" ? "mt-6" : "mt-10"}>
+        <div className="mt-10">
           <Button
             onClick={handleSubmit}
             disabled={!name.trim() || isSubmitting}
@@ -333,53 +403,18 @@ export default function Contribute() {
           </Button>
         </div>
       )}
-
     </PageWrapper>
   );
 }
 
 function WashiTape() {
   return (
-    <div
-      className="absolute z-10"
-      style={{ top: "-10px", right: "24px", transform: "rotate(-2deg)" }}
-    >
-      <div
-        style={{
-          width: "48px",
-          height: "28px",
-          background: "#C4955A",
-          opacity: 0.85,
-          borderRadius: "2px",
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-          flexWrap: "wrap",
-          gap: "2px",
-          padding: "4px",
-        }}
-      >
+    <div className="absolute z-10" style={{ top: "-10px", right: "24px", transform: "rotate(-2deg)" }}>
+      <div style={{ width: "48px", height: "28px", background: "#C4955A", opacity: 0.85, borderRadius: "2px", display: "flex", alignItems: "center", justifyContent: "center", flexWrap: "wrap", gap: "2px", padding: "4px" }}>
         {Array.from({ length: 6 }).map((_, i) => (
           <span key={i} style={{ fontSize: "8px", lineHeight: 1 }}>♥</span>
         ))}
       </div>
-    </div>
-  );
-}
-
-function AILoadingDot() {
-  return (
-    <div className="flex items-center justify-center w-full h-full">
-      <motion.div
-        animate={{ scale: [1, 1.4, 1], opacity: [0.5, 1, 0.5] }}
-        transition={{ duration: 1.2, repeat: Infinity, ease: "easeInOut" }}
-        style={{
-          width: "12px",
-          height: "12px",
-          borderRadius: "50%",
-          background: "#D4A5A0",
-        }}
-      />
     </div>
   );
 }

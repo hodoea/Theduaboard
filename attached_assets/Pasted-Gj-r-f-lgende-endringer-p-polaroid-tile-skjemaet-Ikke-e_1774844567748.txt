@@ -1,0 +1,26 @@
+Gjør følgende endringer på polaroid tile-skjemaet. Ikke endre noe annet. 
+
+Endring 0 - Fjerne teksten “fortsett uten bilde” helt 
+
+Endring 1 — 60/40 split layout inne i polaroidet
+Del polaroidets indre område i to seksjoner side om side på desktop, stablet på mobil.
+Venstre side — 40% bredde. Dette er bildedelen. Høyde matcher høyresiden. Varm kremhvit bakgrunn med subtilt botanisk mønster.
+Høyre side — 60% bredde. Dette er tekstdelen med linjepapir-stil. Hvit bakgrunn.
+
+Endring 2 — Bildedelen venstre 40%
+Sentrert inne i venstre del: et enkelt bildeikon — ikke et generisk bilde-ikon men en myk illustrert kameraramme i støvrose. Under ikonet teksten "Last opp bilde" i Lora Italic 13px dempet. Under det i enda mindre tekst Lora Italic 11px dempet: "(valgfritt)"
+Hele venstre området er klikk- og trykkbart for bildeopplasting. Ingen synlig border eller knapp — hele flaten er opplastingssonen.
+Når bilde er lastet opp fyller det venstre området helt med drag og zoom justering. Bildeteksten og ikonet forsvinner.
+
+Endring 3 — Tekstdelen høyre 60%
+Fire horisontale linjer stablet vertikalt med jevnt mellomrom — akkurat som linjepapir. Linjene er tynne og i dempet støvrose eller lys lilla — som referansebildet.
+Øverst over første linje en liten placeholder-tekst i Lora Italic 13px dempet sentrert: "Legg igjen en melding..."
+Denne placeholder-teksten har en blinkende tekstmarkør — en myk pulserende strek som blinker annenhvert sekund. Dette signaliserer at området er klikk- og skrivbart uten at det trenger en synlig inputboks.
+Hele høyre 60% området er ett enkelt textarea uten synlig border, ingen bakgrunnsfarge, transparent. Linjene er CSS bakgrunnslinjer ikke inputfelt-borders. Font er Caveat cursive 18px varm kull slik at teksten ser håndskrevet ut på linjene.
+
+Endring 4 — Hjelpeteksten under siste linje
+Under den fjerde og siste linjen — inne i polaroidets hvite bunn-seksjon — sentrert tekst i Lora Italic 13px varm gull understreket: "Eller finn de første ordene her"
+Når denne trykkes ekspanderes dropdown med de fire setningsstartere som tidligere definert — samme design, samme funksjon.
+
+Ikke endre noe annet
+Ikke endre navn-feltet over polaroidet, knappen under, overskriften, fargepaletten, eller noen annen del av produktet.
