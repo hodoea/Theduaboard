@@ -127,7 +127,7 @@ export default function BoardView() {
                           .map((tile, i) => ({ tile, i }))
                           .filter((_, j) => j % numCols === c)
                           .map(({ tile, i }) => (
-                            <motion.div key={tile.id} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, delay: i * 0.08, ease: "easeOut" }} className="masonry-item">
+                            <motion.div key={tile.id} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, delay: i * 0.08, ease: "easeOut" }} className="masonry-item" style={{ '--tile-rotate': `${TILE_ROTATIONS[i % 5]}deg` } as any}>
                               <TileComponent
                                 tile={tile}
                                 isOwn={mineTileIds.includes(tile.id)}
