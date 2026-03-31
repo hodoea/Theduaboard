@@ -501,7 +501,7 @@ function BoardHeader({ board }: { board: any }) {
           src={getAssetUrl("images/balloonheart.png")}
           alt=""
           aria-hidden="true"
-          className="absolute w-[120px] sm:w-[165px] h-auto pointer-events-none select-none right-[calc(50%_+_86px)] sm:right-[calc(50%_+_122px)]"
+          className="absolute w-[192px] sm:w-[264px] h-auto pointer-events-none select-none right-[calc(50%_+_74px)] sm:right-[calc(50%_+_110px)]"
           style={{ bottom: 0, mixBlendMode: "multiply" }}
         />
 
@@ -545,7 +545,7 @@ function BoardHeader({ board }: { board: any }) {
           src={getAssetUrl("images/balloonheart.png")}
           alt=""
           aria-hidden="true"
-          className="absolute w-[120px] sm:w-[165px] h-auto pointer-events-none select-none left-[calc(50%_+_86px)] sm:left-[calc(50%_+_122px)]"
+          className="absolute w-[192px] sm:w-[264px] h-auto pointer-events-none select-none left-[calc(50%_+_74px)] sm:left-[calc(50%_+_110px)]"
           style={{ bottom: 0, transform: "scaleX(-1)", mixBlendMode: "multiply" }}
         />
       </div>
