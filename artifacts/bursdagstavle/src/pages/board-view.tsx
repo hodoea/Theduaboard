@@ -496,6 +496,26 @@ function BoardHeader({ board }: { board: any }) {
         className="w-full h-[200px] sm:h-[240px] relative"
         style={{ background: "#ffece0", overflow: "visible" }}
       >
+        {/* Blad clip zone — clips branch images to banner bounds */}
+        <div className="absolute inset-0 overflow-hidden pointer-events-none">
+          {/* Blad 1 — top-left corner */}
+          <img
+            src={getAssetUrl("images/blad1.png")}
+            alt=""
+            aria-hidden="true"
+            className="absolute w-[80px] sm:w-[130px] h-auto"
+            style={{ top: 0, left: 0, mixBlendMode: "multiply" }}
+          />
+          {/* Blad 2 — top-right corner (mirrored) */}
+          <img
+            src={getAssetUrl("images/blad2.png")}
+            alt=""
+            aria-hidden="true"
+            className="absolute w-[80px] sm:w-[130px] h-auto"
+            style={{ top: 0, right: 0, transform: "scaleX(-1)", mixBlendMode: "multiply" }}
+          />
+        </div>
+
         {/* Left balloon */}
         <img
           src={getAssetUrl("images/balloonheart.png")}
@@ -547,6 +567,15 @@ function BoardHeader({ board }: { board: any }) {
           aria-hidden="true"
           className="absolute w-[192px] sm:w-[264px] h-auto pointer-events-none select-none left-[calc(50%_+_59px)] sm:left-[calc(50%_+_110px)]"
           style={{ bottom: 0, transform: "scaleX(-1)", mixBlendMode: "multiply" }}
+        />
+
+        {/* Festhatt — sits on top of the profile photo circle */}
+        <img
+          src={getAssetUrl("images/festhatt.png")}
+          alt=""
+          aria-hidden="true"
+          className="absolute w-[70px] sm:w-[90px] h-auto pointer-events-none select-none bottom-[50px] sm:bottom-[70px]"
+          style={{ left: "50%", transform: "translateX(-50%) rotate(-10deg)", zIndex: 20, mixBlendMode: "multiply" }}
         />
       </div>
 
