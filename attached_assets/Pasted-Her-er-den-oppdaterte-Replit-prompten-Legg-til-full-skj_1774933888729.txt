@@ -1,0 +1,21 @@
+Her er den oppdaterte Replit-prompten:
+
+Legg til full skjerm visning når en polaroid bilde-tile trykkes på tavlen. Ikke endre noe annet.
+
+Hva som skal skje
+Når en besøkende trykker eller klikker på en polaroid tile som inneholder et bilde på tavlen åpnes et fullskjerm overlay som viser den tile-en i samme stil som slideshow-modus. Den besøkende kan navigere til neste og forrige bilde-tile med pil-knapper eller ved å sveipe venstre og høyre på mobil. De kan lukke overlayet ved å trykke X-knappen eller trykke utenfor tile-en.
+
+Gjenbruk eksisterende slideshow-komponent
+Ikke bygg en ny fullskjerm-visning fra scratch. Slideshow-komponenten eksisterer allerede og håndterer fullskjerm visning av tiles med det varme mørke overlayet, bidragsyternavn som fader inn, meldingstekst og bilde som fyller skjermen. Gjenbruk denne eksakte komponenten for trykk-for-å-utvide funksjonen.
+Når en tile trykkes åpnes slideshow-komponenten med startindeks på den trykkede tile-en. Den besøkende kan navigere frem og tilbake gjennom alle bilde-tiles på tavlen med eksisterende slideshow-navigasjon.
+
+Hvilke tiles er inkludert
+Kun tiles som inneholder et bilde er inkludert i denne trykk-for-å-utvide navigasjonen. Tekst-tiles på tavlen forblir som de er — å trykke på dem gjør ingenting. Navigasjonen i fullskjerm-visningen hopper over tekst-tiles og beveger seg kun mellom bilde-tiles.
+
+Visuell indikator — ingen ikon
+Ikke legg til noe expand-ikon eller permanent visuell indikator på bilde-tiles. På mobil oppdager brukeren funksjonaliteten naturlig ved å trykke på bildet. På desktop legg til en subtil hover-effekt på bilde-tiles — en veldig lett zoom på bildet på 1.02 scale og en litt mørkere varm skygge — som signaliserer at tile-en er klikk-bar uten å bryte den varme estetikken. Ingen ikon noe sted.
+
+Lukk-oppførsel
+Å trykke X-knappen lukker fullskjerm-visningen og returnerer til tavlen på samme scroll-posisjon besøkende var på før de trykket. Tavlen skal ikke scrolle til toppen når overlayet lukkes.
+
+Ikke endre noe annet i produktet.

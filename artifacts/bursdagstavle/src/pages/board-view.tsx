@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { motion, AnimatePresence } from "framer-motion";
 import { getAssetUrl } from "@/lib/utils";
 import { Illustrasjon } from "@/lib/illustrations";
-import { Plus, X, LayoutGrid, Pencil, Trash2 } from "lucide-react";
+import { Plus, X, LayoutGrid, Pencil, Trash2, ChevronLeft, ChevronRight } from "lucide-react";
 import type { Tile } from "@workspace/api-client-react";
 import NotFound from "@/pages/not-found";
 import Contribute from "@/pages/contribute";
@@ -25,6 +25,8 @@ export default function BoardView() {
   const [mineTileIds, setMineTileIds] = useState<string[]>([]);
   const [editingTile, setEditingTile] = useState<Tile | null>(null);
   const [showBidra, setShowBidra] = useState(false);
+  const [expandIndex, setExpandIndex] = useState<number | null>(null);
+  const savedScrollY = useRef(0);
 
   useEffect(() => {
     setMineTileIds(getMineTileIds());
@@ -56,10 +58,16 @@ export default function BoardView() {
   }
 
   const hasTiles = board.tiles && board.tiles.length > 0;
+  const imageTiles: Tile[] = (board.tiles || []).filter((t: Tile) => !!t.bildeUrl);
 
   const handleEditClose = () => {
     setEditingTile(null);
     setMineTileIds(getMineTileIds());
+  };
+
+  const handleExpandClose = () => {
+    setExpandIndex(null);
+    requestAnimationFrame(() => window.scrollTo(0, savedScrollY.current));
   };
 
   return (
@@ -99,6 +107,10 @@ export default function BoardView() {
                           tile={tile}
                           isOwn={mineTileIds.includes(tile.id)}
                           onEdit={() => setEditingTile(tile)}
+                          onExpand={tile.bildeUrl ? () => {
+                            savedScrollY.current = window.scrollY;
+                            setExpandIndex(imageTiles.findIndex(t => t.id === tile.id));
+                          } : undefined}
                         />
                       </motion.div>
                     ))}
@@ -128,6 +140,17 @@ export default function BoardView() {
             tile={editingTile}
             slug={slug!}
             onClose={handleEditClose}
+          />
+        )}
+      </AnimatePresence>
+
+      {/* Image expand overlay */}
+      <AnimatePresence>
+        {expandIndex !== null && (
+          <ImageExpandView
+            tiles={imageTiles}
+            startIndex={expandIndex}
+            onClose={handleExpandClose}
           />
         )}
       </AnimatePresence>
@@ -694,15 +717,42 @@ function TextTileComponent({ tile, isOwn, onEdit }: { tile: Tile; isOwn?: boolea
   );
 }
 
-function TileComponent({ tile, isOwn, onEdit }: { tile: Tile; isOwn?: boolean; onEdit?: () => void }) {
+function TileComponent({ tile, isOwn, onEdit, onExpand }: { tile: Tile; isOwn?: boolean; onEdit?: () => void; onExpand?: () => void }) {
+  const [hovered, setHovered] = useState(false);
   if (!tile.bildeUrl) {
     return <TextTileComponent tile={tile} isOwn={isOwn} onEdit={onEdit} />;
   }
   return (
-    <div style={{ position: "relative", background: "white", padding: "10px 10px 52px 10px", borderRadius: "2px", transform: "rotate(var(--tile-rotate, 0deg))", boxShadow: "3px 6px 18px rgba(90,55,35,0.14), 0 2px 5px rgba(90,55,35,0.07)" }}>
+    <div
+      onClick={onExpand}
+      onMouseEnter={() => setHovered(true)}
+      onMouseLeave={() => setHovered(false)}
+      style={{
+        position: "relative",
+        background: "white",
+        padding: "10px 10px 52px 10px",
+        borderRadius: "2px",
+        transform: "rotate(var(--tile-rotate, 0deg))",
+        boxShadow: hovered
+          ? "4px 8px 26px rgba(90,55,35,0.22), 0 3px 8px rgba(90,55,35,0.1)"
+          : "3px 6px 18px rgba(90,55,35,0.14), 0 2px 5px rgba(90,55,35,0.07)",
+        cursor: onExpand ? "pointer" : "default",
+        transition: "box-shadow 0.2s ease",
+      }}
+    >
       {isOwn && onEdit && <EditButton onClick={onEdit} />}
       <div className="w-full overflow-hidden" style={{ aspectRatio: "1 / 1", background: "#F5EDE4" }}>
-        <img src={tile.bildeUrl} alt="Minne" className="w-full h-full object-cover" />
+        <img
+          src={tile.bildeUrl}
+          alt="Minne"
+          style={{
+            width: "100%",
+            height: "100%",
+            objectFit: "cover",
+            transform: hovered ? "scale(1.02)" : "scale(1)",
+            transition: "transform 0.25s ease",
+          }}
+        />
       </div>
       <div className="flex flex-col items-center justify-center pt-2">
         {tile.melding && <TileMessage melding={tile.melding} fontSize="15px" />}
@@ -711,6 +761,110 @@ function TileComponent({ tile, isOwn, onEdit }: { tile: Tile; isOwn?: boolean; o
         </p>
       </div>
     </div>
+  );
+}
+
+/* ─── Image Expand View ────────────────────────────────────────── */
+
+function ImageExpandView({ tiles, startIndex, onClose }: { tiles: Tile[]; startIndex: number; onClose: () => void }) {
+  const [currentIndex, setCurrentIndex] = useState(startIndex);
+  const isMobile = useIsMobile();
+  const touchStartX = useRef<number | null>(null);
+  const tileRotation = TILE_ROTATIONS[currentIndex % TILE_ROTATIONS.length];
+  const currentTile = tiles[currentIndex];
+
+  const goNext = useCallback(() => setCurrentIndex(i => Math.min(i + 1, tiles.length - 1)), [tiles.length]);
+  const goPrev = useCallback(() => setCurrentIndex(i => Math.max(i - 1, 0)), []);
+
+  const handleTouchStart = (e: React.TouchEvent) => { touchStartX.current = e.touches[0].clientX; };
+  const handleTouchEnd = (e: React.TouchEvent) => {
+    if (touchStartX.current !== null) {
+      const dx = e.changedTouches[0].clientX - touchStartX.current;
+      if (dx < -40) goNext();
+      else if (dx > 40) goPrev();
+    }
+    touchStartX.current = null;
+  };
+
+  if (!currentTile) return null;
+
+  return (
+    <motion.div
+      key="image-expand"
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      transition={{ duration: 0.3 }}
+      className="fixed inset-0 z-[70] bg-background flex items-center justify-center overflow-hidden select-none"
+      onClick={onClose}
+      onTouchStart={handleTouchStart}
+      onTouchEnd={handleTouchEnd}
+    >
+      {/* Close */}
+      <button
+        onClick={e => { e.stopPropagation(); onClose(); }}
+        className="absolute top-5 right-5 z-50 w-9 h-9 flex items-center justify-center rounded-full bg-white/60 backdrop-blur-sm shadow-sm"
+      >
+        <X className="w-4 h-4 text-foreground/70" />
+      </button>
+
+      {/* Tile */}
+      <AnimatePresence mode="wait">
+        <motion.div
+          key={currentTile.id}
+          initial={{ opacity: 0, x: 40 }}
+          animate={{ opacity: 1, x: 0 }}
+          exit={{ opacity: 0, x: -40 }}
+          transition={{ duration: 0.3, ease: "easeInOut" }}
+          onClick={e => e.stopPropagation()}
+          className="flex items-center justify-center w-full px-16"
+        >
+          <div style={{ maxWidth: isMobile ? "280px" : "360px", width: "100%", "--tile-rotate": `${tileRotation}deg` } as React.CSSProperties}>
+            <TileComponent tile={currentTile} />
+          </div>
+        </motion.div>
+      </AnimatePresence>
+
+      {/* Arrow buttons — desktop only */}
+      {!isMobile && tiles.length > 1 && (
+        <>
+          <button
+            onClick={e => { e.stopPropagation(); goPrev(); }}
+            disabled={currentIndex === 0}
+            className="absolute left-4 top-1/2 -translate-y-1/2 w-10 h-10 flex items-center justify-center rounded-full bg-white/60 backdrop-blur-sm shadow-sm disabled:opacity-20 hover:bg-white transition-colors"
+          >
+            <ChevronLeft className="w-5 h-5 text-foreground/70" />
+          </button>
+          <button
+            onClick={e => { e.stopPropagation(); goNext(); }}
+            disabled={currentIndex === tiles.length - 1}
+            className="absolute right-4 top-1/2 -translate-y-1/2 w-10 h-10 flex items-center justify-center rounded-full bg-white/60 backdrop-blur-sm shadow-sm disabled:opacity-20 hover:bg-white transition-colors"
+          >
+            <ChevronRight className="w-5 h-5 text-foreground/70" />
+          </button>
+        </>
+      )}
+
+      {/* Progress dots */}
+      {tiles.length > 1 && (
+        <div className="absolute bottom-10 flex gap-2 items-center">
+          {tiles.map((_, i) => (
+            <button
+              key={i}
+              onClick={e => { e.stopPropagation(); setCurrentIndex(i); }}
+              style={{
+                width: i === currentIndex ? 10 : 7,
+                height: i === currentIndex ? 10 : 7,
+                borderRadius: "50%",
+                background: i === currentIndex ? "#D4A5A0" : "#C4A882",
+                opacity: i === currentIndex ? 1 : 0.4,
+                transition: "all 0.3s ease",
+              }}
+            />
+          ))}
+        </div>
+      )}
+    </motion.div>
   );
 }
 
