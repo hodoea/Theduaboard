@@ -301,7 +301,7 @@ export default function Contribute({ inlineSlug, onClose }: { inlineSlug?: strin
           </p>
           <div className="pt-8 space-y-4">
             <Button onClick={resetForm} variant="outline" className="w-full">
-              Legg til en ny hilsen
+              Vis bursdagstavlen.
             </Button>
             <Button
               onClick={() =>
@@ -312,7 +312,7 @@ export default function Contribute({ inlineSlug, onClose }: { inlineSlug?: strin
               variant="ghost"
               className="w-full"
             >
-              Gå til tavlen
+              Legg til ny hilsen.
             </Button>
           </div>
         </motion.div>
