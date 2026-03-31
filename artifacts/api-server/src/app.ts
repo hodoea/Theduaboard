@@ -85,6 +85,10 @@ function readBuiltIndexHtml(): string | null {
   return null;
 }
 
+app.get("/tavle/:slug/bidra", (req, res) => {
+  res.redirect(301, `/tavle/${req.params.slug}`);
+});
+
 app.get("/tavle/:slug", async (req, res) => {
   const { slug } = req.params;
   const board = await dbGet(`board:${slug}`);
