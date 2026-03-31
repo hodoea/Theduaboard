@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { motion, AnimatePresence } from "framer-motion";
 import { getAssetUrl } from "@/lib/utils";
 import { Illustrasjon } from "@/lib/illustrations";
-import { Plus, X, LayoutGrid, Pencil, Trash2, ChevronLeft, ChevronRight } from "lucide-react";
+import { Plus, X, LayoutGrid, Pencil, Trash2, ChevronLeft, ChevronRight, Link2 } from "lucide-react";
 import type { Tile } from "@workspace/api-client-react";
 import NotFound from "@/pages/not-found";
 import Contribute from "@/pages/contribute";
@@ -917,6 +917,12 @@ function MobileSlideshowMode({ board, onClose }: { board: any; onClose: () => vo
   const tiles: Tile[] = board.tiles || [];
   const [currentIndex, setCurrentIndex] = useState(0);
   const [paused, setPaused] = useState(false);
+  const [copied, setCopied] = useState(false);
+  const handleCopyLink = () => {
+    navigator.clipboard.writeText(window.location.href);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
+  };
   const touchStartX = useRef<number | null>(null);
   const isOutro = currentIndex >= tiles.length;
   const currentTile = !isOutro ? tiles[currentIndex] : null;
@@ -962,8 +968,16 @@ function MobileSlideshowMode({ board, onClose }: { board: any; onClose: () => vo
               {board.pasientNavn}. <br />Gratulerer med dagen. <br />
               <span className="text-primary not-italic mt-4 block text-3xl">Denne er til deg.</span>
             </h2>
-            <div className="mt-10">
+            <div className="mt-10 flex flex-col items-center gap-2">
               <Button onClick={onClose} size="lg" variant="outline" className="rounded-full bg-transparent">Lukk slideshow</Button>
+              <button
+                onClick={handleCopyLink}
+                className="flex items-center gap-2 px-5 py-2 rounded-full text-sm font-sans transition-colors"
+                style={{ color: "#7A9B7E" }}
+              >
+                <Link2 className="w-4 h-4" />
+                {copied ? "Lenke kopiert ✓" : "Del bursdagstavlen"}
+              </button>
             </div>
           </motion.div>
         ) : currentTile ? (
@@ -996,6 +1010,12 @@ function MobileSlideshowMode({ board, onClose }: { board: any; onClose: () => vo
 function DesktopSlideshowMode({ board, onClose }: { board: any; onClose: () => void }) {
   const tiles: Tile[] = board.tiles || [];
   const [currentIndex, setCurrentIndex] = useState(0);
+  const [copied, setCopied] = useState(false);
+  const handleCopyLink = () => {
+    navigator.clipboard.writeText(window.location.href);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
+  };
   const totalSlides = tiles.length + 1;
 
   useEffect(() => {
@@ -1029,8 +1049,16 @@ function DesktopSlideshowMode({ board, onClose }: { board: any; onClose: () => v
               {board.pasientNavn}. <br />Gratulerer med dagen. <br />
               <span className="text-primary not-italic mt-6 block text-4xl sm:text-6xl">Denne er til deg.</span>
             </h2>
-            <div className="mt-16">
+            <div className="mt-16 flex flex-col items-center gap-2">
               <Button onClick={onClose} size="lg" variant="outline" className="rounded-full bg-transparent">Lukk slideshow</Button>
+              <button
+                onClick={handleCopyLink}
+                className="flex items-center gap-2 px-5 py-2 rounded-full text-sm font-sans transition-colors"
+                style={{ color: "#7A9B7E" }}
+              >
+                <Link2 className="w-4 h-4" />
+                {copied ? "Lenke kopiert ✓" : "Del bursdagstavlen"}
+              </button>
             </div>
           </motion.div>
         ) : currentTile ? (
