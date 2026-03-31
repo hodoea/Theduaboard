@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, useCallback } from "react";
+import React, { useState, useEffect, useRef, useCallback } from "react";
 import { useRoute, Link } from "wouter";
 import { useGetTavle, useBursdagstavler, getMineTileIds } from "@/hooks/use-bursdag";
 import { useIsMobile } from "@/hooks/use-mobile";
@@ -127,7 +127,7 @@ export default function BoardView() {
                           .map((tile, i) => ({ tile, i }))
                           .filter((_, j) => j % numCols === c)
                           .map(({ tile, i }) => (
-                            <motion.div key={tile.id} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, delay: i * 0.08, ease: "easeOut" }} className="masonry-item" style={{ '--tile-rotate': `${TILE_ROTATIONS[i % 5]}deg` } as any}>
+                            <motion.div key={tile.id} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, delay: i * 0.08, ease: "easeOut" }} className="masonry-item" style={{ '--tile-rotate': `${TILE_ROTATIONS[i % 5]}deg` } as React.CSSProperties}>
                               <TileComponent
                                 tile={tile}
                                 isOwn={mineTileIds.includes(tile.id)}
