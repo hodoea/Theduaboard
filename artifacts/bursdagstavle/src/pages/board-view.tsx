@@ -84,7 +84,7 @@ export default function BoardView() {
         {mode === "scroll" ? (
           <motion.div key="scroll" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.6 }} className="pb-32">
             <BoardHeader board={board} />
-            <div className="max-w-6xl mx-auto px-3 sm:px-8 mt-8">
+            <div className="max-w-6xl mx-auto px-3 sm:px-8 mt-6">
               {hasTiles ? (
                 <>
                   {/* Desktop toggle (hidden on mobile) */}
