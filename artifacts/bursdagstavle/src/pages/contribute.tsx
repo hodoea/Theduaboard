@@ -300,18 +300,18 @@ export default function Contribute({ inlineSlug, onClose }: { inlineSlug?: strin
             spesiell.
           </p>
           <div className="pt-8 space-y-4">
-            <Button onClick={resetForm} variant="outline" className="w-full">
-              Vis bursdagstavlen.
-            </Button>
             <Button
               onClick={() =>
                 onClose
                   ? onClose()
                   : (window.location.href = `${import.meta.env.BASE_URL}tavle/${slug}`)
               }
-              variant="ghost"
+              variant="outline"
               className="w-full"
             >
+              Vis bursdagstavlen.
+            </Button>
+            <Button onClick={resetForm} variant="ghost" className="w-full">
               Legg til ny hilsen.
             </Button>
           </div>
