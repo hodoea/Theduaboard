@@ -502,7 +502,7 @@ function BoardHeader({ board }: { board: any }) {
           alt=""
           aria-hidden="true"
           className="absolute w-[80px] sm:w-[110px] h-auto pointer-events-none select-none right-[calc(50%_+_86px)] sm:right-[calc(50%_+_122px)]"
-          style={{ top: "50%", transform: "translateY(-50%)" }}
+          style={{ top: "50%", transform: "translateY(-50%)", mixBlendMode: "multiply" }}
         />
 
         {/* Profile photo – top half inside banner, bottom half overlapping below */}
@@ -546,7 +546,7 @@ function BoardHeader({ board }: { board: any }) {
           alt=""
           aria-hidden="true"
           className="absolute w-[80px] sm:w-[110px] h-auto pointer-events-none select-none left-[calc(50%_+_86px)] sm:left-[calc(50%_+_122px)]"
-          style={{ top: "50%", transform: "translateY(-50%) scaleX(-1)" }}
+          style={{ top: "50%", transform: "translateY(-50%) scaleX(-1)", mixBlendMode: "multiply" }}
         />
       </div>
 
