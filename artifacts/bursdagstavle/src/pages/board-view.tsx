@@ -533,8 +533,8 @@ function BoardHeader({ board }: { board: any }) {
             className="absolute w-[240px] sm:w-[200px] h-auto pointer-events-none select-none"
             style={{
               left: "50%",
-              bottom: "calc(100% - 20px)",
-              transform: "translateX(-50%) rotate(-10deg)",
+              bottom: "calc(100% - 25px)",
+              transform: "translateX(-50%) rotate(-30deg)",
             }}
           />
 
