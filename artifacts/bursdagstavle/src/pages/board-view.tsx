@@ -95,9 +95,22 @@ export default function BoardView() {
                     </div>
                   </div>
                   {/* Mobile slideshow button (hidden on desktop) */}
-                  <div className="flex sm:hidden justify-center mb-5">
-                    <button onClick={() => setMode("slideshow")} className="text-[#8B6B5E]/60 hover:text-[#8B6B5E]/90 transition-colors" style={{ fontFamily: "'Lora', serif", fontStyle: "italic", fontSize: "14px" }}>
-                      Se som slideshow ▶
+                  <div className="flex sm:hidden justify-center mb-5 -mt-4">
+                    <button
+                      onClick={() => setMode("slideshow")}
+                      className="flex items-center gap-2 text-[#8B6B5E]/60 hover:text-[#8B6B5E]/90 transition-colors"
+                      style={{
+                        fontFamily: "'Lora', serif",
+                        fontStyle: "normal",
+                        fontSize: "16px",
+                        background: "rgba(255,252,248,0.92)",
+                        borderRadius: "32px",
+                        padding: "8px 20px",
+                        boxShadow: "0 2px 8px rgba(139,107,94,0.09)",
+                      }}
+                    >
+                      <span style={{ fontSize: "17px", lineHeight: 1 }}>▶</span>
+                      Se som slideshow
                     </button>
                   </div>
                   <div className="masonry-grid">
