@@ -535,7 +535,6 @@ function BoardHeader({ board }: { board: any }) {
               left: "50%",
               bottom: "calc(100% - 20px)",
               transform: "translateX(-50%) rotate(-10deg)",
-              mixBlendMode: "multiply",
             }}
           />
 
