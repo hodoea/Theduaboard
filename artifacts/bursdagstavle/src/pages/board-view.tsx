@@ -10,6 +10,7 @@ import { Illustrasjon } from "@/lib/illustrations";
 import { Plus, X, LayoutGrid, Pencil, Trash2 } from "lucide-react";
 import type { Tile } from "@workspace/api-client-react";
 import NotFound from "@/pages/not-found";
+import Contribute from "@/pages/contribute";
 
 const TILE_ROTATIONS = [-1.5, 0.8, -0.5, 1.8, -1.2];
 
@@ -23,6 +24,7 @@ export default function BoardView() {
   const [mode, setMode] = useState<"scroll" | "slideshow">("scroll");
   const [mineTileIds, setMineTileIds] = useState<string[]>([]);
   const [editingTile, setEditingTile] = useState<Tile | null>(null);
+  const [showBidra, setShowBidra] = useState(false);
 
   useEffect(() => {
     setMineTileIds(getMineTileIds());
@@ -107,11 +109,9 @@ export default function BoardView() {
               )}
             </div>
             <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50">
-              <Link href={`/tavle/${slug}/bidra`}>
-                <Button size="sm" className="rounded-full px-6 shadow-warm-lg h-11">
-                  <Plus className="w-4 h-4 mr-2" /> Legg til hilsen
-                </Button>
-              </Link>
+              <Button size="sm" className="rounded-full px-6 shadow-warm-lg h-11" onClick={() => setShowBidra(true)}>
+                <Plus className="w-4 h-4 mr-2" /> Legg til hilsen
+              </Button>
             </div>
           </motion.div>
         ) : isMobile ? (
@@ -129,6 +129,22 @@ export default function BoardView() {
             slug={slug!}
             onClose={handleEditClose}
           />
+        )}
+      </AnimatePresence>
+
+      {/* Contribute overlay */}
+      <AnimatePresence>
+        {showBidra && (
+          <motion.div
+            key="bidra-overlay"
+            initial={{ opacity: 0, y: 40 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 40 }}
+            transition={{ duration: 0.35, ease: "easeInOut" }}
+            className="fixed inset-0 z-[60] bg-background overflow-y-auto"
+          >
+            <Contribute inlineSlug={slug!} onClose={() => setShowBidra(false)} />
+          </motion.div>
         )}
       </AnimatePresence>
     </div>

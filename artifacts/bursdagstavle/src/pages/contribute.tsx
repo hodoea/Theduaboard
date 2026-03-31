@@ -126,9 +126,9 @@ const FIXED_STARTERS = [
 ];
 
 /* ─── Main component ───────────────────────────────────────────────── */
-export default function Contribute() {
+export default function Contribute({ inlineSlug, onClose }: { inlineSlug?: string; onClose?: () => void } = {}) {
   const [, params] = useRoute("/tavle/:slug/bidra");
-  const slug = params?.slug;
+  const slug = inlineSlug || params?.slug;
 
   const { data: board, isLoading: boardLoading } = useGetTavle(slug || "", {
     query: { enabled: !!slug, queryKey: getGetTavleQueryKey(slug || "") },
@@ -305,7 +305,9 @@ export default function Contribute() {
             </Button>
             <Button
               onClick={() =>
-                (window.location.href = `${import.meta.env.BASE_URL}tavle/${slug}`)
+                onClose
+                  ? onClose()
+                  : (window.location.href = `${import.meta.env.BASE_URL}tavle/${slug}`)
               }
               variant="ghost"
               className="w-full"
@@ -325,13 +327,23 @@ export default function Contribute() {
     <PageWrapper className="py-10 px-4 sm:px-6 max-w-2xl mx-auto w-full bg-background">
       {/* Back link */}
       <div className="mb-6">
-        <Link
-          href={`/tavle/${board.slug}`}
-          style={{ fontFamily: "'Lora', serif", fontStyle: "italic", fontSize: "13px" }}
-          className="text-[#C4A69D] hover:text-[#B8928A] transition-colors"
-        >
-          ← Se tavlen til {board.pasientNavn}
-        </Link>
+        {onClose ? (
+          <button
+            onClick={onClose}
+            style={{ fontFamily: "'Lora', serif", fontStyle: "italic", fontSize: "13px" }}
+            className="text-[#C4A69D] hover:text-[#B8928A] transition-colors"
+          >
+            ← Se tavlen til {board.pasientNavn}
+          </button>
+        ) : (
+          <Link
+            href={`/tavle/${board.slug}`}
+            style={{ fontFamily: "'Lora', serif", fontStyle: "italic", fontSize: "13px" }}
+            className="text-[#C4A69D] hover:text-[#B8928A] transition-colors"
+          >
+            ← Se tavlen til {board.pasientNavn}
+          </Link>
+        )}
       </div>
       {/* Header */}
       <div className="text-center mb-8 space-y-2">

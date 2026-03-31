@@ -1,4 +1,5 @@
-import { Switch, Route, Router as WouterRouter } from "wouter";
+import { Switch, Route, Router as WouterRouter, useRoute, useLocation } from "wouter";
+import { useEffect } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -7,8 +8,16 @@ import Landing from "@/pages/landing";
 import Onboarding from "@/pages/onboarding";
 import Confirmation from "@/pages/confirmation";
 import BoardView from "@/pages/board-view";
-import Contribute from "@/pages/contribute";
 import NotFound from "@/pages/not-found";
+
+function BidraRedirect() {
+  const [, params] = useRoute("/tavle/:slug/bidra");
+  const [, setLocation] = useLocation();
+  useEffect(() => {
+    if (params?.slug) setLocation(`/tavle/${params.slug}`);
+  }, [params?.slug]);
+  return null;
+}
 
 function hasHttpStatus(error: unknown): error is { status: number } {
   return (
@@ -41,7 +50,7 @@ function Router() {
       <Route path="/opprett" component={Onboarding} />
       <Route path="/bekreftelse/:slug" component={Confirmation} />
       <Route path="/tavle/:slug" component={BoardView} />
-      <Route path="/tavle/:slug/bidra" component={Contribute} />
+      <Route path="/tavle/:slug/bidra" component={BidraRedirect} />
       <Route component={NotFound} />
     </Switch>
   );
