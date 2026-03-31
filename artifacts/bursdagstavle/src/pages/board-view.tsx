@@ -27,9 +27,16 @@ export default function BoardView() {
   const [showBidra, setShowBidra] = useState(false);
   const [expandIndex, setExpandIndex] = useState<number | null>(null);
   const savedScrollY = useRef(0);
+  const [numCols, setNumCols] = useState(() => window.innerWidth >= 1024 ? 3 : 2);
 
   useEffect(() => {
     setMineTileIds(getMineTileIds());
+  }, []);
+
+  useEffect(() => {
+    const handler = () => setNumCols(window.innerWidth >= 1024 ? 3 : 2);
+    window.addEventListener("resize", handler);
+    return () => window.removeEventListener("resize", handler);
   }, []);
 
   if (isError) {
@@ -114,18 +121,26 @@ export default function BoardView() {
                     </button>
                   </div>
                   <div className="masonry-grid">
-                    {board.tiles.map((tile, i) => (
-                      <motion.div key={tile.id} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, delay: i * 0.08, ease: "easeOut" }} className="masonry-item">
-                        <TileComponent
-                          tile={tile}
-                          isOwn={mineTileIds.includes(tile.id)}
-                          onEdit={() => setEditingTile(tile)}
-                          onExpand={tile.bildeUrl ? () => {
-                            savedScrollY.current = window.scrollY;
-                            setExpandIndex(imageTiles.findIndex(t => t.id === tile.id));
-                          } : undefined}
-                        />
-                      </motion.div>
+                    {Array.from({ length: numCols }, (_, c) => (
+                      <div key={c} className="masonry-col">
+                        {board.tiles
+                          .map((tile, i) => ({ tile, i }))
+                          .filter((_, j) => j % numCols === c)
+                          .map(({ tile, i }) => (
+                            <motion.div key={tile.id} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, delay: i * 0.08, ease: "easeOut" }} className="masonry-item">
+                              <TileComponent
+                                tile={tile}
+                                isOwn={mineTileIds.includes(tile.id)}
+                                onEdit={() => setEditingTile(tile)}
+                                onExpand={tile.bildeUrl ? () => {
+                                  savedScrollY.current = window.scrollY;
+                                  setExpandIndex(imageTiles.findIndex(t => t.id === tile.id));
+                                } : undefined}
+                              />
+                            </motion.div>
+                          ))
+                        }
+                      </div>
                     ))}
                   </div>
                 </>
