@@ -484,40 +484,35 @@ function BoardHeader({ board }: { board: any }) {
   const age = board.alder ?? null;
   const nameLabel = age !== null ? `${board.pasientNavn} ${age} år` : board.pasientNavn;
   const profileRef = useRef<HTMLDivElement>(null);
-  const [profileSize, setProfileSize] = useState(200);
+  const [profileSize, setProfileSize] = useState(140);
   useEffect(() => {
     if (profileRef.current) setProfileSize(profileRef.current.offsetWidth);
   }, []);
 
   return (
-    <div className="pt-12 pb-8 text-center px-4 relative flex flex-col items-center">
-      {/* Soft glow */}
-      <div className="absolute top-0 left-0 w-full h-full overflow-hidden -z-10 opacity-50 pointer-events-none">
-        <div className="absolute top-[-50%] left-[20%] w-[60%] h-[150%] rounded-full bg-warm-champagne/40 blur-[120px]" />
-      </div>
-
-      {/* Circle + leaves composition */}
+    <div className="relative">
+      {/* Coloured banner */}
       <div
-        className="relative flex items-end justify-center"
-        style={{ width: "clamp(280px, 50vw, 340px)", height: "clamp(180px, 28vw, 220px)" }}
+        className="w-full h-[200px] sm:h-[240px] relative"
+        style={{ background: "#ffece0", overflow: "visible" }}
       >
-        {/* Left botanical leaf */}
-        <div style={{ position: "absolute", left: 0, bottom: 0, zIndex: 4 }}>
-          <BotanicalLeaf />
-        </div>
+        {/* Left balloon */}
+        <img
+          src={getAssetUrl("images/balloonheart.png")}
+          alt=""
+          aria-hidden="true"
+          className="absolute w-[80px] sm:w-[110px] h-auto pointer-events-none select-none right-[calc(50%_+_86px)] sm:right-[calc(50%_+_122px)]"
+          style={{ top: "50%", transform: "translateY(-50%)" }}
+        />
 
-        {/* Circle photo */}
+        {/* Profile photo – top half inside banner, bottom half overlapping below */}
         <div
           ref={profileRef}
-          className="rounded-full border-4 border-white overflow-hidden bg-card flex-shrink-0"
+          className="absolute w-[140px] h-[140px] sm:w-[180px] sm:h-[180px] -bottom-[70px] sm:-bottom-[90px] rounded-full border-4 border-white overflow-hidden bg-card"
           style={{
-            width: "clamp(160px, 22vw, 200px)",
-            height: "clamp(160px, 22vw, 200px)",
-            boxShadow: "0 8px 32px rgba(90,55,35,0.18), 0 2px 8px rgba(90,55,35,0.10)",
-            position: "absolute",
             left: "50%",
             transform: "translateX(-50%)",
-            top: 0,
+            boxShadow: "0 8px 32px rgba(90,55,35,0.18), 0 2px 8px rgba(90,55,35,0.10)",
             zIndex: 10,
           }}
         >
@@ -545,43 +540,49 @@ function BoardHeader({ board }: { board: any }) {
           )}
         </div>
 
-        {/* Right botanical leaf */}
-        <div style={{ position: "absolute", right: 0, bottom: 0, zIndex: 4 }}>
-          <BotanicalLeaf mirrored />
-        </div>
+        {/* Right balloon (mirrored) */}
+        <img
+          src={getAssetUrl("images/balloonheart.png")}
+          alt=""
+          aria-hidden="true"
+          className="absolute w-[80px] sm:w-[110px] h-auto pointer-events-none select-none left-[calc(50%_+_86px)] sm:left-[calc(50%_+_122px)]"
+          style={{ top: "50%", transform: "translateY(-50%) scaleX(-1)" }}
+        />
       </div>
 
-      {/* Name badge — pill with cream background */}
-      <div
-        style={{
-          marginTop: "10px",
-          background: "#FFF3E0",
-          borderRadius: "32px",
-          padding: "8px 28px",
-          display: "inline-block",
-          position: "relative",
-          zIndex: 20,
-        }}
-      >
-        <span
+      {/* Content below banner – padding accommodates the profile photo overlap */}
+      <div className="text-center pt-[78px] sm:pt-[98px] px-4 pb-8">
+        {/* Name badge — pill with cream background */}
+        <div
           style={{
-            fontFamily: "'Playfair Display', serif",
-            fontStyle: "italic",
-            fontWeight: 700,
-            fontSize: "clamp(26px, 5vw, 42px)",
-            color: "#C4896A",
-            whiteSpace: "nowrap",
+            background: "#FFF3E0",
+            borderRadius: "32px",
+            padding: "8px 28px",
+            display: "inline-block",
+            position: "relative",
+            zIndex: 20,
           }}
         >
-          {nameLabel}
-        </span>
-      </div>
+          <span
+            style={{
+              fontFamily: "'Playfair Display', serif",
+              fontStyle: "italic",
+              fontWeight: 700,
+              fontSize: "clamp(26px, 5vw, 42px)",
+              color: "#C4896A",
+              whiteSpace: "nowrap",
+            }}
+          >
+            {nameLabel}
+          </span>
+        </div>
 
-      {board.åpningslinje && (
-        <p className="font-sans italic text-base text-muted-foreground max-w-lg mx-auto leading-relaxed mt-4">
-          "{board.åpningslinje}"
-        </p>
-      )}
+        {board.åpningslinje && (
+          <p className="font-sans italic text-base text-muted-foreground max-w-lg mx-auto leading-relaxed mt-4">
+            "{board.åpningslinje}"
+          </p>
+        )}
+      </div>
     </div>
   );
 }
