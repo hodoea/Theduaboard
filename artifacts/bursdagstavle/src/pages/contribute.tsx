@@ -1,5 +1,5 @@
 import { useState, useRef, useCallback, useEffect } from "react";
-import { useRoute } from "wouter";
+import { useRoute, Link } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { PageWrapper } from "@/components/page-wrapper";
@@ -323,6 +323,16 @@ export default function Contribute() {
 
   return (
     <PageWrapper className="py-10 px-4 sm:px-6 max-w-2xl mx-auto w-full bg-background">
+      {/* Back link */}
+      <div className="mb-6">
+        <Link
+          href={`/tavle/${board.slug}`}
+          style={{ fontFamily: "'Lora', serif", fontStyle: "italic", fontSize: "13px" }}
+          className="text-[#C4A69D] hover:text-[#B8928A] transition-colors"
+        >
+          ← Se tavlen til {board.pasientNavn}
+        </Link>
+      </div>
       {/* Header */}
       <div className="text-center mb-8 space-y-2">
         <h1 className="text-4xl font-display font-bold text-foreground">

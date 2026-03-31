@@ -25,7 +25,7 @@ export default function Confirmation() {
     );
   }
 
-  const shareUrl = `${window.location.origin}${import.meta.env.BASE_URL}tavle/${slug}/bidra`;
+  const shareUrl = `${window.location.origin}${import.meta.env.BASE_URL}tavle/${slug}`;
   const viewUrl = `/tavle/${slug}`;
 
   const handleCopy = () => {
