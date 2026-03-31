@@ -501,8 +501,8 @@ function BoardHeader({ board }: { board: any }) {
           src={getAssetUrl("images/balloonheart.png")}
           alt=""
           aria-hidden="true"
-          className="absolute w-[80px] sm:w-[110px] h-auto pointer-events-none select-none right-[calc(50%_+_86px)] sm:right-[calc(50%_+_122px)]"
-          style={{ top: "50%", transform: "translateY(-50%)", mixBlendMode: "multiply" }}
+          className="absolute w-[120px] sm:w-[165px] h-auto pointer-events-none select-none right-[calc(50%_+_86px)] sm:right-[calc(50%_+_122px)]"
+          style={{ bottom: 0, mixBlendMode: "multiply" }}
         />
 
         {/* Profile photo – top half inside banner, bottom half overlapping below */}
@@ -545,8 +545,8 @@ function BoardHeader({ board }: { board: any }) {
           src={getAssetUrl("images/balloonheart.png")}
           alt=""
           aria-hidden="true"
-          className="absolute w-[80px] sm:w-[110px] h-auto pointer-events-none select-none left-[calc(50%_+_86px)] sm:left-[calc(50%_+_122px)]"
-          style={{ top: "50%", transform: "translateY(-50%) scaleX(-1)", mixBlendMode: "multiply" }}
+          className="absolute w-[120px] sm:w-[165px] h-auto pointer-events-none select-none left-[calc(50%_+_86px)] sm:left-[calc(50%_+_122px)]"
+          style={{ bottom: 0, transform: "scaleX(-1)", mixBlendMode: "multiply" }}
         />
       </div>
 
