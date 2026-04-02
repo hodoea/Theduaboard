@@ -163,6 +163,10 @@ async function dbList(prefix: string): Promise<string[]> {
 }
 
 app.get("/admin/admintavler", async (_req, res) => {
+  res.redirect(301, "/api/admin/admintavler");
+});
+
+app.get("/api/admin/admintavler", async (_req, res) => {
   const keys = await dbList("board:");
   const boards: Array<{ slug: string; navn: string; opprettet: string; antallTiles: number }> = [];
   await Promise.all(
