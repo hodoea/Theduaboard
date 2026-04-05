@@ -50,7 +50,7 @@ function normalizeBildeUrl(rawBildeUrl: string | null | undefined): string | nul
 // POST /api/tavler - opprett tavle
 router.post("/tavler", async (req, res) => {
   try {
-    const { pasientNavn, alder, bildeUrl, bildejustering, åpningslinje, bursdagDato, relasjon } = req.body;
+    const { pasientNavn, alder, bildeUrl, bildejustering, åpningslinje, bursdagDato, relasjon, banner_theme, banner_custom_url } = req.body;
     if (!pasientNavn) {
       res.status(400).json({ error: "pasientNavn er påkrevd" });
       return;
@@ -63,6 +63,7 @@ router.post("/tavler", async (req, res) => {
       "-" +
       Date.now().toString(36);
 
+    const validThemes = ["navy", "rose", "sky", "custom"];
     const board = {
       slug,
       pasientNavn,
@@ -72,6 +73,8 @@ router.post("/tavler", async (req, res) => {
       åpningslinje: åpningslinje || null,
       bursdagDato: bursdagDato || null,
       relasjon: relasjon || null,
+      banner_theme: validThemes.includes(banner_theme) ? banner_theme : "navy",
+      banner_custom_url: banner_custom_url ? normalizeBildeUrl(banner_custom_url) : null,
       opprettetVed: new Date().toISOString(),
     };
 

@@ -7,15 +7,34 @@ import { Textarea } from "@/components/ui/textarea";
 import { PageWrapper } from "@/components/page-wrapper";
 import { useBursdagstavler } from "@/hooks/use-bursdag";
 import { getAssetUrl } from "@/lib/utils";
-import { ChevronLeft, Camera, Upload, CalendarHeart } from "lucide-react";
+import { ChevronLeft, Camera, Upload, CalendarHeart, ImagePlus } from "lucide-react";
 import { CircularImageEditor, type ImageTransform } from "@/components/circular-image-editor";
 
+type BannerTheme = "navy" | "rose" | "sky" | "custom";
+
+const BANNER_THEMES: Record<string, { label: string; background: string; color: string }> = {
+  navy: {
+    label: "Classic",
+    background: "linear-gradient(135deg, #1B2E5E 0%, #2C4A8A 35%, #8BA3C4 65%, #D8CFC0 100%)",
+    color: "#fff",
+  },
+  rose: {
+    label: "Warm",
+    background: "linear-gradient(135deg, #C84040 0%, #D47060 35%, #E8A898 65%, #F8E0D8 100%)",
+    color: "#fff",
+  },
+  sky: {
+    label: "Calm",
+    background: "linear-gradient(135deg, #3A8AC0 0%, #6AAED8 35%, #A8D4F0 65%, #DCF0FF 100%)",
+    color: "#fff",
+  },
+};
 
 export default function Onboarding() {
   const [, setLocation] = useLocation();
   const [step, setStep] = useState(1);
   const { createBoard, uploadPhoto } = useBursdagstavler();
-  
+
   const [name, setName] = useState("");
   const [alder, setAlder] = useState<string>("");
   const [imageFile, setImageFile] = useState<File | null>(null);
@@ -23,14 +42,19 @@ export default function Onboarding() {
   const [adjustingSrc, setAdjustingSrc] = useState<string | null>(null);
   const [imageTransform, setImageTransform] = useState<ImageTransform | null>(null);
 
+  const [bannerTheme, setBannerTheme] = useState<BannerTheme>("navy");
+  const [bannerCustomFile, setBannerCustomFile] = useState<File | null>(null);
+  const [bannerCustomPreview, setBannerCustomPreview] = useState<string | null>(null);
+
   const [date, setDate] = useState("");
   const [openingLine, setOpeningLine] = useState("");
-  
+
   const [isSubmitting, setIsSubmitting] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const bannerFileInputRef = useRef<HTMLInputElement>(null);
 
   const handleNext = () => {
-    if (step < 4) setStep(s => s + 1);
+    if (step < 5) setStep(s => s + 1);
   };
 
   const handleBack = () => {
@@ -42,6 +66,17 @@ export default function Onboarding() {
       const file = e.target.files[0];
       setAdjustingSrc(URL.createObjectURL(file));
       setAdjustingFile(file);
+      e.target.value = "";
+    }
+  };
+
+  const handleBannerFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (e.target.files && e.target.files[0]) {
+      const file = e.target.files[0];
+      if (file.size > 10 * 1024 * 1024) return;
+      setBannerCustomFile(file);
+      setBannerCustomPreview(URL.createObjectURL(file));
+      setBannerTheme("custom");
       e.target.value = "";
     }
   };
@@ -70,6 +105,11 @@ export default function Onboarding() {
         bildeUrl = await uploadPhoto(imageFile);
       }
 
+      let bannerCustomUrl: string | null = null;
+      if (bannerTheme === "custom" && bannerCustomFile) {
+        bannerCustomUrl = await uploadPhoto(bannerCustomFile);
+      }
+
       const alderVal = alder.trim() !== "" ? parseInt(alder, 10) : undefined;
       const res = await createBoard.mutateAsync({
         data: {
@@ -80,9 +120,11 @@ export default function Onboarding() {
           åpningslinje: openingLine || null,
           bursdagDato: date || null,
           relasjon: null,
+          banner_theme: bannerTheme,
+          banner_custom_url: bannerCustomUrl,
         }
       });
-      
+
       setLocation(`/bekreftelse/${res.slug}`);
     } catch (error) {
       console.error("Failed to create board", error);
@@ -98,17 +140,17 @@ export default function Onboarding() {
 
   return (
     <PageWrapper className="items-center justify-center p-6 sm:p-12 relative overflow-hidden">
-      
+
       {step > 1 && (
         <div className="absolute top-8 left-0 w-full px-8 flex justify-between items-center z-20 max-w-4xl mx-auto left-1/2 -translate-x-1/2">
           <button onClick={handleBack} className="w-12 h-12 flex items-center justify-center rounded-full bg-card hover:bg-white shadow-warm-sm transition-colors duration-500 text-muted-foreground hover:text-foreground">
             <ChevronLeft className="w-6 h-6" />
           </button>
           <div className="flex gap-2">
-            {[2, 3, 4].map(i => (
-              <div 
-                key={i} 
-                className={`h-2 rounded-full transition-all duration-700 ${step >= i ? 'w-8 bg-primary' : 'w-2 bg-muted'}`} 
+            {[2, 3, 4, 5].map(i => (
+              <div
+                key={i}
+                className={`h-2 rounded-full transition-all duration-700 ${step >= i ? 'w-8 bg-primary' : 'w-2 bg-muted'}`}
               />
             ))}
           </div>
@@ -154,15 +196,15 @@ export default function Onboarding() {
               <h2 className="text-4xl font-display text-center leading-tight">
                 Hvem skal feires?
               </h2>
-              
+
               <div className="space-y-6 bg-card p-8 rounded-3xl shadow-warm-md border border-white">
                 <div className="space-y-2">
                   <label className="text-sm font-medium text-foreground ml-2">Navnet deres</label>
-                  <Input 
+                  <Input
                     autoFocus
-                    placeholder="f.eks. Henrik" 
-                    value={name} 
-                    onChange={e => setName(e.target.value)} 
+                    placeholder="f.eks. Henrik"
+                    value={name}
+                    onChange={e => setName(e.target.value)}
                     className="text-lg"
                   />
                 </div>
@@ -283,6 +325,133 @@ export default function Onboarding() {
               animate="center"
               exit="exit"
               transition={{ duration: 0.8, ease: "easeInOut" }}
+              className="w-full space-y-8 text-center"
+            >
+              <div className="space-y-2">
+                <h2
+                  className="text-4xl leading-tight"
+                  style={{ fontFamily: "'Cormorant Garamond', 'Playfair Display', serif", fontStyle: "italic" }}
+                >
+                  Velg bakgrunn for {name}s tavle
+                </h2>
+                <p style={{ fontFamily: "'Lora', serif", fontStyle: "italic", color: "#8B7B70", fontSize: "15px" }}>
+                  Dette er det første alle ser når de åpner tavlen.
+                </p>
+              </div>
+
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
+                {(["navy", "rose", "sky"] as BannerTheme[]).map((theme) => {
+                  const t = BANNER_THEMES[theme];
+                  const isSelected = bannerTheme === theme;
+                  return (
+                    <div
+                      key={theme}
+                      className="flex flex-col items-center gap-2 cursor-pointer"
+                      onClick={() => setBannerTheme(theme)}
+                    >
+                      <div
+                        className="w-full rounded-xl overflow-hidden transition-all duration-200"
+                        style={{
+                          height: "160px",
+                          background: t.background,
+                          border: isSelected ? "2px solid #6B8E8A" : "2px solid transparent",
+                          boxShadow: isSelected
+                            ? "0 4px 16px rgba(107,142,138,0.25)"
+                            : "0 2px 8px rgba(90,55,35,0.10)",
+                          outline: isSelected ? "2px solid #6B8E8A" : "none",
+                          outlineOffset: "2px",
+                        }}
+                      />
+                      <span style={{ fontFamily: "'Lora', serif", fontSize: "13px", color: "#5A3723" }}>
+                        {t.label}
+                      </span>
+                    </div>
+                  );
+                })}
+
+                <div className="flex flex-col items-center gap-2 cursor-pointer" onClick={() => bannerFileInputRef.current?.click()}>
+                  <div
+                    className="w-full rounded-xl overflow-hidden transition-all duration-200 flex flex-col items-center justify-center gap-1.5 relative"
+                    style={{
+                      height: "160px",
+                      border: bannerTheme === "custom" ? "2px solid #6B8E8A" : "2px dashed #8FAF8A",
+                      boxShadow: bannerTheme === "custom"
+                        ? "0 4px 16px rgba(107,142,138,0.25)"
+                        : "0 2px 8px rgba(90,55,35,0.06)",
+                      background: bannerCustomPreview ? "transparent" : "#F5F8F5",
+                      outline: bannerTheme === "custom" ? "2px solid #6B8E8A" : "none",
+                      outlineOffset: "2px",
+                    }}
+                  >
+                    {bannerCustomPreview ? (
+                      <img
+                        src={bannerCustomPreview}
+                        alt="Custom banner"
+                        className="absolute inset-0 w-full h-full object-cover"
+                      />
+                    ) : (
+                      <>
+                        <ImagePlus className="w-6 h-6" style={{ color: "#8FAF8A" }} />
+                        <span style={{ fontFamily: "'Lora', serif", fontStyle: "italic", fontSize: "12px", color: "#8B7B70" }}>
+                          Last opp din egen
+                        </span>
+                        <span style={{ fontFamily: "'Lora', serif", fontSize: "11px", color: "#9FAF9A" }}>
+                          Foto eller Canva-eksport
+                        </span>
+                        <a
+                          href="https://canva.com"
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          onClick={e => e.stopPropagation()}
+                          style={{ fontFamily: "'Lora', serif", fontStyle: "italic", fontSize: "11px", color: "#7A9F7A", marginTop: "2px" }}
+                        >
+                          Design i Canva →
+                        </a>
+                      </>
+                    )}
+                  </div>
+                  <span style={{ fontFamily: "'Lora', serif", fontSize: "13px", color: "#5A3723" }}>
+                    Egendefinert
+                  </span>
+                  <input
+                    type="file"
+                    ref={bannerFileInputRef}
+                    onChange={handleBannerFileChange}
+                    accept="image/jpeg,image/png,image/webp"
+                    className="hidden"
+                  />
+                </div>
+              </div>
+
+              <button
+                onClick={() => { setBannerTheme("navy"); handleNext(); }}
+                style={{ fontFamily: "'Lora', serif", fontStyle: "italic", fontSize: "12px", color: "#8FAF8A" }}
+                className="underline underline-offset-2 opacity-70 hover:opacity-100 transition-opacity"
+              >
+                Hopp over — bruk Classic-bakgrunn →
+              </button>
+
+              <div className="pt-2">
+                <Button
+                  onClick={handleNext}
+                  size="lg"
+                  className="w-full sm:w-auto min-w-[240px]"
+                  style={{ background: "#6B8E8A", borderColor: "#6B8E8A" }}
+                >
+                  Ser perfekt ut →
+                </Button>
+              </div>
+            </motion.div>
+          )}
+
+          {step === 5 && (
+            <motion.div
+              key="step5"
+              variants={variants}
+              initial="enter"
+              animate="center"
+              exit="exit"
+              transition={{ duration: 0.8, ease: "easeInOut" }}
               className="w-full space-y-8"
             >
               <h2 className="text-4xl font-display text-center leading-tight">
@@ -294,7 +463,7 @@ export default function Onboarding() {
                   <label className="text-sm font-medium text-foreground ml-2 flex items-center gap-2">
                     <CalendarHeart className="w-4 h-4 text-primary" /> Når er bursdagen?
                   </label>
-                  <Input 
+                  <Input
                     type="date"
                     value={date}
                     onChange={e => setDate(e.target.value)}
@@ -304,7 +473,7 @@ export default function Onboarding() {
 
                 <div className="space-y-3">
                   <label className="text-sm font-medium text-foreground ml-2">En fin åpningslinje</label>
-                  <Textarea 
+                  <Textarea
                     placeholder={`f.eks. ${name} fyller år og fortjener all kjærligheten i verden.`}
                     value={openingLine}
                     onChange={e => setOpeningLine(e.target.value)}
@@ -314,10 +483,10 @@ export default function Onboarding() {
               </div>
 
               <div className="flex justify-center pt-4">
-                <Button 
-                  onClick={handleSubmit} 
-                  disabled={isSubmitting} 
-                  size="lg" 
+                <Button
+                  onClick={handleSubmit}
+                  disabled={isSubmitting}
+                  size="lg"
                   className="w-full sm:w-auto min-w-[240px]"
                 >
                   {isSubmitting ? "Klargjør tavlen..." : "Gjør tavlen klar ✨"}

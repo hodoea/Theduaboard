@@ -1,15 +1,14 @@
-import { Switch, Route, Router as WouterRouter, useRoute, useLocation, Redirect } from "wouter";
+import { Switch, Route, Router as WouterRouter, useRoute, useLocation } from "wouter";
 import { useEffect } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 
+import Landing from "@/pages/landing";
 import Onboarding from "@/pages/onboarding";
 import Confirmation from "@/pages/confirmation";
 import BoardView from "@/pages/board-view";
 import NotFound from "@/pages/not-found";
-
-const DEMO_SLUG = "marie-mnhnqlaz";
 
 function BidraRedirect() {
   const [, params] = useRoute("/tavle/:slug/bidra");
@@ -47,9 +46,7 @@ const queryClient = new QueryClient({
 function Router() {
   return (
     <Switch>
-      <Route path="/">
-        <Redirect to={`/tavle/${DEMO_SLUG}`} />
-      </Route>
+      <Route path="/" component={Landing} />
       <Route path="/opprett" component={Onboarding} />
       <Route path="/bekreftelse/:slug" component={Confirmation} />
       <Route path="/tavle/:slug" component={BoardView} />

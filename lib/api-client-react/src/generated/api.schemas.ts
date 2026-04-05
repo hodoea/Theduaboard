@@ -23,6 +23,8 @@ export interface CreateTavleBody {
   åpningslinje?: string | null;
   bursdagDato?: string | null;
   relasjon?: string | null;
+  banner_theme?: string | null;
+  banner_custom_url?: string | null;
 }
 
 export interface CreateTavleResponse {
@@ -54,6 +56,8 @@ export interface TavleMedTiles {
   relasjon?: string | null;
   opprettetVed: string;
   tiles: Tile[];
+  banner_theme?: string | null;
+  banner_custom_url?: string | null;
 }
 
 export interface AddTileBody {

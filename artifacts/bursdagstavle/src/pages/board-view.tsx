@@ -14,6 +14,25 @@ import Contribute from "@/pages/contribute";
 
 const TILE_ROTATIONS = [-1.5, 0.8, -0.5, 1.8, -1.2];
 
+const BANNER_GRADIENTS: Record<string, string> = {
+  navy: "linear-gradient(135deg, #1B2E5E 0%, #2C4A8A 35%, #8BA3C4 65%, #D8CFC0 100%)",
+  rose: "linear-gradient(135deg, #C84040 0%, #D47060 35%, #E8A898 65%, #F8E0D8 100%)",
+  sky: "linear-gradient(135deg, #3A8AC0 0%, #6AAED8 35%, #A8D4F0 65%, #DCF0FF 100%)",
+};
+
+function getBannerStyle(board: any): React.CSSProperties {
+  const theme = board.banner_theme ?? "navy";
+  if (theme === "custom" && board.banner_custom_url) {
+    return {
+      backgroundImage: `url(${board.banner_custom_url})`,
+      backgroundSize: "cover",
+      backgroundPosition: "center",
+    };
+  }
+  const gradient = BANNER_GRADIENTS[theme] ?? BANNER_GRADIENTS["navy"];
+  return { background: gradient };
+}
+
 export default function BoardView() {
   const [, params] = useRoute("/tavle/:slug");
   const slug = params?.slug;
@@ -509,7 +528,7 @@ function BoardHeader({ board }: { board: any }) {
       {/* Coloured banner */}
       <div
         className="w-full h-[200px] sm:h-[240px] relative"
-        style={{ background: "#ffece0", overflow: "visible" }}
+        style={{ ...getBannerStyle(board), overflow: "visible" }}
       >
         {/* Left balloon */}
         <img

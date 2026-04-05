@@ -1,0 +1,45 @@
+Add a banner selection step to Careboard onboarding. The banner appears as the colored background area behind the profile picture circle — exactly as shown in the reference screenshot. Here is exactly what to build.
+
+What the banner is
+The banner is the rectangular colored background section at the top of the board. The profile picture circle sits centered on top of it — half inside the banner, half below it. The banner is purely decorative background. The profile picture always floats on top of it.
+
+New onboarding step
+Insert after the photo upload step. Progress indicator updates.
+Heading in Cormorant Garamond italic: "Choose a background for [Name]'s board"
+Subtext in Lora Italic dempet: "This is what everyone sees when they open the board."
+
+Four options displayed as selectable cards
+Show four cards in a 2x2 grid on mobile and a single row on desktop. Each card shows a preview of the banner exactly as it will appear behind the profile picture on the board. Each card is 160px tall with rounded corners 12px and a warm shadow. On selection a 2px muted teal border appears around the card.
+Card 1 — Navy botanical
+Use the file 2.png — the navy blue botanical leaf illustration on cream background. Copy it to /public/images/banner-navy.png. Display as background-image cover in the card preview. Label below card in Lora Regular 13px: "Classic"
+Card 2 — Rose botanical
+Use the file 3.png — the warm rose red botanical leaf illustration on blush pink background. Copy it to /public/images/banner-rose.png. Display as background-image cover in the card preview. Label below card: "Warm"
+Card 3 — Sky botanical
+Use the file 4.png — the soft blue botanical leaf illustration on pale blue background. Copy it to /public/images/banner-sky.png. Display as background-image cover in the card preview. Label below card: "Calm"
+Card 4 — Upload your own
+Dashed warm sage green border. Inside the card centered: a small upload icon and text in Lora Italic dempet: "Upload your own" Smaller line below: "Photo or Canva export" Tapping opens the file picker. Accepts JPG PNG WebP. Max 10MB. After upload the image fills the card as a preview with object-fit cover.
+Also show a small Canva link below the upload option inside the card in Lora Italic 11px sage green: "Design in Canva →" Opens canva.com in a new tab.
+
+Default selection
+Card 1 — Classic navy — is pre-selected by default.
+
+Skip option
+Small text link below all four cards in Lora Italic 12px dempet sage green: "Skip — use Classic banner →"
+
+Continue button
+Large primary button: "Looks perfect →" in muted teal.
+
+How the banner renders on the board
+The banner fills the top section of the board page — full width, fixed height 200px on mobile and 240px on desktop. Background-image cover centered. The profile picture circle sits centered on the banner — bottom half of the circle extends below the banner into the white content area below. Exactly as shown in the reference screenshot.
+If banner_theme is navy — render /public/images/banner-navy.png
+If banner_theme is rose — render /public/images/banner-rose.png
+If banner_theme is sky — render /public/images/banner-sky.png
+If banner_theme is custom — render the uploaded image URL from banner_custom_url
+
+Database
+Add to boards table:
+banner_theme — text default 'navy'. Valid values: navy, rose, sky, custom.
+banner_custom_url — text nullable.
+
+What must not change
+Do not touch the profile picture uploader, the opening line step, tile submission, slideshow, manage page, or any other part of the product. Only add this banner selection step and update the board page banner rendering.
