@@ -7,16 +7,28 @@ const BASE = import.meta.env.BASE_URL;
 
 type EnvelopePhase = "closed" | "opening" | "open";
 
+const CONFETTI_COLORS = [
+  "#F5C060", // warm golden
+  "#E8A830", // deep golden
+  "#E8A0A0", // blush rose
+  "#D47878", // deep blush
+  "#F0B89A", // soft coral
+  "#F2D06B", // pale gold
+  "#E09090", // muted rose
+];
+
 interface RainPiece {
   id: number;
   left: number;
-  size: number;
+  width: number;
+  height: number;
   duration: number;
   delay: number;
-  objPosX: number;
-  objPosY: number;
   rot: number;
   dx: number;
+  color: string;
+  initialRot: number;
+  isSquare: boolean;
 }
 
 function rand(min: number, max: number) {
@@ -76,17 +88,23 @@ export default function IntroPage() {
 
   const rainPieces = useMemo<RainPiece[]>(
     () =>
-      Array.from({ length: 50 }, (_, i) => ({
-        id: i,
-        left: rand(0, 100),
-        size: rand(16, 30),
-        duration: rand(2.5, 5),
-        delay: rand(-3, 0),
-        objPosX: rand(5, 85),
-        objPosY: rand(5, 40),
-        rot: rand(-720, 720),
-        dx: rand(-40, 40),
-      })),
+      Array.from({ length: 60 }, (_, i) => {
+        const isSquare = Math.random() < 0.3;
+        const w = rand(8, 16);
+        return {
+          id: i,
+          left: rand(0, 100),
+          width: w,
+          height: isSquare ? w : rand(4, 10),
+          duration: rand(2.5, 5),
+          delay: rand(-3, 0),
+          rot: rand(-720, 720),
+          dx: rand(-40, 40),
+          color: CONFETTI_COLORS[Math.floor(Math.random() * CONFETTI_COLORS.length)],
+          initialRot: rand(-45, 45),
+          isSquare,
+        };
+      }),
     []
   );
 
@@ -164,20 +182,18 @@ export default function IntroPage() {
         }}
       >
         {rainPieces.map(p => (
-          <img
+          <div
             key={p.id}
-            src={`${BASE}images/konfetti.png`}
-            alt=""
-            draggable={false}
             style={{
               position: "absolute",
               top: "-40px",
               left: `${p.left}%`,
-              width: `${p.size}px`,
-              height: `${p.size}px`,
-              objectFit: "cover",
-              objectPosition: `${p.objPosX}% ${p.objPosY}%`,
-              mixBlendMode: "multiply",
+              width: `${p.width}px`,
+              height: `${p.height}px`,
+              background: p.color,
+              borderRadius: p.isSquare ? "2px" : "3px",
+              transform: `rotate(${p.initialRot}deg)`,
+              opacity: 0.88,
               animationName: "kFall",
               animationDuration: `${p.duration}s`,
               animationTimingFunction: "linear",
