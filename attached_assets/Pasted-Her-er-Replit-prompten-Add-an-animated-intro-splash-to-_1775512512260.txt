@@ -1,0 +1,144 @@
+Her er Replit-prompten:
+
+---
+
+Add an animated intro splash to Bursdagstavle that plays before the birthday person sees their board. Here is exactly what to build.
+
+---
+
+### Step 1 — Copy image files
+
+Copy these four files to /public/images/ in this Replit project exactly as named:
+
+envelope-closed.png — from the file 1.png
+envelope-opening.png — from the file 2.png
+envelope-open.png — from the file 3.png
+konfetti.png — from the file konfetti.png
+
+---
+
+### Step 2 — Special birthday person URL
+
+The splash only triggers when the URL contains ?for=them
+
+Regular URL — /board/[slug] — goes directly to the board. No splash.
+Birthday person URL — /board/[slug]?for=them — shows the splash first.
+
+Check localStorage on page load. If careboard_splash_seen_[slug] is already set to true — skip the splash and go directly to the board even if ?for=them is in the URL.
+
+---
+
+### Step 3 — Full screen splash container
+
+When ?for=them is in the URL and splash has not been seen — render a full screen splash container over the entire viewport. Position fixed. Top 0 left 0 width 100vw height 100vh. Warm cream background #F5EFE6. Z-index 9999. Overflow hidden. Flex column centered both axes.
+
+---
+
+### Step 4 — Konfetti layer
+
+Immediately when the splash loads — show konfetti.png as a full screen overlay inside the splash container. Position absolute. Top 0 left 0. Width 100 percent height 60 percent — konfetti only falls from the top. Object-fit cover. Pointer-events none. Z-index 10 above everything else.
+
+Animate the konfetti PNG with a CSS keyframe — starts at translateY(-30px) opacity 0 — animates to translateY(40px) opacity 1 over 1 second ease-in — then continues translateY to 80px over 2 more seconds — then fades to opacity 0 over 1 second. Total konfetti animation lasts 4 seconds. After 4 seconds the konfetti element is hidden with display none.
+
+---
+
+### Step 5 — Envelope animation sequence
+
+The envelope sits centered in the splash container. Z-index 5 below konfetti layer. All three envelope images are stacked on top of each other at the same position using position absolute within a relative envelope-wrapper div. The wrapper is 280px wide on mobile and 360px wide on desktop. Height auto proportional to the image dimensions.
+
+**Phase 1 — Closed envelope — 0 to 1.5 seconds**
+
+envelope-closed.png is visible at opacity 1. envelope-opening.png is opacity 0. envelope-open.png is opacity 0.
+
+Slight entrance animation — starts at scale 0.85 opacity 0 — animates to scale 1.0 opacity 1 over 800ms ease-out. The envelope also has a very subtle rotation — minus 2 degrees — as if sitting on a table. CSS transform: rotate(-2deg).
+
+**Phase 2 — Envelope opening halfway — 1.5 to 2.5 seconds**
+
+Crossfade. envelope-closed.png fades from opacity 1 to opacity 0 over 500ms. envelope-opening.png fades from opacity 0 to opacity 1 over 500ms simultaneously.
+
+**Phase 3 — Envelope fully open — 2.5 to 3.5 seconds**
+
+Crossfade. envelope-opening.png fades from opacity 1 to opacity 0 over 500ms. envelope-open.png fades from opacity 0 to opacity 1 over 500ms simultaneously.
+
+---
+
+### Step 6 — Text appears on the open envelope
+
+After envelope-open.png is fully visible — at 3.5 seconds — start the text animations.
+
+The white card area of envelope-open.png is approximately centered horizontally and sits in the upper 60 percent of the image vertically. Position two text elements absolutely over the envelope wrapper at these approximate positions:
+
+Name text — centered horizontally. Top approximately 28 percent of the wrapper height.
+
+Message text — centered horizontally. Top approximately 42 percent of the wrapper height.
+
+**Name text animation**
+
+The birthday person name from the board database appears character by character — typewriter effect. Font Caveat 32px on mobile 40px on desktop. Color warm charcoal #3D3530. One character every 70ms. Starts at 3.5 seconds after page load.
+
+**Message text animation**
+
+After name is fully typed — wait 400ms — then the splash_message text appears character by character. Same typewriter effect. Font Caveat 20px on mobile 24px on desktop. Color dempet warm charcoal #6B5B53. Default splash_message value is "Gratulerer med dagen 🎂" — use the value stored in the boards database for this board.
+
+---
+
+### Step 7 — Open birthday board button
+
+After both typewriter animations are complete — wait 500ms — then show a button below the envelope wrapper. The button fades in over 400ms.
+
+Button text: "Åpne bursdagstavlen 🎁"
+
+Button style: warm golden amber background #D4A853. White text. Caveat font 20px. Border radius 32px. Padding 14px 36px. Warm shadow. Soft pulse animation — CSS keyframe scaling from 1.0 to 1.04 and back over 2 seconds infinite — to draw the eye.
+
+On desktop the button sits 24px below the envelope wrapper. On mobile 16px below.
+
+---
+
+### Step 8 — Board reveal on button tap
+
+When the button is tapped:
+
+Set localStorage: careboard_splash_seen_[slug] = 'true'
+
+Animate the splash container out — fade to opacity 0 over 600ms simultaneously with a clip-path wipe animation — clip-path goes from inset(0 0 0 0) to inset(0 100% 0 0) over 700ms ease-in-out revealing the board underneath.
+
+The board page is already rendered behind the splash at z-index 0. When the splash disappears the board is immediately visible and fully functional.
+
+---
+
+### Step 9 — Where the special link is shown to the organiser
+
+On the confirmation screen after board creation add a section below the existing share buttons. A warm divider line above it.
+
+Small heading in Lora Italic dempet: "Send direkte til [Name] 🎂"
+
+Warm card with golden amber left border. Text inside in Lora Italic dempet: "Denne spesielle lenken viser [Name] en overraskelse før de ser tavlen. Del den kun med dem."
+
+Two buttons:
+"Kopier lenke til [Name]" — copies /board/[slug]?for=them to clipboard. Confirmation: "Kopiert 🎂"
+"Send til [Name] på WhatsApp" — pre-filled message: "Dette er til deg 🎂 [link]"
+
+Also show this special link on the manage page in a section at the top labeled "Spesiell lenke for [Name]" with a copy button.
+
+---
+
+### Step 10 — Splash message editor on manage page
+
+Add a section on the manage page labeled "Intro melding 🎂"
+
+One input field — label "Melding på konvolutten" — current value of splash_message for this board — default "Gratulerer med dagen 🎂" — max 60 characters. Save button in muted teal.
+
+A small static preview below the input showing envelope-open.png at 160px wide with the current splash_message text overlaid in Caveat font at the correct position. Updates live as they type.
+
+---
+
+### Step 11 — Database
+
+Add one column to boards table if it does not already exist:
+splash_message — text default 'Gratulerer med dagen 🎂'
+
+---
+
+### What must not change
+
+Regular /board/[slug] URL goes directly to the board with zero changes. No splash. No changes for contributors. No changes to the slideshow, tiles, banner, or any other part of the product.
