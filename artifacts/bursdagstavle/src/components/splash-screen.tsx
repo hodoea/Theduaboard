@@ -370,7 +370,7 @@ export function SplashScreen({ slug, boardLoaded, onDismiss, name, introFotoUrl 
             (e.currentTarget as HTMLButtonElement).style.transform = "scale(1)";
           }}
         >
-          Åpne gave 🎁
+          Åpne bursdagstavle
         </button>
       </div>
 
