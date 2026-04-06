@@ -11,6 +11,7 @@ import { Plus, X, LayoutGrid, Pencil, Trash2, ChevronLeft, ChevronRight, Link2, 
 import type { Tile } from "@workspace/api-client-react";
 import NotFound from "@/pages/not-found";
 import Contribute from "@/pages/contribute";
+import { SplashScreen } from "@/components/splash-screen";
 
 const TILE_ROTATIONS = [-1.5, 0.8, -0.5, 1.8, -1.2];
 
@@ -328,6 +329,7 @@ export default function BoardView() {
   const [numCols, setNumCols] = useState(() => window.innerWidth >= 1024 ? 3 : 2);
   const [isOrganizer, setIsOrganizer] = useState(false);
   const [showBannerModal, setShowBannerModal] = useState(false);
+  const [splashDone, setSplashDone] = useState(false);
 
   useEffect(() => {
     setMineTileIds(getMineTileIds());
@@ -364,7 +366,10 @@ export default function BoardView() {
 
   if (isLoading || !board) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-background">
+      <div className="min-h-screen flex items-center justify-center bg-background relative">
+        {slug && !splashDone && (
+          <SplashScreen slug={slug} boardLoaded={false} onDismiss={() => setSplashDone(true)} />
+        )}
         <div className="w-12 h-12 rounded-full border-4 border-muted border-t-primary animate-spin" />
       </div>
     );
@@ -385,6 +390,10 @@ export default function BoardView() {
 
   return (
     <div className="min-h-screen bg-background relative selection:bg-primary/20">
+      {/* Splash screen — first-time visit only, organizers skip automatically */}
+      {slug && !splashDone && (
+        <SplashScreen slug={slug} boardLoaded={true} onDismiss={() => setSplashDone(true)} />
+      )}
       {/* Ceiling decoration — fixed at top, only visible in scroll mode */}
       {mode === "scroll" && (
         <img
