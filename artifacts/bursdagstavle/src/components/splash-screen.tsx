@@ -1,196 +1,168 @@
-import { useState, useEffect, useLayoutEffect, useRef, useMemo } from "react";
+import { useState, useEffect, useRef } from "react";
 
 const BASE = import.meta.env.BASE_URL;
 
 interface SplashScreenProps {
   slug: string;
-  boardLoaded: boolean;
+  pasientNavn?: string;
+  splashMessage?: string;
   onDismiss: () => void;
 }
 
-type Phase = "splash" | "burst" | "closing";
+type Phase =
+  | "closed"
+  | "opening"
+  | "open"
+  | "typing-name"
+  | "typing-msg"
+  | "button"
+  | "revealing";
 
-function rand(min: number, max: number) {
-  return min + Math.random() * (max - min);
-}
-
-interface FallingPiece {
-  size: number;
-  x: number;
-  driftX: number;
-  rotation: number;
-  duration: number;
-  delay: number;
-  opacity: number;
-}
-
-function makeFallingPiece(isMobile: boolean): FallingPiece {
-  return {
-    size: rand(16, isMobile ? 20 : 32),
-    x: rand(0, 100),
-    driftX: rand(-40, 40),
-    rotation: rand(360, 720),
-    duration: rand(2500, 5000),
-    delay: rand(0, 3000),
-    opacity: rand(0.55, 0.9),
-  };
-}
-
-interface BurstPiece {
-  id: number;
-  bx: number;
-  by: number;
-  size: number;
-}
-
-/**
- * Performs the wipe-in → wipe-out transition imperatively in document.body
- * so the animation outlives the React component. Calls onMidpoint when the
- * cream panel fully covers the screen, then slides off to reveal the board.
- */
-function runWipeTransition(slug: string, onMidpoint: () => void) {
+function runRevealAnimation(slug: string, onDone: () => void) {
   const panel = document.createElement("div");
   Object.assign(panel.style, {
     position: "fixed",
-    top: "0",
-    left: "0",
-    height: "100vh",
-    width: "0",
+    inset: "0",
     background: "#F5EFE6",
-    zIndex: "9500",
-    transition: "width 600ms ease-in",
+    zIndex: "9999",
+    transition: "clip-path 700ms ease-in-out",
+    clipPath: "inset(0 0 0 0)",
     pointerEvents: "none",
   } as Partial<CSSStyleDeclaration>);
   document.body.appendChild(panel);
 
-  // Force reflow so the transition fires from width:0
   panel.getBoundingClientRect();
-  panel.style.width = "100vw";
+  panel.style.clipPath = "inset(0 0 0 100%)";
 
-  // At wipe midpoint: screen fully covered
-  const midTimer = setTimeout(() => {
+  const cleanup = setTimeout(() => {
     localStorage.setItem(`careboard_splash_seen_${slug}`, "true");
-    onMidpoint();
+    if (panel.parentNode) panel.parentNode.removeChild(panel);
+    onDone();
+  }, 750);
 
-    // Slide the panel off to the right
-    panel.style.transition = "transform 600ms ease-out";
-    panel.style.transform = "translateX(100%)";
-
-    // Remove the panel after slide-out completes
-    const cleanTimer = setTimeout(() => {
-      if (panel.parentNode) panel.parentNode.removeChild(panel);
-    }, 650);
-
-    return () => clearTimeout(cleanTimer);
-  }, 610);
-
-  return () => clearTimeout(midTimer);
+  return () => clearTimeout(cleanup);
 }
 
-export function SplashScreen({ slug, boardLoaded, onDismiss }: SplashScreenProps) {
-  const [visible, setVisible] = useState(true);
-  const [phase, setPhase] = useState<Phase>("splash");
-  const [envelopeScale, setEnvelopeScale] = useState(1);
-  const [burstPieces, setBurstPieces] = useState<BurstPiece[]>([]);
-  const [showLoadingHint, setShowLoadingHint] = useState(false);
-  const burstIdRef = useRef(0);
-  const loadingTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+export function SplashScreen({
+  slug,
+  pasientNavn,
+  splashMessage = "Happy Birthday 🎂",
+  onDismiss,
+}: SplashScreenProps) {
+  const [phase, setPhase] = useState<Phase>("closed");
+  const [closedOpacity, setClosedOpacity] = useState(0);
+  const [openingOpacity, setOpeningOpacity] = useState(0);
+  const [openOpacity, setOpenOpacity] = useState(0);
+  const [konfettiOpacity, setKonfettiOpacity] = useState(0);
+  const [konfettiY, setKonfettiY] = useState(0);
+  const [splashOpacity, setSplashOpacity] = useState(1);
+  const [typedName, setTypedName] = useState("");
+  const [typedMsg, setTypedMsg] = useState("");
+  const [showButton, setShowButton] = useState(false);
+  const konfettiStartRef = useRef<number | null>(null);
+  const konfettiRaf = useRef<number | null>(null);
 
-  const isMobile = typeof window !== "undefined" && window.innerWidth < 768;
-  const confettiCount = isMobile ? 40 : 60;
+  const isMobile = window.innerWidth < 768;
+  const envelopeWidth = isMobile ? 300 : 400;
 
-  const fallingPieces = useMemo(
-    () => Array.from({ length: confettiCount }, () => makeFallingPiece(isMobile)),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    []
-  );
-
-  // Skip immediately (no flash) for organizers and repeat visitors
-  useLayoutEffect(() => {
-    const isOrg = localStorage.getItem(`careboard_organizer_${slug}`) === "true";
-    const hasSeen = localStorage.getItem(`careboard_splash_seen_${slug}`) === "true";
-    if (isOrg || hasSeen) {
-      setVisible(false);
-      onDismiss();
-    }
-  }, [slug]); // eslint-disable-line react-hooks/exhaustive-deps
-
-  // Subtle loading hint after 3 s if board still not ready
+  // Phase 1 → 2 → 3 timer sequence (runs once on mount)
   useEffect(() => {
-    if (!visible) return;
-    if (!boardLoaded) {
-      loadingTimer.current = setTimeout(() => setShowLoadingHint(true), 3000);
-    } else {
-      setShowLoadingHint(false);
-      if (loadingTimer.current) {
-        clearTimeout(loadingTimer.current);
-        loadingTimer.current = null;
-      }
-    }
-    return () => {
-      if (loadingTimer.current) clearTimeout(loadingTimer.current);
-    };
-  }, [boardLoaded, visible]);
+    // Tiny delay so the DOM is ready, then fade in closed envelope
+    const t1 = setTimeout(() => setClosedOpacity(1), 50);
 
-  // Inject CSS keyframes once on mount
-  useEffect(() => {
-    const id = "careboard-splash-keyframes";
-    if (document.getElementById(id)) return;
-    const style = document.createElement("style");
-    style.id = id;
-    style.textContent = `
-      @keyframes kFall {
-        0%   { transform: translateY(0) translateX(0) rotate(0deg); }
-        100% { transform: translateY(115vh) translateX(var(--kd)) rotate(var(--kr)); }
-      }
-      @keyframes kBurst {
-        0%   { transform: translate(-50%, -50%) translate(0px, 0px) scale(1); opacity: 1; }
-        100% { transform: translate(-50%, -50%) translate(var(--bx), var(--by)) scale(0.4); opacity: 0; }
-      }
-    `;
-    document.head.appendChild(style);
+    // After ~1 second total: crossfade to "opening"
+    const t2 = setTimeout(() => {
+      setPhase("opening");
+      setOpeningOpacity(1);
+    }, 1050);
+
+    // After another 0.8 s: crossfade to "open" + start konfetti
+    const t3 = setTimeout(() => {
+      setPhase("open");
+      setOpenOpacity(1);
+      setKonfettiOpacity(0.9);
+    }, 1850);
+
+    // After open crossfade (400 ms): start typing name
+    const t4 = setTimeout(() => {
+      setPhase("typing-name");
+    }, 2250);
+
     return () => {
-      const el = document.getElementById(id);
-      if (el) document.head.removeChild(el);
+      clearTimeout(t1);
+      clearTimeout(t2);
+      clearTimeout(t3);
+      clearTimeout(t4);
     };
   }, []);
 
-  const handleOpen = () => {
-    if (phase !== "splash") return;
-    setPhase("burst");
+  // Konfetti Y animation (0 → 60px over 3 s), then fade out
+  useEffect(() => {
+    const activePhases: Phase[] = ["open", "typing-name", "typing-msg", "button"];
+    if (!activePhases.includes(phase)) return;
+    if (konfettiStartRef.current !== null) return; // already running
 
-    // Confetti burst from center
-    const pieces: BurstPiece[] = Array.from({ length: 40 }, (_, i) => {
-      const angle = (i / 40) * 360 * (Math.PI / 180);
-      const dist = rand(80, 240);
-      return {
-        id: burstIdRef.current++,
-        bx: Math.cos(angle) * dist,
-        by: Math.sin(angle) * dist,
-        size: rand(14, 28),
-      };
-    });
-    setBurstPieces(pieces);
+    konfettiStartRef.current = performance.now();
 
-    // Envelope pulse: grow then spring back
-    setEnvelopeScale(1.08);
-    setTimeout(() => setEnvelopeScale(1), 300);
+    const tick = (now: number) => {
+      const elapsed = now - (konfettiStartRef.current ?? now);
+      if (elapsed < 3000) {
+        setKonfettiY((elapsed / 3000) * 60);
+        konfettiRaf.current = requestAnimationFrame(tick);
+      } else {
+        setKonfettiY(60);
+        setKonfettiOpacity(0); // fade out over 1 s (CSS transition handles it)
+      }
+    };
+    konfettiRaf.current = requestAnimationFrame(tick);
 
-    // Remove burst pieces after 900 ms
-    setTimeout(() => setBurstPieces([]), 900);
+    return () => {
+      if (konfettiRaf.current !== null) cancelAnimationFrame(konfettiRaf.current);
+    };
+  }, [phase]);
 
-    // Start wipe at 600 ms after click
-    setTimeout(() => {
-      setPhase("closing");
-      runWipeTransition(slug, () => {
-        // midpoint — screen fully covered → reveal board
-        onDismiss();
-        setVisible(false);
-      });
-    }, 600);
+  // Typewriter: name — waits for pasientNavn to arrive
+  useEffect(() => {
+    if (phase !== "typing-name" || !pasientNavn) return;
+    let i = 0;
+    const timer = setInterval(() => {
+      i++;
+      setTypedName(pasientNavn.slice(0, i));
+      if (i >= pasientNavn.length) {
+        clearInterval(timer);
+        // Wait 400 ms then start message
+        setTimeout(() => setPhase("typing-msg"), 400);
+      }
+    }, 80);
+    return () => clearInterval(timer);
+  }, [phase, pasientNavn]);
+
+  // Typewriter: splash message
+  useEffect(() => {
+    if (phase !== "typing-msg") return;
+    const msg = splashMessage || "Happy Birthday 🎂";
+    let i = 0;
+    const timer = setInterval(() => {
+      i++;
+      setTypedMsg(msg.slice(0, i));
+      if (i >= msg.length) {
+        clearInterval(timer);
+        // Wait 600 ms then show button
+        setTimeout(() => {
+          setPhase("button");
+          setShowButton(true);
+        }, 600);
+      }
+    }, 80);
+    return () => clearInterval(timer);
+  }, [phase, splashMessage]);
+
+  const handleReveal = () => {
+    if (phase !== "button") return;
+    setPhase("revealing");
+    setSplashOpacity(0);
+    runRevealAnimation(slug, onDismiss);
   };
-
-  if (!visible) return null;
 
   return (
     <div
@@ -200,153 +172,183 @@ export function SplashScreen({ slug, boardLoaded, onDismiss }: SplashScreenProps
         zIndex: 9000,
         background: "#F5EFE6",
         display: "flex",
+        flexDirection: "column",
         alignItems: "center",
         justifyContent: "center",
-        overflow: "hidden",
+        gap: 0,
+        opacity: splashOpacity,
+        transition: splashOpacity === 0 ? "opacity 400ms ease" : undefined,
       }}
     >
-      {/* Falling confetti — loop forever */}
-      {fallingPieces.map((p, i) => (
-        <img
-          key={i}
-          src={`${BASE}images/konfetti.png`}
-          alt=""
-          draggable={false}
-          style={{
-            position: "absolute",
-            top: "-40px",
-            left: `${p.x}%`,
-            width: `${p.size}px`,
-            height: `${p.size}px`,
-            objectFit: "cover",
-            objectPosition: `${(i * 37) % 80 + 10}% ${(i * 23) % 40 + 10}%`,
-            opacity: p.opacity,
-            mixBlendMode: "multiply",
-            animationName: "kFall",
-            animationDuration: `${p.duration}ms`,
-            animationDelay: `${p.delay}ms`,
-            animationTimingFunction: "linear",
-            animationIterationCount: "infinite",
-            animationFillMode: "both",
-            "--kd": `${p.driftX}px`,
-            "--kr": `${p.rotation}deg`,
-            pointerEvents: "none",
-            userSelect: "none",
-          } as React.CSSProperties}
-        />
-      ))}
+      {/* Konfetti overlay */}
+      <img
+        src={`${BASE}images/konfetti.png`}
+        alt=""
+        draggable={false}
+        style={{
+          position: "fixed",
+          top: 0,
+          left: 0,
+          width: "100%",
+          height: "100%",
+          objectFit: "cover",
+          opacity: konfettiOpacity,
+          transform: `translateY(${konfettiY}px)`,
+          pointerEvents: "none",
+          zIndex: 1,
+          transition: "opacity 1000ms ease",
+        }}
+      />
 
-      {/* Burst confetti — emitted outward from center on click */}
-      {burstPieces.map(p => (
-        <img
-          key={p.id}
-          src={`${BASE}images/konfetti.png`}
-          alt=""
-          draggable={false}
-          style={{
-            position: "fixed",
-            top: "50%",
-            left: "50%",
-            width: `${p.size}px`,
-            height: `${p.size}px`,
-            objectFit: "cover",
-            objectPosition: "40% 20%",
-            mixBlendMode: "multiply",
-            animationName: "kBurst",
-            animationDuration: "800ms",
-            animationTimingFunction: "ease-out",
-            animationFillMode: "both",
-            "--bx": `${p.bx}px`,
-            "--by": `${p.by}px`,
-            pointerEvents: "none",
-          } as React.CSSProperties}
-        />
-      ))}
-
-      {/* Envelope card + button */}
+      {/* Envelope stack */}
       <div
         style={{
           position: "relative",
-          maxWidth: "min(480px, 85vw)",
-          width: "100%",
-          transform: `scale(${envelopeScale})`,
-          transition: "transform 300ms ease-out",
-          zIndex: 1,
+          width: envelopeWidth,
+          zIndex: 2,
+          transform: "rotate(-3deg)",
+          filter: "drop-shadow(0 8px 32px rgba(0,0,0,0.14))",
         }}
       >
+        {/* Invisible placeholder — tallest image (3) sets container height */}
         <img
-          src={`${BASE}images/splash-envelope.png`}
+          src={`${BASE}images/envelope-open.png`}
           alt=""
           draggable={false}
-          style={{ width: "100%", height: "auto", display: "block", userSelect: "none" }}
+          style={{ width: "100%", visibility: "hidden", display: "block" }}
         />
-        <button
-          onClick={handleOpen}
-          style={{
-            position: "absolute",
-            left: "50%",
-            top: "70%",
-            transform: "translateX(-50%)",
-            fontFamily: "'Cormorant Garamond', 'Playfair Display', serif",
-            fontStyle: "italic",
-            fontSize: isMobile ? "18px" : "22px",
-            color: "#3D2B1F",
-            background: "#F5EFE6",
-            border: "none",
-            borderRadius: "32px",
-            padding: "12px 28px",
-            cursor: phase === "splash" ? "pointer" : "default",
-            boxShadow: "0 4px 20px rgba(90,55,35,0.18), 0 1px 6px rgba(90,55,35,0.10)",
-            whiteSpace: "nowrap",
-            transition: "transform 200ms ease",
-            zIndex: 2,
-          }}
-          onMouseEnter={e => {
-            if (phase === "splash")
-              (e.currentTarget as HTMLButtonElement).style.transform = "translateX(-50%) scale(1.04)";
-          }}
-          onMouseLeave={e => {
-            (e.currentTarget as HTMLButtonElement).style.transform = "translateX(-50%) scale(1)";
-          }}
-        >
-          Åpne gave 🎁
-        </button>
-      </div>
 
-      {/* Subtle loading indicator — appears after 3 s if board not yet ready */}
-      {showLoadingHint && !boardLoaded && (
-        <div
+        {/* Closed */}
+        <img
+          src={`${BASE}images/envelope-closed.png`}
+          alt=""
+          draggable={false}
           style={{
             position: "absolute",
-            bottom: "28px",
-            right: "28px",
-            display: "flex",
-            alignItems: "center",
-            gap: "8px",
+            inset: 0,
+            width: "100%",
+            height: "100%",
+            objectFit: "contain",
+            objectPosition: "bottom center",
+            opacity: closedOpacity,
+            transition: "opacity 600ms ease",
+            mixBlendMode: "multiply",
           }}
-        >
+        />
+
+        {/* Opening */}
+        <img
+          src={`${BASE}images/envelope-opening.png`}
+          alt=""
+          draggable={false}
+          style={{
+            position: "absolute",
+            inset: 0,
+            width: "100%",
+            height: "100%",
+            objectFit: "contain",
+            objectPosition: "bottom center",
+            opacity: openingOpacity,
+            transition: "opacity 400ms ease",
+            mixBlendMode: "multiply",
+          }}
+        />
+
+        {/* Open */}
+        <img
+          src={`${BASE}images/envelope-open.png`}
+          alt=""
+          draggable={false}
+          style={{
+            position: "absolute",
+            inset: 0,
+            width: "100%",
+            height: "100%",
+            objectFit: "contain",
+            objectPosition: "bottom center",
+            opacity: openOpacity,
+            transition: "opacity 400ms ease",
+            mixBlendMode: "multiply",
+          }}
+        />
+
+        {/* Text overlay on white card — visible once open */}
+        {(typedName || typedMsg) && (
           <div
-            className="animate-spin"
             style={{
-              width: "16px",
-              height: "16px",
-              borderRadius: "50%",
-              border: "2px solid rgba(90,55,35,0.15)",
-              borderTopColor: "rgba(90,55,35,0.45)",
-            }}
-          />
-          <span
-            style={{
-              fontFamily: "'Lora', serif",
-              fontStyle: "italic",
-              fontSize: "12px",
-              color: "rgba(90,55,35,0.5)",
+              position: "absolute",
+              left: "50%",
+              top: "55%",
+              transform: "translateX(-50%)",
+              textAlign: "center",
+              width: "68%",
+              pointerEvents: "none",
+              zIndex: 3,
             }}
           >
-            Laster…
-          </span>
-        </div>
+            {typedName && (
+              <div
+                style={{
+                  fontFamily: "'Caveat', cursive",
+                  fontSize: isMobile ? "26px" : "34px",
+                  color: "#3D3530",
+                  lineHeight: 1.15,
+                  letterSpacing: "0.02em",
+                }}
+              >
+                {typedName}
+              </div>
+            )}
+            {typedMsg && (
+              <div
+                style={{
+                  fontFamily: "'Caveat', cursive",
+                  fontSize: "17px",
+                  color: "#6B5B53",
+                  marginTop: "4px",
+                  lineHeight: 1.2,
+                  letterSpacing: "0.01em",
+                }}
+              >
+                {typedMsg}
+              </div>
+            )}
+          </div>
+        )}
+      </div>
+
+      {/* "Open your gift" button — appears after message is written */}
+      {showButton && (
+        <button
+          onClick={handleReveal}
+          className="animate-pulse-soft"
+          style={{
+            marginTop: "36px",
+            fontFamily: "'Cormorant Garamond', 'Playfair Display', serif",
+            fontStyle: "italic",
+            fontSize: "20px",
+            color: "white",
+            background: "#D4A853",
+            border: "none",
+            borderRadius: "32px",
+            padding: "14px 40px",
+            cursor: "pointer",
+            boxShadow: "0 4px 24px rgba(212,168,83,0.45), 0 1px 6px rgba(212,168,83,0.25)",
+            zIndex: 4,
+            animation: "softPulse 2s ease-in-out infinite",
+          }}
+        >
+          Open your gift 🎁
+        </button>
       )}
+
+      {/* softPulse keyframe */}
+      <style>{`
+        @keyframes softPulse {
+          0%, 100% { transform: scale(1); }
+          50%       { transform: scale(1.03); }
+        }
+      `}</style>
     </div>
   );
 }

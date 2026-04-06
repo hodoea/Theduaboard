@@ -61,6 +61,7 @@ export const GetTavleResponse = zod.object({
   åpningslinje: zod.string().nullish(),
   bursdagDato: zod.string().nullish(),
   relasjon: zod.string().nullish(),
+  splash_message: zod.string().nullish(),
   opprettetVed: zod.string(),
   tiles: zod.array(
     zod.object({
@@ -149,6 +150,21 @@ export const RequestUploadUrlResponse = zod.object({
  */
 export const GetStorageObjectParams = zod.object({
   objectPath: zod.coerce.string(),
+});
+
+/**
+ * @summary Oppdater splash-melding for tavle
+ */
+export const UpdateSplashParams = zod.object({
+  slug: zod.coerce.string(),
+});
+
+export const UpdateSplashBody = zod.object({
+  splash_message: zod.string().nullable(),
+});
+
+export const UpdateSplashResponse = zod.object({
+  ok: zod.boolean(),
 });
 
 /**

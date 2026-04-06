@@ -26,6 +26,8 @@ import type {
   SetningsstarterResponse,
   TavleMedTiles,
   Tile,
+  UpdateSplash200,
+  UpdateSplashBody,
   UploadBildeBody,
   UploadResponse,
   UploadUrlRequest,
@@ -637,6 +639,93 @@ export function useGetStorageObject<
 
   return { ...query, queryKey: queryOptions.queryKey };
 }
+
+/**
+ * @summary Oppdater splash-melding for tavle
+ */
+export const getUpdateSplashUrl = (slug: string) => {
+  return `/api/tavler/${slug}/splash`;
+};
+
+export const updateSplash = async (
+  slug: string,
+  updateSplashBody: UpdateSplashBody,
+  options?: RequestInit,
+): Promise<UpdateSplash200> => {
+  return customFetch<UpdateSplash200>(getUpdateSplashUrl(slug), {
+    ...options,
+    method: "PATCH",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(updateSplashBody),
+  });
+};
+
+export const getUpdateSplashMutationOptions = <
+  TError = ErrorType<void>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof updateSplash>>,
+    TError,
+    { slug: string; data: BodyType<UpdateSplashBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof updateSplash>>,
+  TError,
+  { slug: string; data: BodyType<UpdateSplashBody> },
+  TContext
+> => {
+  const mutationKey = ["updateSplash"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof updateSplash>>,
+    { slug: string; data: BodyType<UpdateSplashBody> }
+  > = (props) => {
+    const { slug, data } = props ?? {};
+
+    return updateSplash(slug, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type UpdateSplashMutationResult = NonNullable<
+  Awaited<ReturnType<typeof updateSplash>>
+>;
+export type UpdateSplashMutationBody = BodyType<UpdateSplashBody>;
+export type UpdateSplashMutationError = ErrorType<void>;
+
+/**
+ * @summary Oppdater splash-melding for tavle
+ */
+export const useUpdateSplash = <
+  TError = ErrorType<void>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof updateSplash>>,
+    TError,
+    { slug: string; data: BodyType<UpdateSplashBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof updateSplash>>,
+  TError,
+  { slug: string; data: BodyType<UpdateSplashBody> },
+  TContext
+> => {
+  return useMutation(getUpdateSplashMutationOptions(options));
+};
 
 /**
  * @summary Hent AI-setningsstarter
