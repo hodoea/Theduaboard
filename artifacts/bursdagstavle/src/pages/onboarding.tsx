@@ -480,7 +480,7 @@ export default function Onboarding() {
                 Skip — use default banner →
               </button>
 
-              <Button onClick={handleSubmit} disabled={isSubmitting} size="lg" className="w-full sm:w-auto min-w-[240px]" style={tealbtn}>
+              <Button onClick={() => handleSubmit()} disabled={isSubmitting} size="lg" className="w-full sm:w-auto min-w-[240px]" style={tealbtn}>
                 {isSubmitting ? "Creating board..." : "Looks perfect →"}
               </Button>
             </motion.div>
