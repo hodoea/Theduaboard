@@ -309,7 +309,7 @@ export default function Contribute({ inlineSlug, onClose }: { inlineSlug?: strin
               variant="outline"
               className="w-full"
             >
-              Vis bursdagstavlen.
+              See the board.
             </Button>
             <Button onClick={resetForm} variant="ghost" className="w-full">
               Legg til ny hilsen.
@@ -333,7 +333,7 @@ export default function Contribute({ inlineSlug, onClose }: { inlineSlug?: strin
             style={{ fontFamily: "'Lora', serif", fontStyle: "italic", fontSize: "13px" }}
             className="text-[#C4A69D] hover:text-[#B8928A] transition-colors"
           >
-            ← Se tavlen til {board.pasientNavn}
+            ← See {board.pasientNavn}'s board
           </button>
         ) : (
           <Link
@@ -341,27 +341,27 @@ export default function Contribute({ inlineSlug, onClose }: { inlineSlug?: strin
             style={{ fontFamily: "'Lora', serif", fontStyle: "italic", fontSize: "13px" }}
             className="text-[#C4A69D] hover:text-[#B8928A] transition-colors"
           >
-            ← Se tavlen til {board.pasientNavn}
+            ← See {board.pasientNavn}'s board
           </Link>
         )}
       </div>
       {/* Header */}
       <div className="text-center mb-8 space-y-2">
         <h1 className="text-4xl font-display font-bold text-foreground">
-          Hurra! {navn} fyller {age !== null ? `${age} år` : "år"} 🎂
+          Send your love to {navn} 🌿
         </h1>
         <p className="text-muted-foreground text-base" style={{ fontFamily: "'Lora', serif", fontStyle: "italic" }}>
-          Her er en liten hjemmelaget bursdagstavle for {navn} — legg igjen en hilsen eller et bilde sammen med oss, så lager vi en vakker kollasje fra alle som er glad i {navn}.
+          Someone going through a difficult time needs to know that the people who love them are thinking of them. Leave a message, a prayer, or a photo from a time you shared together — {navn} will open it when they are ready. 🌿
         </p>
       </div>
 
       {/* Name field */}
       <div className="mb-8 space-y-2">
         <label className="text-sm font-sans font-medium ml-1 text-foreground/80">
-          Ditt navn
+          Your name
         </label>
         <Input
-          placeholder="skriv navnet ditt her"
+          placeholder="Your name"
           value={name}
           onChange={(e) => {
             setName(e.target.value);
@@ -655,7 +655,7 @@ export default function Contribute({ inlineSlug, onClose }: { inlineSlug?: strin
           size="lg"
           className="w-full text-lg h-14 shadow-warm-lg"
         >
-          {isSubmitting ? "Sender kjærlighet..." : "Legg til hilsen"}
+          {isSubmitting ? "Sender kjærlighet..." : "Send your love 🌿"}
         </Button>
       </div>
     </PageWrapper>
