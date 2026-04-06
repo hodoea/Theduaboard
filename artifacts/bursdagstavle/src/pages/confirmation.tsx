@@ -61,11 +61,12 @@ export default function Confirmation() {
     try {
       const result = await uploadBilde.mutateAsync({ data: { file } });
       const url = result.url;
-      await fetch(`/api/tavler/${slug}/intro`, {
+      const patchRes = await fetch(`/api/tavler/${slug}/intro`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ introFotoUrl: url }),
       });
+      if (!patchRes.ok) throw new Error(`PATCH intro failed: ${patchRes.status}`);
       queryClient.invalidateQueries({ queryKey: getGetTavleQueryKey(slug || "") });
     } catch {
       setIntroFotoPreview(null);

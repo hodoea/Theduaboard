@@ -32,6 +32,7 @@ interface RainPiece {
   objPosX: number;
   objPosY: number;
   rot: number;
+  dx: number;
 }
 
 /**
@@ -101,6 +102,7 @@ export function SplashScreen({ slug, boardLoaded, onDismiss, name, introFotoUrl 
         objPosX: rand(5, 85),
         objPosY: rand(5, 40),
         rot: rand(-720, 720),
+        dx: rand(-40, 40),
       })),
     [] // eslint-disable-line react-hooks/exhaustive-deps
   );
@@ -140,8 +142,9 @@ export function SplashScreen({ slug, boardLoaded, onDismiss, name, introFotoUrl 
     style.id = id;
     style.textContent = `
       @keyframes kFall {
-        0%   { transform: translateY(-40px) rotate(0deg); opacity: 0.9; }
-        100% { transform: translateY(115vh) rotate(var(--rot)); opacity: 0.5; }
+        0%   { transform: translateY(-40px) translateX(0px) rotate(0deg); opacity: 0.9; }
+        50%  { transform: translateY(55vh) translateX(var(--dx)) rotate(calc(var(--rot) * 0.5)); opacity: 0.8; }
+        100% { transform: translateY(115vh) translateX(0px) rotate(var(--rot)); opacity: 0.5; }
       }
       @keyframes kBurst {
         0%   { transform: translate(-50%, -50%) translate(0px, 0px) scale(1); opacity: 1; }
@@ -232,6 +235,7 @@ export function SplashScreen({ slug, boardLoaded, onDismiss, name, introFotoUrl 
             animationIterationCount: "infinite",
             animationFillMode: "both",
             "--rot": `${p.rot}deg`,
+            "--dx": `${p.dx}px`,
           } as React.CSSProperties}
         />
       ))}

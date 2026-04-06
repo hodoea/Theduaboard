@@ -75,6 +75,7 @@ router.post("/tavler", async (req, res) => {
       relasjon: relasjon || null,
       banner_theme: validThemes.includes(banner_theme) ? banner_theme : "navy",
       banner_custom_url: banner_custom_url ? normalizeBildeUrl(banner_custom_url) : null,
+      introFotoUrl: null,
       opprettetVed: new Date().toISOString(),
     };
 
