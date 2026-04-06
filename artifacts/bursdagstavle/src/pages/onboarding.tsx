@@ -1,60 +1,74 @@
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 import { useLocation } from "wouter";
 import { motion, AnimatePresence } from "framer-motion";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
 import { PageWrapper } from "@/components/page-wrapper";
 import { useBursdagstavler } from "@/hooks/use-bursdag";
 import { getAssetUrl } from "@/lib/utils";
-import { ChevronLeft, Camera, Upload, CalendarHeart, ImagePlus } from "lucide-react";
+import { ChevronLeft, Camera, Upload, ImagePlus } from "lucide-react";
 import { CircularImageEditor, type ImageTransform } from "@/components/circular-image-editor";
 
 type BannerTheme = "navy" | "rose" | "sky" | "custom";
 
-const BANNER_THEMES: Record<string, { label: string; background: string; color: string }> = {
+const BANNER_THEMES: Record<string, { label: string; background: string }> = {
   navy: {
     label: "Classic",
     background: "linear-gradient(135deg, #1B2E5E 0%, #2C4A8A 35%, #8BA3C4 65%, #D8CFC0 100%)",
-    color: "#fff",
   },
   rose: {
     label: "Warm",
     background: "linear-gradient(135deg, #C84040 0%, #D47060 35%, #E8A898 65%, #F8E0D8 100%)",
-    color: "#fff",
   },
   sky: {
     label: "Calm",
     background: "linear-gradient(135deg, #3A8AC0 0%, #6AAED8 35%, #A8D4F0 65%, #DCF0FF 100%)",
-    color: "#fff",
   },
 };
+
+const TOTAL_STEPS = 3;
+
+const heading = { fontFamily: "'Cormorant Garamond', 'Playfair Display', serif", fontStyle: "italic" };
+const lora = { fontFamily: "'Lora', serif" };
+const loraDempt = { fontFamily: "'Lora', serif", fontStyle: "italic", color: "#8B7B70" };
+const tealbtn = { background: "#6B8E8A", borderColor: "#6B8E8A" };
 
 export default function Onboarding() {
   const [, setLocation] = useLocation();
   const [step, setStep] = useState(1);
   const { createBoard, uploadPhoto } = useBursdagstavler();
 
+  // Step 1 fields
   const [name, setName] = useState("");
-  const [alder, setAlder] = useState<string>("");
+  const [openingLine, setOpeningLine] = useState("");
+  const [showHint, setShowHint] = useState(false);
+
+  // Step 2 fields
   const [imageFile, setImageFile] = useState<File | null>(null);
   const [imagePreview, setImagePreview] = useState<string | null>(null);
   const [adjustingSrc, setAdjustingSrc] = useState<string | null>(null);
+  const [adjustingFile, setAdjustingFile] = useState<File | null>(null);
   const [imageTransform, setImageTransform] = useState<ImageTransform | null>(null);
 
+  // Step 3 fields
   const [bannerTheme, setBannerTheme] = useState<BannerTheme>("navy");
   const [bannerCustomFile, setBannerCustomFile] = useState<File | null>(null);
   const [bannerCustomPreview, setBannerCustomPreview] = useState<string | null>(null);
 
-  const [date, setDate] = useState("");
-  const [openingLine, setOpeningLine] = useState("");
-
   const [isSubmitting, setIsSubmitting] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const bannerFileInputRef = useRef<HTMLInputElement>(null);
+  const hintTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  // Hint fades in after 3 seconds on step 1
+  useEffect(() => {
+    if (step === 1) {
+      hintTimer.current = setTimeout(() => setShowHint(true), 3000);
+    }
+    return () => { if (hintTimer.current) clearTimeout(hintTimer.current); };
+  }, [step]);
 
   const handleNext = () => {
-    if (step < 5) setStep(s => s + 1);
+    if (step < TOTAL_STEPS) setStep(s => s + 1);
   };
 
   const handleBack = () => {
@@ -81,8 +95,6 @@ export default function Onboarding() {
     }
   };
 
-  const [adjustingFile, setAdjustingFile] = useState<File | null>(null);
-
   const handleEditorConfirm = (transform: ImageTransform) => {
     if (!adjustingFile || !adjustingSrc) return;
     setImageFile(adjustingFile);
@@ -101,24 +113,21 @@ export default function Onboarding() {
     setIsSubmitting(true);
     try {
       let bildeUrl: string | null = null;
-      if (imageFile) {
-        bildeUrl = await uploadPhoto(imageFile);
-      }
+      if (imageFile) bildeUrl = await uploadPhoto(imageFile);
 
       let bannerCustomUrl: string | null = null;
       if (bannerTheme === "custom" && bannerCustomFile) {
         bannerCustomUrl = await uploadPhoto(bannerCustomFile);
       }
 
-      const alderVal = alder.trim() !== "" ? parseInt(alder, 10) : undefined;
       const res = await createBoard.mutateAsync({
         data: {
           pasientNavn: name,
-          alder: alderVal ?? null,
+          alder: null,
           bildeUrl,
           bildejustering: imageTransform ?? undefined,
           åpningslinje: openingLine || null,
-          bursdagDato: date || null,
+          bursdagDato: null,
           relasjon: null,
           banner_theme: bannerTheme,
           banner_custom_url: bannerCustomUrl,
@@ -135,30 +144,36 @@ export default function Onboarding() {
   const variants = {
     enter: { opacity: 0, scale: 0.98, filter: "blur(4px)" },
     center: { opacity: 1, scale: 1, filter: "blur(0px)" },
-    exit: { opacity: 0, scale: 1.02, filter: "blur(4px)", position: "absolute" as const }
+    exit: { opacity: 0, scale: 1.02, filter: "blur(4px)", position: "absolute" as const },
   };
+
+  const displayName = name.trim();
 
   return (
     <PageWrapper className="items-center justify-center p-6 sm:p-12 relative overflow-hidden">
 
-      {step > 1 && (
-        <div className="absolute top-8 left-0 w-full px-8 flex justify-between items-center z-20 max-w-4xl mx-auto left-1/2 -translate-x-1/2">
-          <button onClick={handleBack} className="w-12 h-12 flex items-center justify-center rounded-full bg-card hover:bg-white shadow-warm-sm transition-colors duration-500 text-muted-foreground hover:text-foreground">
-            <ChevronLeft className="w-6 h-6" />
-          </button>
-          <div className="flex gap-2">
-            {[2, 3, 4, 5].map(i => (
-              <div
-                key={i}
-                className={`h-2 rounded-full transition-all duration-700 ${step >= i ? 'w-8 bg-primary' : 'w-2 bg-muted'}`}
-              />
-            ))}
-          </div>
+      {/* Back + progress */}
+      <div className="absolute top-8 left-0 w-full px-8 flex justify-between items-center z-20 max-w-4xl mx-auto left-1/2 -translate-x-1/2">
+        <button
+          onClick={handleBack}
+          className={`w-12 h-12 flex items-center justify-center rounded-full bg-card hover:bg-white shadow-warm-sm transition-all duration-300 text-muted-foreground hover:text-foreground ${step === 1 ? "opacity-0 pointer-events-none" : "opacity-100"}`}
+        >
+          <ChevronLeft className="w-6 h-6" />
+        </button>
+        <div className="flex gap-2">
+          {Array.from({ length: TOTAL_STEPS }, (_, i) => (
+            <div
+              key={i}
+              className={`h-2 rounded-full transition-all duration-700 ${step >= i + 1 ? "w-8 bg-primary" : "w-2 bg-muted"}`}
+            />
+          ))}
         </div>
-      )}
+      </div>
 
       <div className="w-full max-w-lg mx-auto relative min-h-[500px] flex items-center justify-center">
         <AnimatePresence mode="wait">
+
+          {/* ── Step 1: Name + opening line ── */}
           {step === 1 && (
             <motion.div
               key="step1"
@@ -166,23 +181,113 @@ export default function Onboarding() {
               initial="enter"
               animate="center"
               exit="exit"
-              transition={{ duration: 0.8, ease: "easeInOut" }}
-              className="text-center space-y-10 w-full"
+              transition={{ duration: 0.7, ease: "easeInOut" }}
+              className="w-full space-y-7"
             >
-              <div className="w-48 h-48 mx-auto rounded-full bg-white shadow-warm-lg p-4 overflow-hidden">
-                <img src={getAssetUrl("images/cake.png")} alt="Birthday Cake" className="w-full h-full object-cover rounded-full" />
+              <div className="space-y-2">
+                <AnimatePresence mode="wait">
+                  {displayName.length === 0 ? (
+                    <motion.h2
+                      key="heading-default"
+                      initial={{ opacity: 0 }}
+                      animate={{ opacity: 1 }}
+                      exit={{ opacity: 0 }}
+                      transition={{ duration: 0.35 }}
+                      className="text-4xl leading-tight"
+                      style={heading}
+                    >
+                      Who are you creating this for?
+                    </motion.h2>
+                  ) : (
+                    <motion.h2
+                      key="heading-name"
+                      initial={{ opacity: 0 }}
+                      animate={{ opacity: 1 }}
+                      exit={{ opacity: 0 }}
+                      transition={{ duration: 0.35 }}
+                      className="text-4xl leading-tight"
+                      style={heading}
+                    >
+                      Creating a board for{" "}
+                      <span style={{ color: "#B07A60" }}>{displayName}</span>
+                    </motion.h2>
+                  )}
+                </AnimatePresence>
               </div>
-              <div>
-                <h1 className="text-4xl sm:text-5xl font-display text-foreground leading-tight">
-                  Gjør bursdagen deres uforglemmelig.
-                </h1>
+
+              <div className="space-y-5 bg-card p-7 rounded-3xl shadow-warm-md border border-white">
+                {/* Name field */}
+                <div className="space-y-1.5">
+                  <label className="text-sm text-foreground/70" style={lora}>Their name</label>
+                  <input
+                    autoFocus
+                    type="text"
+                    value={name}
+                    onChange={e => setName(e.target.value)}
+                    placeholder="Their name"
+                    className="w-full rounded-xl border border-[#D4A5A0]/40 bg-white px-4 py-3 text-base focus:outline-none focus:border-[#D4A5A0] transition-colors"
+                    style={lora}
+                  />
+                </div>
+
+                {/* Opening line */}
+                <div className="space-y-1.5">
+                  <label className="text-sm text-foreground/70" style={lora}>
+                    Write a line for {displayName || "their"}'s board
+                  </label>
+                  <div className="relative">
+                    <textarea
+                      value={openingLine}
+                      onChange={e => setOpeningLine(e.target.value.slice(0, 140))}
+                      placeholder={`e.g. ${displayName || "Amina"} is going through a difficult time and needs to feel your love. Add your message — she will open it when she is ready.`}
+                      rows={4}
+                      className="w-full rounded-xl border border-[#D4A5A0]/40 bg-white px-4 py-3 text-base focus:outline-none focus:border-[#D4A5A0] transition-colors resize-none"
+                      style={{ ...lora, fontStyle: "italic" }}
+                    />
+                    {openingLine.length >= 110 && (
+                      <span
+                        className="absolute bottom-3 right-3 text-xs"
+                        style={{ ...lora, color: openingLine.length >= 135 ? "#C84040" : "#8B7B70" }}
+                      >
+                        {140 - openingLine.length}
+                      </span>
+                    )}
+                  </div>
+                </div>
+
+                <AnimatePresence>
+                  {showHint && (
+                    <motion.p
+                      initial={{ opacity: 0, y: 4 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ duration: 0.8 }}
+                      style={{ ...loraDempt, fontSize: "13px", color: "#8FAF8A" }}
+                    >
+                      You do not need to explain everything. Just let people know she needs them. 🌿
+                    </motion.p>
+                  )}
+                </AnimatePresence>
               </div>
-              <Button onClick={handleNext} size="lg" className="w-full sm:w-auto min-w-[280px]">
-                Opprett en bursdagstavle
-              </Button>
+
+              <p style={{ ...loraDempt, fontSize: "13px" }} className="text-center">
+                This is their board — a private place where everyone who loves them gathers.
+              </p>
+
+              <div className="flex justify-center">
+                <Button
+                  onClick={handleNext}
+                  disabled={name.trim().length < 2}
+                  size="lg"
+                  className="w-full min-w-[200px]"
+                  style={tealbtn}
+                >
+                  Continue →
+                </Button>
+              </div>
             </motion.div>
           )}
 
+          {/* ── Step 2: Photo ── */}
           {step === 2 && (
             <motion.div
               key="step2"
@@ -190,59 +295,18 @@ export default function Onboarding() {
               initial="enter"
               animate="center"
               exit="exit"
-              transition={{ duration: 0.8, ease: "easeInOut" }}
-              className="w-full space-y-8"
+              transition={{ duration: 0.7, ease: "easeInOut" }}
+              className="w-full space-y-8 text-center"
             >
-              <h2 className="text-4xl font-display text-center leading-tight">
-                Hvem skal feires?
-              </h2>
-
-              <div className="space-y-6 bg-card p-8 rounded-3xl shadow-warm-md border border-white">
-                <div className="space-y-2">
-                  <label className="text-sm font-medium text-foreground ml-2">Navnet deres</label>
-                  <Input
-                    autoFocus
-                    placeholder="f.eks. Henrik"
-                    value={name}
-                    onChange={e => setName(e.target.value)}
-                    className="text-lg"
-                  />
-                </div>
-                <div className="space-y-2">
-                  <label className="text-sm font-medium text-foreground ml-2">Hvor mange år fyller de?</label>
-                  <Input
-                    type="number"
-                    placeholder="f.eks. 30"
-                    min={1}
-                    max={120}
-                    value={alder}
-                    onChange={e => setAlder(e.target.value)}
-                    className="text-lg"
-                  />
-                </div>
+              <div className="space-y-2">
+                <h2 className="text-4xl leading-tight" style={heading}>
+                  Add a photo of{" "}
+                  <span style={{ color: "#B07A60" }}>{displayName}</span>
+                </h2>
+                <p style={{ ...loraDempt, fontSize: "15px" }}>
+                  This is the first thing everyone sees when they open the board.
+                </p>
               </div>
-
-              <div className="flex justify-center pt-4">
-                <Button onClick={handleNext} disabled={name.trim().length < 2} size="lg" className="w-full sm:w-auto min-w-[200px]">
-                  Neste
-                </Button>
-              </div>
-            </motion.div>
-          )}
-
-          {step === 3 && (
-            <motion.div
-              key="step3"
-              variants={variants}
-              initial="enter"
-              animate="center"
-              exit="exit"
-              transition={{ duration: 0.8, ease: "easeInOut" }}
-              className="w-full space-y-10 text-center"
-            >
-              <h2 className="text-4xl font-display leading-tight">
-                Legg til et bilde av {name}
-              </h2>
 
               {adjustingSrc ? (
                 <div className="flex justify-center">
@@ -257,38 +321,34 @@ export default function Onboarding() {
                 <>
                   <div className="flex justify-center">
                     <div
-                      className="relative w-64 h-64 rounded-full border-4 border-dashed border-muted bg-card shadow-warm-md overflow-hidden group"
-                      style={{ cursor: imagePreview ? "pointer" : "default" }}
-                      onClick={() => imagePreview && fileInputRef.current?.click()}
+                      className="relative w-64 h-64 rounded-full border-4 border-dashed border-muted bg-card shadow-warm-md overflow-hidden group cursor-pointer"
+                      onClick={() => fileInputRef.current?.click()}
                     >
                       {imagePreview ? (
-                        <img
-                          src={imagePreview}
-                          alt="Preview"
-                          style={imageTransform ? {
-                            position: "absolute",
-                            top: "50%",
-                            left: "50%",
-                            transform: `translate(calc(-50% + ${imageTransform.x * 256}px), calc(-50% + ${imageTransform.y * 256}px)) scale(${imageTransform.scale})`,
-                            transformOrigin: "center center",
-                            minWidth: "100%",
-                            minHeight: "100%",
-                            objectFit: "contain",
-                          } : undefined}
-                          className={imageTransform ? "" : "w-full h-full object-cover"}
-                        />
+                        <>
+                          <img
+                            src={imagePreview}
+                            alt="Preview"
+                            style={imageTransform ? {
+                              position: "absolute",
+                              top: "50%",
+                              left: "50%",
+                              transform: `translate(calc(-50% + ${imageTransform.x * 256}px), calc(-50% + ${imageTransform.y * 256}px)) scale(${imageTransform.scale})`,
+                              transformOrigin: "center center",
+                              minWidth: "100%",
+                              minHeight: "100%",
+                              objectFit: "contain",
+                            } : undefined}
+                            className={imageTransform ? "" : "w-full h-full object-cover"}
+                          />
+                          <div className="absolute inset-0 bg-background/40 backdrop-blur-sm flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                            <span style={{ ...lora, fontStyle: "italic", color: "white", fontSize: "14px" }}>Change photo</span>
+                          </div>
+                        </>
                       ) : (
                         <div className="w-full h-full p-4 flex items-center justify-center relative">
                           <img src={getAssetUrl("images/wreath.png")} alt="Wreath" className="w-full h-full object-contain opacity-60" />
                           <Camera className="absolute w-12 h-12 text-muted-foreground/50" />
-                        </div>
-                      )}
-
-                      {imagePreview && (
-                        <div className="absolute inset-0 bg-background/40 backdrop-blur-sm flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-                          <Button variant="secondary" size="sm" onClick={(e) => { e.stopPropagation(); fileInputRef.current?.click(); }}>
-                            Bytt bilde
-                          </Button>
                         </div>
                       )}
                     </div>
@@ -302,40 +362,51 @@ export default function Onboarding() {
                     className="hidden"
                   />
 
-                  <div className="flex flex-col gap-4 max-w-xs mx-auto">
-                    {!imagePreview && (
-                      <Button variant="secondary" onClick={() => fileInputRef.current?.click()} className="w-full">
-                        <Upload className="w-5 h-5 mr-2" /> Velg bilde
-                      </Button>
-                    )}
-                    <Button onClick={handleNext} size="lg" className="w-full">
-                      {imagePreview ? "Ser bra ut, neste" : "Hopp over for nå"}
-                    </Button>
+                  <div className="flex justify-center gap-6">
+                    <button
+                      onClick={() => fileInputRef.current?.click()}
+                      style={{ ...loraDempt, fontSize: "14px", textDecoration: "underline", textUnderlineOffset: "3px" }}
+                    >
+                      Choose from camera roll
+                    </button>
+                    <button
+                      onClick={() => { if (fileInputRef.current) { fileInputRef.current.capture = "environment"; fileInputRef.current.click(); } }}
+                      style={{ ...loraDempt, fontSize: "14px", textDecoration: "underline", textUnderlineOffset: "3px" }}
+                    >
+                      Take a photo
+                    </button>
                   </div>
+
+                  <p style={{ ...loraDempt, fontSize: "13px", color: "#8FAF8A" }}>
+                    No photo? We have something beautiful ready. 🌿
+                  </p>
+
+                  <Button onClick={handleNext} size="lg" className="w-full" style={tealbtn}>
+                    Continue →
+                  </Button>
                 </>
               )}
             </motion.div>
           )}
 
-          {step === 4 && (
+          {/* ── Step 3: Banner ── */}
+          {step === 3 && (
             <motion.div
-              key="step4"
+              key="step3"
               variants={variants}
               initial="enter"
               animate="center"
               exit="exit"
-              transition={{ duration: 0.8, ease: "easeInOut" }}
+              transition={{ duration: 0.7, ease: "easeInOut" }}
               className="w-full space-y-8 text-center"
             >
               <div className="space-y-2">
-                <h2
-                  className="text-4xl leading-tight"
-                  style={{ fontFamily: "'Cormorant Garamond', 'Playfair Display', serif", fontStyle: "italic" }}
-                >
-                  Velg bakgrunn for {name}s tavle
+                <h2 className="text-4xl leading-tight" style={heading}>
+                  Choose a background for{" "}
+                  <span style={{ color: "#B07A60" }}>{displayName}</span>'s board
                 </h2>
-                <p style={{ fontFamily: "'Lora', serif", fontStyle: "italic", color: "#8B7B70", fontSize: "15px" }}>
-                  Dette er det første alle ser når de åpner tavlen.
+                <p style={{ ...loraDempt, fontSize: "15px" }}>
+                  Pick the one that feels most like them — or upload your own.
                 </p>
               </div>
 
@@ -344,27 +415,19 @@ export default function Onboarding() {
                   const t = BANNER_THEMES[theme];
                   const isSelected = bannerTheme === theme;
                   return (
-                    <div
-                      key={theme}
-                      className="flex flex-col items-center gap-2 cursor-pointer"
-                      onClick={() => setBannerTheme(theme)}
-                    >
+                    <div key={theme} className="flex flex-col items-center gap-2 cursor-pointer" onClick={() => setBannerTheme(theme)}>
                       <div
                         className="w-full rounded-xl overflow-hidden transition-all duration-200"
                         style={{
                           height: "160px",
                           background: t.background,
                           border: isSelected ? "2px solid #6B8E8A" : "2px solid transparent",
-                          boxShadow: isSelected
-                            ? "0 4px 16px rgba(107,142,138,0.25)"
-                            : "0 2px 8px rgba(90,55,35,0.10)",
+                          boxShadow: isSelected ? "0 4px 16px rgba(107,142,138,0.25)" : "0 2px 8px rgba(90,55,35,0.10)",
                           outline: isSelected ? "2px solid #6B8E8A" : "none",
                           outlineOffset: "2px",
                         }}
                       />
-                      <span style={{ fontFamily: "'Lora', serif", fontSize: "13px", color: "#5A3723" }}>
-                        {t.label}
-                      </span>
+                      <span style={{ ...lora, fontSize: "13px", color: "#5A3723" }}>{t.label}</span>
                     </div>
                   );
                 })}
@@ -375,44 +438,32 @@ export default function Onboarding() {
                     style={{
                       height: "160px",
                       border: bannerTheme === "custom" ? "2px solid #6B8E8A" : "2px dashed #8FAF8A",
-                      boxShadow: bannerTheme === "custom"
-                        ? "0 4px 16px rgba(107,142,138,0.25)"
-                        : "0 2px 8px rgba(90,55,35,0.06)",
+                      boxShadow: bannerTheme === "custom" ? "0 4px 16px rgba(107,142,138,0.25)" : "0 2px 8px rgba(90,55,35,0.06)",
                       background: bannerCustomPreview ? "transparent" : "#F5F8F5",
                       outline: bannerTheme === "custom" ? "2px solid #6B8E8A" : "none",
                       outlineOffset: "2px",
                     }}
                   >
                     {bannerCustomPreview ? (
-                      <img
-                        src={bannerCustomPreview}
-                        alt="Custom banner"
-                        className="absolute inset-0 w-full h-full object-cover"
-                      />
+                      <img src={bannerCustomPreview} alt="Custom banner" className="absolute inset-0 w-full h-full object-cover" />
                     ) : (
                       <>
                         <ImagePlus className="w-6 h-6" style={{ color: "#8FAF8A" }} />
-                        <span style={{ fontFamily: "'Lora', serif", fontStyle: "italic", fontSize: "12px", color: "#8B7B70" }}>
-                          Last opp din egen
-                        </span>
-                        <span style={{ fontFamily: "'Lora', serif", fontSize: "11px", color: "#9FAF9A" }}>
-                          Foto eller Canva-eksport
-                        </span>
+                        <span style={{ ...loraDempt, fontSize: "12px" }}>Upload your own</span>
+                        <span style={{ ...lora, fontSize: "11px", color: "#9FAF9A" }}>Photo or Canva export</span>
                         <a
                           href="https://canva.com"
                           target="_blank"
                           rel="noopener noreferrer"
                           onClick={e => e.stopPropagation()}
-                          style={{ fontFamily: "'Lora', serif", fontStyle: "italic", fontSize: "11px", color: "#7A9F7A", marginTop: "2px" }}
+                          style={{ ...loraDempt, fontSize: "11px", color: "#7A9F7A", marginTop: "2px" }}
                         >
-                          Design i Canva →
+                          Design in Canva →
                         </a>
                       </>
                     )}
                   </div>
-                  <span style={{ fontFamily: "'Lora', serif", fontSize: "13px", color: "#5A3723" }}>
-                    Egendefinert
-                  </span>
+                  <span style={{ ...lora, fontSize: "13px", color: "#5A3723" }}>Custom</span>
                   <input
                     type="file"
                     ref={bannerFileInputRef}
@@ -424,76 +475,20 @@ export default function Onboarding() {
               </div>
 
               <button
-                onClick={() => { setBannerTheme("navy"); handleNext(); }}
-                style={{ fontFamily: "'Lora', serif", fontStyle: "italic", fontSize: "12px", color: "#8FAF8A" }}
+                onClick={() => { setBannerTheme("navy"); handleSubmit(); }}
+                style={{ ...loraDempt, fontSize: "12px", color: "#8FAF8A" }}
                 className="underline underline-offset-2 opacity-70 hover:opacity-100 transition-opacity"
+                disabled={isSubmitting}
               >
-                Hopp over — bruk Classic-bakgrunn →
+                Skip — use Classic banner →
               </button>
 
-              <div className="pt-2">
-                <Button
-                  onClick={handleNext}
-                  size="lg"
-                  className="w-full sm:w-auto min-w-[240px]"
-                  style={{ background: "#6B8E8A", borderColor: "#6B8E8A" }}
-                >
-                  Ser perfekt ut →
-                </Button>
-              </div>
+              <Button onClick={handleSubmit} disabled={isSubmitting} size="lg" className="w-full sm:w-auto min-w-[240px]" style={tealbtn}>
+                {isSubmitting ? "Creating board..." : "Looks perfect →"}
+              </Button>
             </motion.div>
           )}
 
-          {step === 5 && (
-            <motion.div
-              key="step5"
-              variants={variants}
-              initial="enter"
-              animate="center"
-              exit="exit"
-              transition={{ duration: 0.8, ease: "easeInOut" }}
-              className="w-full space-y-8"
-            >
-              <h2 className="text-4xl font-display text-center leading-tight">
-                De siste detaljene
-              </h2>
-
-              <div className="space-y-8 bg-card p-8 rounded-3xl shadow-warm-md border border-white">
-                <div className="space-y-3">
-                  <label className="text-sm font-medium text-foreground ml-2 flex items-center gap-2">
-                    <CalendarHeart className="w-4 h-4 text-primary" /> Når er bursdagen?
-                  </label>
-                  <Input
-                    type="date"
-                    value={date}
-                    onChange={e => setDate(e.target.value)}
-                    className="text-lg"
-                  />
-                </div>
-
-                <div className="space-y-3">
-                  <label className="text-sm font-medium text-foreground ml-2">En fin åpningslinje</label>
-                  <Textarea
-                    placeholder={`f.eks. ${name} fyller år og fortjener all kjærligheten i verden.`}
-                    value={openingLine}
-                    onChange={e => setOpeningLine(e.target.value)}
-                    className="text-lg"
-                  />
-                </div>
-              </div>
-
-              <div className="flex justify-center pt-4">
-                <Button
-                  onClick={handleSubmit}
-                  disabled={isSubmitting}
-                  size="lg"
-                  className="w-full sm:w-auto min-w-[240px]"
-                >
-                  {isSubmitting ? "Klargjør tavlen..." : "Gjør tavlen klar ✨"}
-                </Button>
-              </div>
-            </motion.div>
-          )}
         </AnimatePresence>
       </div>
     </PageWrapper>

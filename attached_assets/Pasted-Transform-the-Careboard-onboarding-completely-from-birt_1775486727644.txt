@@ -1,0 +1,49 @@
+Transform the Careboard onboarding completely from birthday themed to get well recovery themed. Here is exactly what to change. Do not change anything else.
+
+Remove completely
+Remove the "Gjør bursdagen deres uforglemmelig" welcome screen entirely. Delete it. The onboarding starts directly on step 1 — who is this for.
+Remove the age field everywhere it appears in onboarding. Remove the birthday date field everywhere it appears. Remove any reference to birthday, bursdag, feiring, or celebration in the onboarding flow. Remove the "Hvem skal feires" heading and replace with the new copy below.
+
+New onboarding — four steps total
+
+Step 1 — Name and message
+This combines what was previously two separate steps into one clean step.
+Progress indicator — step 1 of 4. First dot active.
+Heading in Cormorant Garamond italic: "Who are you creating this for?"
+First input field — full width. Label in Lora Regular: "Their name" Placeholder in Lora Italic dempet: "Their name" Required field.
+Heading updates live as they type — changes to "Creating a board for [Name]" as soon as the first character is entered. Smooth fade transition.
+Second input field — textarea. Label in Lora Regular: "Write a line for [Name]'s board" Placeholder in Lora Italic dempet: "e.g. Amina is going through a difficult time and needs to feel your love. Add your message — she will open it when she is ready." Max 140 characters. Soft character counter appears only when approaching the limit.
+A small warm line fades in after 3 seconds below the textarea in Lora Italic very dempet sage green: "You do not need to explain everything. Just let people know she needs them. 🌿"
+Small warm line below both fields in Lora Italic dempet: "This is their board — a private place where everyone who loves them gathers."
+Primary button at the bottom: "Continue →" in muted teal.
+
+Step 2 — Photo
+Progress indicator — step 2 of 4. Second dot active.
+Heading in Cormorant Garamond italic: "Add a photo of [Name]"
+Subtext in Lora Italic dempet: "This is the first thing everyone sees when they open the board."
+Large circular upload area centered. Botanical wreath placeholder illustration. Same drag and zoom adjustment mechanic as existing implementation.
+Two options below the circle as subtle text links: "Choose from camera roll" and "Take a photo"
+Small reassurance line at the bottom in Lora Italic very dempet: "No photo? We have something beautiful ready. 🌿"
+Primary button: "Continue →"
+
+Step 3 — Banner
+Progress indicator — step 3 of 4. Third dot active.
+Heading in Cormorant Garamond italic: "Choose a background for [Name]'s board"
+Subtext in Lora Italic dempet: "Pick the one that feels most like them — or upload your own."
+Four banner cards as already built — Classic navy, Warm rose, Calm sky, Upload your own. Classic is pre-selected by default.
+Skip link below cards: "Skip — use Classic banner →"
+Primary button: "Looks perfect →"
+
+Step 4 — Share
+Progress indicator — step 4 of 4. Fourth dot active.
+This is the existing "tavle klar" confirmation page. Keep it exactly as is but update the copy to recovery context.
+Heading in Cormorant Garamond italic: "[Name]'s board is ready. 🌿"
+Subtext in Lora Regular: "Now invite everyone who loves them. The more people who show up — the more they will feel it."
+Two buttons stablet vertikalt:
+Primary button "Copy link" in muted teal. On tap shows warm confirmation: "Link copied. Now share it. 🌿"
+Secondary button "Share on WhatsApp" in sage green. Pre-filled WhatsApp message exactly: "I created a Careboard for [Name] who is going through something difficult right now. Add your love — a message, a prayer, a photo from a time you shared together. It takes two minutes and no account is needed. They will open it when they are ready: [link]"
+Small text link below buttons: "Want to add your own message first? →" Takes organiser directly to the tile submission form.
+Small line at the very bottom in Lora Italic very dempet: "The board is private. Only people with the link can see it. 🌿"
+
+What must not change
+Do not change the tile submission form. Do not change the board view. Do not change the slideshow. Do not change the manage page. Do not change any database structure. Do not change any colors fonts or design elements. Only change the onboarding flow copy and structure as described above.
