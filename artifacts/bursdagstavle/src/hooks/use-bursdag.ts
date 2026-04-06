@@ -95,6 +95,30 @@ export function useBursdagstavler() {
     },
   });
 
+  const updateBanner = useMutation({
+    mutationFn: async ({
+      slug,
+      banner_theme,
+      banner_custom_url,
+    }: {
+      slug: string;
+      banner_theme: string;
+      banner_custom_url?: string | null;
+    }) => {
+      return apiFetch<{ ok: boolean; banner_theme: string; banner_custom_url: string | null }>(
+        `/api/tavler/${slug}/banner`,
+        {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ banner_theme, banner_custom_url }),
+        }
+      );
+    },
+    onSuccess: (_result: unknown, variables: { slug: string }) => {
+      queryClient.invalidateQueries({ queryKey: getGetTavleQueryKey(variables.slug) });
+    },
+  });
+
   const uploadBilde = useUploadBilde();
   const getAIStarter = useGetSetningsstarter();
 
@@ -112,6 +136,7 @@ export function useBursdagstavler() {
     addTile,
     updateTile,
     deleteTile,
+    updateBanner,
     uploadPhoto,
     getAIStarter,
   };

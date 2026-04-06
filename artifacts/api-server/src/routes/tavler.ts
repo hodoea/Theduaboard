@@ -189,6 +189,31 @@ router.delete("/tavler/:slug/tiles/:tileId", async (req, res) => {
   }
 });
 
+// PATCH /api/tavler/:slug/banner - oppdater banner for tavle
+router.patch("/tavler/:slug/banner", async (req, res) => {
+  try {
+    const board = await dbGet(`board:${req.params.slug}`);
+    if (!board) {
+      res.status(404).json({ error: "Tavle ikke funnet" });
+      return;
+    }
+    const { banner_theme, banner_custom_url } = req.body;
+    const validThemes = ["navy", "rose", "sky", "cream", "pink", "green", "custom"];
+    const updated = {
+      ...board,
+      banner_theme: validThemes.includes(banner_theme) ? banner_theme : board.banner_theme,
+      banner_custom_url: banner_custom_url !== undefined
+        ? (banner_custom_url ? normalizeBildeUrl(banner_custom_url) : null)
+        : board.banner_custom_url,
+    };
+    await dbSet(`board:${req.params.slug}`, updated);
+    res.json({ ok: true, banner_theme: updated.banner_theme, banner_custom_url: updated.banner_custom_url });
+  } catch (err) {
+    req.log.error({ err }, "Feil ved oppdatering av banner");
+    res.status(500).json({ error: "Noe gikk galt" });
+  }
+});
+
 // POST /api/setningsstarter - AI-hjelp for å finne ord
 router.post("/setningsstarter", async (req, res) => {
   const { tileType, pasientNavn } = req.body;

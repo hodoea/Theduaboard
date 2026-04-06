@@ -20,11 +20,25 @@ const BANNER_GRADIENTS: Record<string, string> = {
   sky: "linear-gradient(135deg, #3A8AC0 0%, #6AAED8 35%, #A8D4F0 65%, #DCF0FF 100%)",
 };
 
+const BANNER_IMAGE_THEMES = new Set(["cream", "pink", "green"]);
+
+function getBannerImageUrl(theme: string): string {
+  const base = import.meta.env.BASE_URL;
+  return `${base}images/banner-${theme}.png`;
+}
+
 function getBannerStyle(board: any): React.CSSProperties {
   const theme = board.banner_theme ?? "navy";
   if (theme === "custom" && board.banner_custom_url) {
     return {
       backgroundImage: `url(${board.banner_custom_url})`,
+      backgroundSize: "cover",
+      backgroundPosition: "center",
+    };
+  }
+  if (BANNER_IMAGE_THEMES.has(theme)) {
+    return {
+      backgroundImage: `url(${getBannerImageUrl(theme)})`,
       backgroundSize: "cover",
       backgroundPosition: "center",
     };
