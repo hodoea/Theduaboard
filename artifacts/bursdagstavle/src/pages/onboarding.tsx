@@ -102,14 +102,15 @@ export default function Onboarding() {
     setAdjustingFile(null);
   };
 
-  const handleSubmit = async () => {
+  const handleSubmit = async (themeOverride?: BannerTheme) => {
+    const effectiveTheme = themeOverride ?? bannerTheme;
     setIsSubmitting(true);
     try {
       let bildeUrl: string | null = null;
       if (imageFile) bildeUrl = await uploadPhoto(imageFile);
 
       let bannerCustomUrl: string | null = null;
-      if (bannerTheme === "custom" && bannerCustomFile) {
+      if (effectiveTheme === "custom" && bannerCustomFile) {
         bannerCustomUrl = await uploadPhoto(bannerCustomFile);
       }
 
@@ -122,7 +123,7 @@ export default function Onboarding() {
           åpningslinje: openingLine || null,
           bursdagDato: null,
           relasjon: null,
-          banner_theme: bannerTheme,
+          banner_theme: effectiveTheme,
           banner_custom_url: bannerCustomUrl,
         }
       });
@@ -471,7 +472,7 @@ export default function Onboarding() {
               </div>
 
               <button
-                onClick={() => { setBannerTheme("cream"); handleSubmit(); }}
+                onClick={() => handleSubmit("cream")}
                 style={{ ...loraDempt, fontSize: "12px", color: "#8FAF8A" }}
                 className="underline underline-offset-2 opacity-70 hover:opacity-100 transition-opacity"
                 disabled={isSubmitting}
