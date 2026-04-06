@@ -1,0 +1,47 @@
+Make the text colors on the board page match the selected banner theme. Not endre noe annet.
+
+What to change
+When the board page loads read the banner_theme value from the board data. Apply a matching accent text color throughout the board page based on the selected banner. This affects the patient name text, the opening line text, and the slideshow ending text only. Nothing else.
+
+Color mapping per banner theme
+Define these color values in a theme config object:
+javascriptconst bannerThemeColors = {
+  cream: {
+    accent: '#8B6914',
+    secondary: '#A68528'
+  },
+  gul: {
+    accent: '#7A5C00',
+    secondary: '#9B7500'
+  },
+  navy: {
+    accent: '#2C3E6B',
+    secondary: '#3D5A80'
+  },
+  custom: {
+    accent: '#3D3530',
+    secondary: '#6B5B53'
+  }
+}
+
+Where to apply the accent color
+Apply the accent color to exactly these elements and nowhere else.
+The patient name on the board page — currently in Cormorant Garamond or Playfair Display. Change text color to accent.
+The opening line below the patient name — currently in Lora Italic dempet. Change text color to secondary.
+The name pill or badge element below the banner if one exists — change background tint to accent at 10 percent opacity and text to accent.
+The slideshow ending screen patient name text — change to accent color.
+The slideshow ending screen subtext — change to secondary color.
+
+How to apply dynamically
+When the board page component mounts read banner_theme from the board data. Look up the matching color values from the theme config. Apply them as CSS custom properties on the board page root element.
+javascriptdocument.documentElement.style.setProperty(
+  '--board-accent', bannerThemeColors[bannerTheme].accent
+)
+document.documentElement.style.setProperty(
+  '--board-secondary', bannerThemeColors[bannerTheme].secondary
+)
+Then in the CSS use var(--board-accent) and var(--board-secondary) on the target elements.
+For custom uploaded banners use the default warm charcoal values since there is no way to know what colors are in the uploaded image.
+
+What must not change
+Do not change tile colors. Do not change button colors. Do not change the slideshow background. Do not change any font sizes or weights. Do not change the manage page. Do not change any other text on the board page. Only the patient name, opening line, and slideshow ending text colors change based on banner theme.
