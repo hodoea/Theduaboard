@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { motion, AnimatePresence } from "framer-motion";
 import { getAssetUrl } from "@/lib/utils";
 import { Illustrasjon } from "@/lib/illustrations";
-import { Plus, X, LayoutGrid, Pencil, Trash2, ChevronLeft, ChevronRight, Link2 } from "lucide-react";
+import { Plus, X, LayoutGrid, Pencil, Trash2, ChevronLeft, ChevronRight, Link2, Settings } from "lucide-react";
 import type { Tile } from "@workspace/api-client-react";
 import NotFound from "@/pages/not-found";
 import Contribute from "@/pages/contribute";
@@ -181,10 +181,18 @@ export default function BoardView() {
                 <EmptyState name={board.pasientNavn} />
               )}
             </div>
-            <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50">
+            <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 flex flex-col items-center gap-2">
               <Button size="sm" className="rounded-full px-6 shadow-warm-lg h-11" onClick={() => setShowBidra(true)}>
                 <Plus className="w-4 h-4 mr-2" /> Legg til hilsen
               </Button>
+              <Link
+                href={`/bekreftelse/${slug}`}
+                className="flex items-center gap-1 hover:opacity-80 transition-opacity"
+                style={{ fontFamily: "'Lora', serif", fontStyle: "italic", fontSize: "12px", color: "#8B7B70" }}
+              >
+                <Settings className="w-3 h-3" />
+                Manage board
+              </Link>
             </div>
           </motion.div>
         ) : isMobile ? (
