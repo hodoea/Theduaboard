@@ -1249,6 +1249,7 @@ function MobileSlideshowMode({ board, onClose }: { board: any; onClose: () => vo
   const isOutro = currentIndex >= tiles.length;
   const currentTile = !isOutro ? tiles[currentIndex] : null;
   const tileRotation = TILE_ROTATIONS[currentIndex % TILE_ROTATIONS.length];
+  const themeColors = getThemeColors(board.banner_theme ?? "navy");
 
   useEffect(() => {
     if (paused || isOutro) return;
@@ -1286,12 +1287,10 @@ function MobileSlideshowMode({ board, onClose }: { board: any; onClose: () => vo
       <AnimatePresence mode="wait">
         {isOutro ? (
           <motion.div key="outro" initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }} transition={{ duration: 1.2, ease: "easeInOut" }} className="text-center px-8">
-            {(() => { const tc = getThemeColors(board.banner_theme ?? "navy"); return (
-            <h2 className="text-4xl font-display italic leading-tight" style={{ color: tc.accent }}>
+            <h2 className="text-4xl font-display italic leading-tight" style={{ color: themeColors.accent }}>
               {board.pasientNavn}. <br />Gratulerer med dagen. <br />
-              <span className="not-italic mt-4 block text-3xl" style={{ color: tc.secondary }}>Denne er til deg.</span>
+              <span className="not-italic mt-4 block text-3xl" style={{ color: themeColors.secondary }}>Denne er til deg.</span>
             </h2>
-            ); })()}
             <div className="mt-10 flex flex-col items-center gap-2">
               <Button onClick={onClose} size="lg" variant="outline" className="rounded-full bg-transparent">Lukk slideshow</Button>
               <button
@@ -1341,6 +1340,7 @@ function DesktopSlideshowMode({ board, onClose }: { board: any; onClose: () => v
     setTimeout(() => setCopied(false), 2000);
   };
   const totalSlides = tiles.length + 1;
+  const themeColors = getThemeColors(board.banner_theme ?? "navy");
 
   useEffect(() => {
     const timer = setInterval(() => {
@@ -1369,12 +1369,10 @@ function DesktopSlideshowMode({ board, onClose }: { board: any; onClose: () => v
       <AnimatePresence mode="wait">
         {isOutro ? (
           <motion.div key="outro" initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }} transition={{ duration: 1.5, ease: "easeInOut" }} className="text-center px-8 max-w-4xl">
-            {(() => { const tc = getThemeColors(board.banner_theme ?? "navy"); return (
-            <h2 className="text-5xl sm:text-7xl font-display italic leading-tight" style={{ color: tc.accent }}>
+            <h2 className="text-5xl sm:text-7xl font-display italic leading-tight" style={{ color: themeColors.accent }}>
               {board.pasientNavn}. <br />Gratulerer med dagen. <br />
-              <span className="not-italic mt-6 block text-4xl sm:text-6xl" style={{ color: tc.secondary }}>Denne er til deg.</span>
+              <span className="not-italic mt-6 block text-4xl sm:text-6xl" style={{ color: themeColors.secondary }}>Denne er til deg.</span>
             </h2>
-            ); })()}
             <div className="mt-16 flex flex-col items-center gap-2">
               <Button onClick={onClose} size="lg" variant="outline" className="rounded-full bg-transparent">Lukk slideshow</Button>
               <button
