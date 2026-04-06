@@ -8,7 +8,7 @@ interface SplashScreenProps {
   onDismiss: () => void;
 }
 
-type Phase = "splash" | "burst" | "wiping-in" | "wiping-out";
+type Phase = "splash" | "burst" | "closing";
 
 function rand(min: number, max: number) {
   return min + Math.random() * (max - min);
@@ -43,6 +43,50 @@ interface BurstPiece {
   size: number;
 }
 
+/**
+ * Performs the wipe-in → wipe-out transition imperatively in document.body
+ * so the animation outlives the React component. Calls onMidpoint when the
+ * cream panel fully covers the screen, then slides off to reveal the board.
+ */
+function runWipeTransition(slug: string, onMidpoint: () => void) {
+  const panel = document.createElement("div");
+  Object.assign(panel.style, {
+    position: "fixed",
+    top: "0",
+    left: "0",
+    height: "100vh",
+    width: "0",
+    background: "#F5EFE6",
+    zIndex: "9500",
+    transition: "width 600ms ease-in",
+    pointerEvents: "none",
+  } as Partial<CSSStyleDeclaration>);
+  document.body.appendChild(panel);
+
+  // Force reflow so the transition fires from width:0
+  panel.getBoundingClientRect();
+  panel.style.width = "100vw";
+
+  // At wipe midpoint: screen fully covered
+  const midTimer = setTimeout(() => {
+    localStorage.setItem(`careboard_splash_seen_${slug}`, "true");
+    onMidpoint();
+
+    // Slide the panel off to the right
+    panel.style.transition = "transform 600ms ease-out";
+    panel.style.transform = "translateX(100%)";
+
+    // Remove the panel after slide-out completes
+    const cleanTimer = setTimeout(() => {
+      if (panel.parentNode) panel.parentNode.removeChild(panel);
+    }, 650);
+
+    return () => clearTimeout(cleanTimer);
+  }, 610);
+
+  return () => clearTimeout(midTimer);
+}
+
 export function SplashScreen({ slug, boardLoaded, onDismiss }: SplashScreenProps) {
   const [visible, setVisible] = useState(true);
   const [phase, setPhase] = useState<Phase>("splash");
@@ -61,7 +105,7 @@ export function SplashScreen({ slug, boardLoaded, onDismiss }: SplashScreenProps
     []
   );
 
-  // Skip immediately for organizers and repeat visitors
+  // Skip immediately (no flash) for organizers and repeat visitors
   useLayoutEffect(() => {
     const isOrg = localStorage.getItem(`careboard_organizer_${slug}`) === "true";
     const hasSeen = localStorage.getItem(`careboard_splash_seen_${slug}`) === "true";
@@ -88,7 +132,7 @@ export function SplashScreen({ slug, boardLoaded, onDismiss }: SplashScreenProps
     };
   }, [boardLoaded, visible]);
 
-  // Inject CSS keyframes once
+  // Inject CSS keyframes once on mount
   useEffect(() => {
     const id = "careboard-splash-keyframes";
     if (document.getElementById(id)) return;
@@ -103,14 +147,6 @@ export function SplashScreen({ slug, boardLoaded, onDismiss }: SplashScreenProps
         0%   { transform: translate(-50%, -50%) translate(0px, 0px) scale(1); opacity: 1; }
         100% { transform: translate(-50%, -50%) translate(var(--bx), var(--by)) scale(0.4); opacity: 0; }
       }
-      @keyframes kWipeIn {
-        from { transform: translateX(-100%); }
-        to   { transform: translateX(0); }
-      }
-      @keyframes kWipeOut {
-        from { transform: translateX(0); }
-        to   { transform: translateX(101%); }
-      }
     `;
     document.head.appendChild(style);
     return () => {
@@ -123,7 +159,7 @@ export function SplashScreen({ slug, boardLoaded, onDismiss }: SplashScreenProps
     if (phase !== "splash") return;
     setPhase("burst");
 
-    // Generate burst pieces
+    // Confetti burst from center
     const pieces: BurstPiece[] = Array.from({ length: 40 }, (_, i) => {
       const angle = (i / 40) * 360 * (Math.PI / 180);
       const dist = rand(80, 240);
@@ -136,216 +172,181 @@ export function SplashScreen({ slug, boardLoaded, onDismiss }: SplashScreenProps
     });
     setBurstPieces(pieces);
 
-    // Envelope pulse: grow then shrink
+    // Envelope pulse: grow then spring back
     setEnvelopeScale(1.08);
     setTimeout(() => setEnvelopeScale(1), 300);
 
     // Remove burst pieces after 900 ms
     setTimeout(() => setBurstPieces([]), 900);
 
-    // Start wipe-in at 600 ms
+    // Start wipe at 600 ms after click
     setTimeout(() => {
-      setPhase("wiping-in");
-
-      // At wipe midpoint (600 ms into wipe = 1200 ms total):
-      // hide splash bg so board shows behind wipe
-      setTimeout(() => {
-        localStorage.setItem(`careboard_splash_seen_${slug}`, "true");
-        setPhase("wiping-out");
-
-        // After wipe slides off (another 600 ms), signal parent
-        setTimeout(() => {
-          onDismiss();
-        }, 650);
-      }, 600);
+      setPhase("closing");
+      runWipeTransition(slug, () => {
+        // midpoint — screen fully covered → reveal board
+        onDismiss();
+        setVisible(false);
+      });
     }, 600);
   };
 
   if (!visible) return null;
 
-  const showSplashBg = phase === "splash" || phase === "burst" || phase === "wiping-in";
-
   return (
-    <>
-      {/* Main splash overlay */}
-      <div
-        style={{
-          position: "fixed",
-          inset: 0,
-          zIndex: 9000,
-          background: showSplashBg ? "#F5EFE6" : "transparent",
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-          overflow: "hidden",
-          pointerEvents: phase === "wiping-out" ? "none" : "auto",
-        }}
-      >
-        {/* Falling confetti — only visible before wipe */}
-        {showSplashBg && fallingPieces.map((p, i) => (
-          <img
-            key={i}
-            src={`${BASE}images/konfetti.png`}
-            alt=""
-            draggable={false}
-            style={{
-              position: "absolute",
-              top: "-40px",
-              left: `${p.x}%`,
-              width: `${p.size}px`,
-              height: `${p.size}px`,
-              objectFit: "cover",
-              objectPosition: `${rand(10, 90)}% ${rand(10, 50)}%`,
-              opacity: p.opacity,
-              mixBlendMode: "multiply",
-              animationName: "kFall",
-              animationDuration: `${p.duration}ms`,
-              animationDelay: `${p.delay}ms`,
-              animationTimingFunction: "linear",
-              animationIterationCount: "infinite",
-              animationFillMode: "both",
-              "--kd": `${p.driftX}px`,
-              "--kr": `${p.rotation}deg`,
-              pointerEvents: "none",
-              userSelect: "none",
-            } as React.CSSProperties}
-          />
-        ))}
+    <div
+      style={{
+        position: "fixed",
+        inset: 0,
+        zIndex: 9000,
+        background: "#F5EFE6",
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+        overflow: "hidden",
+      }}
+    >
+      {/* Falling confetti — loop forever */}
+      {fallingPieces.map((p, i) => (
+        <img
+          key={i}
+          src={`${BASE}images/konfetti.png`}
+          alt=""
+          draggable={false}
+          style={{
+            position: "absolute",
+            top: "-40px",
+            left: `${p.x}%`,
+            width: `${p.size}px`,
+            height: `${p.size}px`,
+            objectFit: "cover",
+            objectPosition: `${(i * 37) % 80 + 10}% ${(i * 23) % 40 + 10}%`,
+            opacity: p.opacity,
+            mixBlendMode: "multiply",
+            animationName: "kFall",
+            animationDuration: `${p.duration}ms`,
+            animationDelay: `${p.delay}ms`,
+            animationTimingFunction: "linear",
+            animationIterationCount: "infinite",
+            animationFillMode: "both",
+            "--kd": `${p.driftX}px`,
+            "--kr": `${p.rotation}deg`,
+            pointerEvents: "none",
+            userSelect: "none",
+          } as React.CSSProperties}
+        />
+      ))}
 
-        {/* Burst confetti — emitted from center on click */}
-        {burstPieces.map(p => (
-          <img
-            key={p.id}
-            src={`${BASE}images/konfetti.png`}
-            alt=""
-            draggable={false}
-            style={{
-              position: "fixed",
-              top: "50%",
-              left: "50%",
-              width: `${p.size}px`,
-              height: `${p.size}px`,
-              objectFit: "cover",
-              objectPosition: `${rand(10, 90)}% ${rand(10, 50)}%`,
-              mixBlendMode: "multiply",
-              animationName: "kBurst",
-              animationDuration: "800ms",
-              animationTimingFunction: "ease-out",
-              animationFillMode: "both",
-              "--bx": `${p.bx}px`,
-              "--by": `${p.by}px`,
-              pointerEvents: "none",
-            } as React.CSSProperties}
-          />
-        ))}
-
-        {/* Envelope + button */}
-        {showSplashBg && (
-          <div
-            style={{
-              position: "relative",
-              maxWidth: `min(480px, 85vw)`,
-              width: "100%",
-              transform: `scale(${envelopeScale})`,
-              transition: "transform 300ms ease-out",
-              zIndex: 1,
-            }}
-          >
-            <img
-              src={`${BASE}images/splash-envelope.png`}
-              alt=""
-              draggable={false}
-              style={{ width: "100%", height: "auto", display: "block", userSelect: "none" }}
-            />
-            <button
-              onClick={handleOpen}
-              style={{
-                position: "absolute",
-                left: "50%",
-                top: "70%",
-                transform: "translateX(-50%)",
-                fontFamily: "'Cormorant Garamond', 'Playfair Display', serif",
-                fontStyle: "italic",
-                fontSize: isMobile ? "18px" : "22px",
-                color: "#3D2B1F",
-                background: "#F5EFE6",
-                border: "none",
-                borderRadius: "32px",
-                padding: "12px 28px",
-                cursor: phase === "splash" ? "pointer" : "default",
-                boxShadow: "0 4px 20px rgba(90,55,35,0.18), 0 1px 6px rgba(90,55,35,0.10)",
-                whiteSpace: "nowrap",
-                transition: "transform 200ms ease",
-                zIndex: 2,
-              }}
-              onMouseEnter={e => {
-                if (phase === "splash")
-                  (e.currentTarget as HTMLButtonElement).style.transform = "translateX(-50%) scale(1.04)";
-              }}
-              onMouseLeave={e => {
-                (e.currentTarget as HTMLButtonElement).style.transform = "translateX(-50%) scale(1)";
-              }}
-            >
-              Åpne gave 🎁
-            </button>
-          </div>
-        )}
-
-        {/* Subtle loading indicator — only if board not ready after 3 s */}
-        {showLoadingHint && !boardLoaded && (
-          <div
-            style={{
-              position: "absolute",
-              bottom: "28px",
-              right: "28px",
-              display: "flex",
-              alignItems: "center",
-              gap: "8px",
-            }}
-          >
-            <div
-              className="animate-spin"
-              style={{
-                width: "16px",
-                height: "16px",
-                borderRadius: "50%",
-                border: "2px solid rgba(90,55,35,0.15)",
-                borderTopColor: "rgba(90,55,35,0.45)",
-              }}
-            />
-            <span
-              style={{
-                fontFamily: "'Lora', serif",
-                fontStyle: "italic",
-                fontSize: "12px",
-                color: "rgba(90,55,35,0.5)",
-              }}
-            >
-              Laster…
-            </span>
-          </div>
-        )}
-      </div>
-
-      {/* Wipe panel — sits on top of splash overlay */}
-      {(phase === "wiping-in" || phase === "wiping-out") && (
-        <div
+      {/* Burst confetti — emitted outward from center on click */}
+      {burstPieces.map(p => (
+        <img
+          key={p.id}
+          src={`${BASE}images/konfetti.png`}
+          alt=""
+          draggable={false}
           style={{
             position: "fixed",
-            top: 0,
-            left: 0,
-            width: "100%",
-            height: "100vh",
-            background: "#F5EFE6",
-            zIndex: 9500,
-            animationName: phase === "wiping-in" ? "kWipeIn" : "kWipeOut",
-            animationDuration: "600ms",
-            animationTimingFunction: "ease-in-out",
-            animationFillMode: "forwards",
+            top: "50%",
+            left: "50%",
+            width: `${p.size}px`,
+            height: `${p.size}px`,
+            objectFit: "cover",
+            objectPosition: "40% 20%",
+            mixBlendMode: "multiply",
+            animationName: "kBurst",
+            animationDuration: "800ms",
+            animationTimingFunction: "ease-out",
+            animationFillMode: "both",
+            "--bx": `${p.bx}px`,
+            "--by": `${p.by}px`,
             pointerEvents: "none",
-          }}
+          } as React.CSSProperties}
         />
+      ))}
+
+      {/* Envelope card + button */}
+      <div
+        style={{
+          position: "relative",
+          maxWidth: "min(480px, 85vw)",
+          width: "100%",
+          transform: `scale(${envelopeScale})`,
+          transition: "transform 300ms ease-out",
+          zIndex: 1,
+        }}
+      >
+        <img
+          src={`${BASE}images/splash-envelope.png`}
+          alt=""
+          draggable={false}
+          style={{ width: "100%", height: "auto", display: "block", userSelect: "none" }}
+        />
+        <button
+          onClick={handleOpen}
+          style={{
+            position: "absolute",
+            left: "50%",
+            top: "70%",
+            transform: "translateX(-50%)",
+            fontFamily: "'Cormorant Garamond', 'Playfair Display', serif",
+            fontStyle: "italic",
+            fontSize: isMobile ? "18px" : "22px",
+            color: "#3D2B1F",
+            background: "#F5EFE6",
+            border: "none",
+            borderRadius: "32px",
+            padding: "12px 28px",
+            cursor: phase === "splash" ? "pointer" : "default",
+            boxShadow: "0 4px 20px rgba(90,55,35,0.18), 0 1px 6px rgba(90,55,35,0.10)",
+            whiteSpace: "nowrap",
+            transition: "transform 200ms ease",
+            zIndex: 2,
+          }}
+          onMouseEnter={e => {
+            if (phase === "splash")
+              (e.currentTarget as HTMLButtonElement).style.transform = "translateX(-50%) scale(1.04)";
+          }}
+          onMouseLeave={e => {
+            (e.currentTarget as HTMLButtonElement).style.transform = "translateX(-50%) scale(1)";
+          }}
+        >
+          Åpne gave 🎁
+        </button>
+      </div>
+
+      {/* Subtle loading indicator — appears after 3 s if board not yet ready */}
+      {showLoadingHint && !boardLoaded && (
+        <div
+          style={{
+            position: "absolute",
+            bottom: "28px",
+            right: "28px",
+            display: "flex",
+            alignItems: "center",
+            gap: "8px",
+          }}
+        >
+          <div
+            className="animate-spin"
+            style={{
+              width: "16px",
+              height: "16px",
+              borderRadius: "50%",
+              border: "2px solid rgba(90,55,35,0.15)",
+              borderTopColor: "rgba(90,55,35,0.45)",
+            }}
+          />
+          <span
+            style={{
+              fontFamily: "'Lora', serif",
+              fontStyle: "italic",
+              fontSize: "12px",
+              color: "rgba(90,55,35,0.5)",
+            }}
+          >
+            Laster…
+          </span>
+        </div>
       )}
-    </>
+    </div>
   );
 }
