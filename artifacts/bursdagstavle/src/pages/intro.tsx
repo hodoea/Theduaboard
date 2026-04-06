@@ -13,8 +13,6 @@ const CONFETTI_COLORS = [
   "#E8A0A0", // blush rose
   "#D47878", // deep blush
   "#F0B89A", // soft coral
-  "#F2D06B", // pale gold
-  "#E09090", // muted rose
 ];
 
 interface RainPiece {
@@ -192,7 +190,6 @@ export default function IntroPage() {
               height: `${p.height}px`,
               background: p.color,
               borderRadius: p.isSquare ? "2px" : "3px",
-              transform: `rotate(${p.initialRot}deg)`,
               opacity: 0.88,
               animationName: "kFall",
               animationDuration: `${p.duration}s`,
@@ -201,6 +198,7 @@ export default function IntroPage() {
               animationIterationCount: "infinite",
               animationFillMode: "both",
               "--rot": `${p.rot}deg`,
+              "--rot0": `${p.initialRot}deg`,
               "--dx": `${p.dx}px`,
             } as React.CSSProperties}
           />
@@ -388,9 +386,9 @@ export default function IntroPage() {
 
       <style>{`
         @keyframes kFall {
-          0%   { transform: translateY(-40px) translateX(0px) rotate(0deg); opacity: 0.9; }
-          50%  { transform: translateY(55vh) translateX(var(--dx)) rotate(calc(var(--rot) * 0.5)); opacity: 0.8; }
-          100% { transform: translateY(115vh) translateX(0px) rotate(var(--rot)); opacity: 0.5; }
+          0%   { transform: translateY(-40px) translateX(0px) rotate(var(--rot0)); opacity: 0.9; }
+          50%  { transform: translateY(55vh) translateX(var(--dx)) rotate(calc(var(--rot0) + var(--rot) * 0.5)); opacity: 0.8; }
+          100% { transform: translateY(115vh) translateX(0px) rotate(calc(var(--rot0) + var(--rot))); opacity: 0.5; }
         }
         @keyframes spin {
           to { transform: rotate(360deg); }
