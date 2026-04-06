@@ -73,7 +73,6 @@ router.post("/tavler", async (req, res) => {
       åpningslinje: åpningslinje || null,
       bursdagDato: bursdagDato || null,
       relasjon: relasjon || null,
-      splash_message: "Happy Birthday 🎂",
       banner_theme: validThemes.includes(banner_theme) ? banner_theme : "navy",
       banner_custom_url: banner_custom_url ? normalizeBildeUrl(banner_custom_url) : null,
       opprettetVed: new Date().toISOString(),
@@ -211,27 +210,6 @@ router.patch("/tavler/:slug/banner", async (req, res) => {
     res.json({ ok: true, banner_theme: updated.banner_theme, banner_custom_url: updated.banner_custom_url });
   } catch (err) {
     req.log.error({ err }, "Feil ved oppdatering av banner");
-    res.status(500).json({ error: "Noe gikk galt" });
-  }
-});
-
-// PATCH /api/tavler/:slug/splash - oppdater splash-melding
-router.patch("/tavler/:slug/splash", async (req, res) => {
-  try {
-    const board = await dbGet(`board:${req.params.slug}`);
-    if (!board) {
-      res.status(404).json({ error: "Tavle ikke funnet" });
-      return;
-    }
-    const { splash_message } = req.body;
-    const updated = {
-      ...board,
-      splash_message: typeof splash_message === "string" ? splash_message.slice(0, 60) : "Happy Birthday 🎂",
-    };
-    await dbSet(`board:${req.params.slug}`, updated);
-    res.json({ ok: true });
-  } catch (err) {
-    req.log.error({ err }, "Feil ved oppdatering av splash");
     res.status(500).json({ error: "Noe gikk galt" });
   }
 });

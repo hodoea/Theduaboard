@@ -23,6 +23,8 @@ export interface CreateTavleBody {
   åpningslinje?: string | null;
   bursdagDato?: string | null;
   relasjon?: string | null;
+  banner_theme?: string | null;
+  banner_custom_url?: string | null;
 }
 
 export interface CreateTavleResponse {
@@ -52,13 +54,10 @@ export interface TavleMedTiles {
   åpningslinje?: string | null;
   bursdagDato?: string | null;
   relasjon?: string | null;
-  splash_message?: string | null;
   opprettetVed: string;
   tiles: Tile[];
-}
-
-export interface UpdateSplashBody {
-  splash_message: string | null;
+  banner_theme?: string | null;
+  banner_custom_url?: string | null;
 }
 
 export interface AddTileBody {
@@ -104,8 +103,4 @@ export interface SetningsstarterResponse {
 
 export type UploadBildeBody = {
   file: Blob;
-};
-
-export type UpdateSplash200 = {
-  ok: boolean;
 };

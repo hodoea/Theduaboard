@@ -329,18 +329,7 @@ export default function BoardView() {
   const [numCols, setNumCols] = useState(() => window.innerWidth >= 1024 ? 3 : 2);
   const [isOrganizer, setIsOrganizer] = useState(false);
   const [showBannerModal, setShowBannerModal] = useState(false);
-  const [showSplash, setShowSplash] = useState(() => {
-    try {
-      const params = new URLSearchParams(window.location.search);
-      if (params.get("for") !== "them") return false;
-      const parts = window.location.pathname.split("/tavle/");
-      const s = parts[1]?.split("/")[0];
-      if (!s) return false;
-      return localStorage.getItem(`careboard_splash_seen_${s}`) !== "true";
-    } catch {
-      return false;
-    }
-  });
+  const [splashDone, setSplashDone] = useState(false);
 
   useEffect(() => {
     setMineTileIds(getMineTileIds());
@@ -376,20 +365,11 @@ export default function BoardView() {
   }
 
   if (isLoading || !board) {
-    if (showSplash && slug) {
-      return (
-        <div className="min-h-screen" style={{ background: "#F5EFE6" }}>
-          <SplashScreen
-            slug={slug}
-            pasientNavn={undefined}
-            splashMessage={undefined}
-            onDismiss={() => setShowSplash(false)}
-          />
-        </div>
-      );
-    }
     return (
-      <div className="min-h-screen flex items-center justify-center bg-background">
+      <div className="min-h-screen flex items-center justify-center bg-background relative">
+        {slug && !splashDone && (
+          <SplashScreen slug={slug} boardLoaded={false} onDismiss={() => setSplashDone(true)} />
+        )}
         <div className="w-12 h-12 rounded-full border-4 border-muted border-t-primary animate-spin" />
       </div>
     );
@@ -410,14 +390,9 @@ export default function BoardView() {
 
   return (
     <div className="min-h-screen bg-background relative selection:bg-primary/20">
-      {/* Splash screen — only for ?for=them link, first visit per device */}
-      {showSplash && slug && (
-        <SplashScreen
-          slug={slug}
-          pasientNavn={board.pasientNavn}
-          splashMessage={board.splash_message || "Happy Birthday 🎂"}
-          onDismiss={() => setShowSplash(false)}
-        />
+      {/* Splash screen — first-time visit only, organizers skip automatically */}
+      {slug && !splashDone && (
+        <SplashScreen slug={slug} boardLoaded={true} onDismiss={() => setSplashDone(true)} />
       )}
       {/* Ceiling decoration — fixed at top, only visible in scroll mode */}
       {mode === "scroll" && (

@@ -181,37 +181,6 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorEnvelope'
-  /tavler/{slug}/splash:
-    patch:
-      operationId: updateSplash
-      tags: [tavler]
-      summary: Oppdater splash-melding for tavle
-      parameters:
-        - name: slug
-          in: path
-          required: true
-          schema:
-            type: string
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: "#/components/schemas/UpdateSplashBody"
-      responses:
-        "200":
-          description: Splash oppdatert
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  ok:
-                    type: boolean
-                required:
-                  - ok
-        "404":
-          description: Ikke funnet
   /setningsstarter:
     post:
       operationId: getSetningsstarter
@@ -344,9 +313,6 @@ components:
         relasjon:
           type: string
           nullable: true
-        splash_message:
-          type: string
-          nullable: true
         opprettetVed:
           type: string
         tiles:
@@ -358,14 +324,6 @@ components:
         - pasientNavn
         - opprettetVed
         - tiles
-    UpdateSplashBody:
-      type: object
-      properties:
-        splash_message:
-          type: string
-          nullable: true
-      required:
-        - splash_message
     AddTileBody:
       type: object
       properties:
