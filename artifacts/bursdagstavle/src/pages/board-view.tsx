@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { motion, AnimatePresence } from "framer-motion";
 import { getAssetUrl } from "@/lib/utils";
 import { Illustrasjon } from "@/lib/illustrations";
-import { Plus, X, LayoutGrid, Pencil, Trash2, ChevronLeft, ChevronRight, Link2, Settings } from "lucide-react";
+import { Plus, X, LayoutGrid, Pencil, Trash2, ChevronLeft, ChevronRight, Link2, Settings, ImagePlus } from "lucide-react";
 import type { Tile } from "@workspace/api-client-react";
 import NotFound from "@/pages/not-found";
 import Contribute from "@/pages/contribute";
@@ -47,6 +47,260 @@ function getBannerStyle(board: any): React.CSSProperties {
   return { background: gradient };
 }
 
+/* ─── Banner edit modal ─────────────────────────────────────────── */
+
+type BannerTheme = "cream" | "pink" | "green" | "custom";
+
+const BANNER_OPTIONS: { theme: BannerTheme; label: string }[] = [
+  { theme: "cream",  label: "Cream"  },
+  { theme: "pink",   label: "Pink"   },
+  { theme: "green",  label: "Yellow" },
+  { theme: "custom", label: "Custom" },
+];
+
+const TEAL = "#6B8E8A";
+
+function getModalPreviewStyle(
+  theme: BannerTheme,
+  customPreview?: string | null,
+): React.CSSProperties {
+  if (theme === "custom") {
+    if (customPreview) return { backgroundImage: `url(${customPreview})`, backgroundSize: "cover", backgroundPosition: "center" };
+    return { background: "#F5F8F5" };
+  }
+  if (BANNER_IMAGE_THEMES.has(theme)) {
+    return { backgroundImage: `url(${getBannerImageUrl(theme)})`, backgroundSize: "cover", backgroundPosition: "center" };
+  }
+  return { background: BANNER_GRADIENTS[theme] ?? BANNER_GRADIENTS["navy"] };
+}
+
+function BannerEditModal({ board, slug, onClose }: { board: any; slug: string; onClose: () => void }) {
+  const isMobile = useIsMobile();
+  const { updateBanner, uploadPhoto } = useBursdagstavler();
+  const savedTheme = (board.banner_theme ?? "cream") as BannerTheme;
+  const [selectedTheme, setSelectedTheme] = useState<BannerTheme>(savedTheme);
+  const [customFile, setCustomFile] = useState<File | null>(null);
+  const [customPreview, setCustomPreview] = useState<string | null>(null);
+  const [isSaving, setIsSaving] = useState(false);
+  const customFileRef = useRef<HTMLInputElement>(null);
+
+  const handleCustomFile = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file || file.size > 10 * 1024 * 1024) return;
+    setCustomFile(file);
+    setCustomPreview(URL.createObjectURL(file));
+    setSelectedTheme("custom");
+    e.target.value = "";
+  };
+
+  const handleSave = async () => {
+    setIsSaving(true);
+    try {
+      let customUrl: string | null | undefined = undefined;
+      if (selectedTheme === "custom" && customFile) {
+        customUrl = await uploadPhoto(customFile);
+      } else if (selectedTheme !== "custom") {
+        customUrl = null;
+      }
+      await updateBanner.mutateAsync({ slug, banner_theme: selectedTheme, banner_custom_url: customUrl });
+      onClose();
+    } catch (err) {
+      console.error(err);
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  const content = (
+    <div>
+      <h2
+        style={{
+          fontFamily: "'Cormorant Garamond', 'Playfair Display', serif",
+          fontStyle: "italic",
+          fontSize: "22px",
+          color: "#5A3723",
+          marginBottom: "20px",
+          textAlign: "center",
+        }}
+      >
+        Change {board.pasientNavn}'s background
+      </h2>
+      <div
+        style={{
+          display: "grid",
+          gridTemplateColumns: "1fr 1fr",
+          gap: "12px",
+          marginBottom: "20px",
+        }}
+      >
+        {BANNER_OPTIONS.map(opt => {
+          const isActive = selectedTheme === opt.theme;
+          const baseStyle = opt.theme !== "custom"
+            ? getModalPreviewStyle(opt.theme)
+            : customPreview
+            ? { backgroundImage: `url(${customPreview})`, backgroundSize: "cover", backgroundPosition: "center" }
+            : { background: "#F5F8F5" };
+          const cardStyle: React.CSSProperties = {
+            height: "80px",
+            borderRadius: "12px",
+            cursor: "pointer",
+            border: isActive
+              ? `2px solid ${TEAL}`
+              : opt.theme === "custom" && !customPreview
+              ? "2px dashed #8FAF8A"
+              : "2px solid transparent",
+            boxShadow: isActive
+              ? "0 4px 16px rgba(107,142,138,0.25)"
+              : "0 2px 8px rgba(90,55,35,0.10)",
+            position: "relative",
+            overflow: "hidden",
+            ...baseStyle,
+          };
+          return (
+            <div key={opt.theme}>
+              <div
+                style={cardStyle}
+                onClick={() => {
+                  if (opt.theme === "custom") {
+                    customFileRef.current?.click();
+                  } else {
+                    setSelectedTheme(opt.theme);
+                  }
+                }}
+              >
+                {opt.theme === "custom" && !customPreview && (
+                  <div
+                    style={{
+                      position: "absolute",
+                      inset: 0,
+                      display: "flex",
+                      flexDirection: "column",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      gap: "4px",
+                    }}
+                  >
+                    <ImagePlus style={{ width: "18px", height: "18px", color: "#8FAF8A" }} />
+                    <span style={{ fontFamily: "'Lora', serif", fontStyle: "italic", fontSize: "11px", color: "#8B7B70" }}>
+                      Upload your own
+                    </span>
+                  </div>
+                )}
+              </div>
+              <p
+                style={{
+                  fontFamily: "'Lora', serif",
+                  fontSize: "11px",
+                  color: "#5A3723",
+                  textAlign: "center",
+                  marginTop: "4px",
+                }}
+              >
+                {opt.label}
+              </p>
+            </div>
+          );
+        })}
+      </div>
+      <input
+        type="file"
+        ref={customFileRef}
+        onChange={handleCustomFile}
+        accept="image/jpeg,image/png,image/webp"
+        style={{ display: "none" }}
+      />
+      <button
+        onClick={handleSave}
+        disabled={isSaving}
+        style={{
+          width: "100%",
+          padding: "12px",
+          background: TEAL,
+          color: "#fff",
+          border: "none",
+          borderRadius: "10px",
+          fontFamily: "'Lora', serif",
+          fontSize: "15px",
+          cursor: isSaving ? "not-allowed" : "pointer",
+          opacity: isSaving ? 0.7 : 1,
+          marginBottom: "12px",
+        }}
+      >
+        {isSaving ? "Saving…" : "Save background"}
+      </button>
+      <div style={{ textAlign: "center" }}>
+        <button
+          onClick={onClose}
+          style={{
+            fontFamily: "'Lora', serif",
+            fontStyle: "italic",
+            fontSize: "13px",
+            color: "#8B7B70",
+            background: "none",
+            border: "none",
+            cursor: "pointer",
+          }}
+        >
+          Cancel
+        </button>
+      </div>
+    </div>
+  );
+
+  return (
+    <div style={{ position: "fixed", inset: 0, zIndex: 100 }}>
+      <div
+        onClick={onClose}
+        style={{ position: "absolute", inset: 0, background: "rgba(0,0,0,0.45)" }}
+      />
+      {isMobile ? (
+        <motion.div
+          initial={{ y: "100%" }}
+          animate={{ y: 0 }}
+          exit={{ y: "100%" }}
+          transition={{ type: "spring", damping: 30, stiffness: 300 }}
+          style={{
+            position: "absolute",
+            bottom: 0,
+            left: 0,
+            right: 0,
+            background: "#FFFCF8",
+            borderRadius: "20px 20px 0 0",
+            padding: "28px 20px 40px",
+          }}
+        >
+          {content}
+        </motion.div>
+      ) : (
+        <div
+          style={{
+            position: "absolute",
+            inset: 0,
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+          }}
+        >
+          <motion.div
+            initial={{ opacity: 0, scale: 0.95 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={{ opacity: 0, scale: 0.95 }}
+            style={{
+              position: "relative",
+              background: "#FFFCF8",
+              borderRadius: "20px",
+              padding: "36px",
+              width: "min(460px, 90vw)",
+            }}
+          >
+            {content}
+          </motion.div>
+        </div>
+      )}
+    </div>
+  );
+}
+
 export default function BoardView() {
   const [, params] = useRoute("/tavle/:slug");
   const slug = params?.slug;
@@ -61,10 +315,18 @@ export default function BoardView() {
   const [expandIndex, setExpandIndex] = useState<number | null>(null);
   const savedScrollY = useRef(0);
   const [numCols, setNumCols] = useState(() => window.innerWidth >= 1024 ? 3 : 2);
+  const [isOrganizer, setIsOrganizer] = useState(false);
+  const [showBannerModal, setShowBannerModal] = useState(false);
 
   useEffect(() => {
     setMineTileIds(getMineTileIds());
   }, []);
+
+  useEffect(() => {
+    if (slug) {
+      setIsOrganizer(localStorage.getItem(`careboard_organizer_${slug}`) === "true");
+    }
+  }, [slug]);
 
   useEffect(() => {
     const handler = () => setNumCols(window.innerWidth >= 1024 ? 3 : 2);
@@ -123,7 +385,7 @@ export default function BoardView() {
       <AnimatePresence mode="wait">
         {mode === "scroll" ? (
           <motion.div key="scroll" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.6 }} className="pb-32">
-            <BoardHeader board={board} />
+            <BoardHeader board={board} isOrganizer={isOrganizer} onEditBanner={() => setShowBannerModal(true)} />
             <div className="max-w-6xl mx-auto px-3 sm:px-8 mt-6">
               {hasTiles ? (
                 <>
@@ -237,6 +499,18 @@ export default function BoardView() {
           >
             <Contribute inlineSlug={slug!} onClose={() => setShowBidra(false)} />
           </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* Banner edit modal */}
+      <AnimatePresence>
+        {showBannerModal && (
+          <BannerEditModal
+            key="banner-modal"
+            board={board}
+            slug={slug!}
+            onClose={() => setShowBannerModal(false)}
+          />
         )}
       </AnimatePresence>
     </div>
@@ -536,7 +810,7 @@ function BotanicalLeaf({ mirrored = false }: { mirrored?: boolean }) {
   );
 }
 
-function BoardHeader({ board }: { board: any }) {
+function BoardHeader({ board, isOrganizer, onEditBanner }: { board: any; isOrganizer: boolean; onEditBanner: () => void }) {
   const age = board.alder ?? null;
   const nameLabel = age !== null ? `${board.pasientNavn} ${age} år` : board.pasientNavn;
   const profileRef = useRef<HTMLDivElement>(null);
@@ -552,6 +826,31 @@ function BoardHeader({ board }: { board: any }) {
         className="w-full h-[200px] sm:h-[240px] relative"
         style={{ ...getBannerStyle(board), overflow: "visible" }}
       >
+        {/* Organiser pencil button */}
+        {isOrganizer && (
+          <button
+            onClick={onEditBanner}
+            aria-label="Edit banner"
+            style={{
+              position: "absolute",
+              bottom: "12px",
+              right: "12px",
+              width: "36px",
+              height: "36px",
+              borderRadius: "50%",
+              background: "rgba(255, 252, 248, 0.80)",
+              border: "none",
+              cursor: "pointer",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              boxShadow: "0 2px 8px rgba(90, 55, 35, 0.22)",
+              zIndex: 10,
+            }}
+          >
+            <Pencil style={{ width: "15px", height: "15px", color: "#5A3723" }} />
+          </button>
+        )}
         {/* Profile photo circle */}
         <div
           className="absolute -bottom-[70px] sm:-bottom-[90px]"
