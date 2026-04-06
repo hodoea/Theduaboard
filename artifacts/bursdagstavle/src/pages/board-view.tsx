@@ -611,8 +611,8 @@ function EmptyState({ name }: { name: string }) {
       <div className="w-16 h-16 bg-muted rounded-full flex items-center justify-center mx-auto mb-6 opacity-50">
         <LayoutGrid className="w-8 h-8 text-muted-foreground" />
       </div>
-      <h3 className="text-2xl font-display mb-2">Tavlen er helt fersk</h3>
-      <p className="text-muted-foreground">Vær den første til å legge til din kjærlighet.</p>
+      <h3 className="text-2xl font-display mb-2">The board is brand new.</h3>
+      <p className="text-muted-foreground">Be the first to add your love. 🌿</p>
     </div>
   );
 }
