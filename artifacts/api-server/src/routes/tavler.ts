@@ -50,7 +50,7 @@ function normalizeBildeUrl(rawBildeUrl: string | null | undefined): string | nul
 // POST /api/tavler - opprett tavle
 router.post("/tavler", async (req, res) => {
   try {
-    const { pasientNavn, alder, bildeUrl, bildejustering, åpningslinje, bursdagDato, relasjon, banner_theme, banner_custom_url } = req.body;
+    const { pasientNavn, alder, bildeUrl, bildejustering, åpningslinje, bursdagDato, relasjon, banner_theme, banner_custom_url, splash_message } = req.body;
     if (!pasientNavn) {
       res.status(400).json({ error: "pasientNavn er påkrevd" });
       return;
@@ -76,6 +76,7 @@ router.post("/tavler", async (req, res) => {
       banner_theme: validThemes.includes(banner_theme) ? banner_theme : "navy",
       banner_custom_url: banner_custom_url ? normalizeBildeUrl(banner_custom_url) : null,
       introFotoUrl: null,
+      splash_message: splash_message || "Gratulerer med dagen 🎂",
       opprettetVed: new Date().toISOString(),
     };
 
@@ -108,7 +109,8 @@ router.get("/tavler/:slug", async (req, res) => {
         new Date(a.opprettetVed).getTime() - new Date(b.opprettetVed).getTime()
       );
 
-    res.json({ ...board, tiles: sortedTiles });
+    const splash_message = board.splash_message ?? "Gratulerer med dagen 🎂";
+    res.json({ ...board, splash_message, tiles: sortedTiles });
   } catch (err) {
     req.log.error({ err }, "Feil ved henting av tavle");
     res.status(500).json({ error: "Noe gikk galt" });

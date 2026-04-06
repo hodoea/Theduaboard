@@ -59,6 +59,7 @@ export interface TavleMedTiles {
   banner_theme?: string | null;
   banner_custom_url?: string | null;
   introFotoUrl?: string | null;
+  splash_message?: string | null;
 }
 
 export interface AddTileBody {
