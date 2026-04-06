@@ -1,0 +1,95 @@
+Her er Replit-prompten:
+
+---
+
+Add a splash screen that appears when the birthday person opens the board link for the first time. After clicking the envelope they transition to the board with a wipe effect. Here is exactly what to build.
+
+---
+
+### When to show the splash screen
+
+Show the splash screen only once — the very first time a specific device opens the board link. Use localStorage to track this.
+
+```javascript
+const splashKey = `careboard_splash_seen_${slug}`
+const hasSeenSplash = localStorage.getItem(splashKey)
+
+if (!hasSeenSplash) {
+  showSplashScreen()
+} else {
+  showBoardDirectly()
+}
+```
+
+After the user clicks through set `localStorage.setItem(splashKey, 'true')` so they never see it again on this device.
+
+The organiser on their own device — detected via the existing careboard_organizer localStorage check — skips the splash screen entirely and lands directly on the board.
+
+---
+
+### Splash screen design
+
+Full screen overlay. Background warm cream #F5EFE6. Z-index above everything.
+
+---
+
+### Confetti animation
+
+Copy the confetti PNG file to /public/images/konfetti.png in the project.
+
+Generate 60 confetti pieces on the splash screen. Each piece is a small img element using konfetti.png. Size varies randomly between 16px and 32px. Each piece starts above the top of the viewport at a random horizontal position. They fall downward with a slight horizontal drift — some drift left, some drift right. Each piece rotates as it falls. Falling duration varies randomly between 2.5 and 5 seconds per piece. Pieces loop continuously — when a piece reaches the bottom of the viewport it resets to the top with a new random horizontal position.
+
+Implement with CSS keyframe animations. Each piece gets a randomly generated animation delay between 0 and 3 seconds so they do not all start at the same time. Do not use a canvas element — use DOM elements with CSS animations.
+
+---
+
+### Envelope and button
+
+In the center of the splash screen — vertically and horizontally centered — show the uploaded image. The image is the envelope illustration the organiser created. Place it at /public/images/splash-envelope.png — copy the uploaded image there.
+
+On top of the envelope image a button positioned absolutely over the envelope. The button text reads exactly: "Åpne gave 🎁" in Cormorant Garamond italic 22px warm charcoal. Generous border radius 32px. Warm cream background. Soft warm shadow. No hard border.
+
+The button should be positioned at the center-bottom area of the envelope image — approximately 70 percent down from the top of the image — so it appears to sit on the envelope flap.
+
+On hover the button scales very gently to 1.04. Transition 200ms.
+
+---
+
+### Click interaction
+
+When the button is tapped or clicked three things happen in sequence.
+
+Step 1 — Confetti burst. Immediately on click generate 40 extra confetti pieces that all burst from the center of the screen outward in different directions. These move faster than the falling confetti — duration 800ms. They fade out at the end of their animation. This is a one-time burst not a loop.
+
+Step 2 — Envelope scales up. The envelope image scales up from 1 to 1.08 over 300ms then back to 1 over 200ms. A gentle pulse.
+
+Step 3 — Wipe transition to board. After 600ms total from the click start a full screen wipe transition. A warm cream colored rectangle sweeps from left to right across the entire viewport covering everything. Duration 600ms with ease-in-out timing. When the wipe reaches the right edge of the screen the board content underneath is now fully loaded and visible. The wipe rectangle then continues off screen to the right revealing the board behind it. Total wipe duration 1200ms.
+
+Use CSS clip-path or a positioned div with width animating from 0 to 100vw then the div sliding off to the right.
+
+---
+
+### Board loading during transition
+
+Start loading the board content in the background as soon as the splash screen appears. Do not wait for the button click to start loading. By the time the wipe transition happens the board should be fully loaded and ready to reveal. Show a very subtle loading indicator on the splash screen only if board data has not loaded yet after 3 seconds.
+
+---
+
+### Mobile considerations
+
+On mobile the envelope image should be max 85 percent of the viewport width. The button font size scales down to 18px on small screens. The confetti pieces are smaller — max 20px — on mobile to avoid performance issues. Reduce confetti count to 40 on mobile.
+
+---
+
+### Files needed
+
+Copy these files to /public/images/ before building:
+
+splash-envelope.png — the envelope illustration image uploaded by the user
+konfetti.png — the confetti PNG uploaded by the user
+
+---
+
+### What must not change
+
+Do not change the board page design. Do not change the slideshow. Do not change the tile submission form. Do not change anything in the manage page. Only add the splash screen as a layer that appears before the board on first visit.
