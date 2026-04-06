@@ -8,21 +8,14 @@ import { getAssetUrl } from "@/lib/utils";
 import { ChevronLeft, Camera, Upload, ImagePlus } from "lucide-react";
 import { CircularImageEditor, type ImageTransform } from "@/components/circular-image-editor";
 
-type BannerTheme = "navy" | "rose" | "sky" | "custom";
+type BannerTheme = "cream" | "pink" | "green" | "custom";
 
-const BANNER_THEMES: Record<string, { label: string; background: string }> = {
-  navy: {
-    label: "Classic",
-    background: "linear-gradient(135deg, #1B2E5E 0%, #2C4A8A 35%, #8BA3C4 65%, #D8CFC0 100%)",
-  },
-  rose: {
-    label: "Warm",
-    background: "linear-gradient(135deg, #C84040 0%, #D47060 35%, #E8A898 65%, #F8E0D8 100%)",
-  },
-  sky: {
-    label: "Calm",
-    background: "linear-gradient(135deg, #3A8AC0 0%, #6AAED8 35%, #A8D4F0 65%, #DCF0FF 100%)",
-  },
+const BASE = import.meta.env.BASE_URL;
+
+const BANNER_THEMES: Record<string, { label: string; backgroundImage: string }> = {
+  cream: { label: "Cream",  backgroundImage: `url(${BASE}images/banner-cream.png)` },
+  pink:  { label: "Pink",   backgroundImage: `url(${BASE}images/banner-pink.png)`  },
+  green: { label: "Yellow", backgroundImage: `url(${BASE}images/banner-green.png)` },
 };
 
 const TOTAL_STEPS = 3;
@@ -50,7 +43,7 @@ export default function Onboarding() {
   const [imageTransform, setImageTransform] = useState<ImageTransform | null>(null);
 
   // Step 3 fields
-  const [bannerTheme, setBannerTheme] = useState<BannerTheme>("navy");
+  const [bannerTheme, setBannerTheme] = useState<BannerTheme>("cream");
   const [bannerCustomFile, setBannerCustomFile] = useState<File | null>(null);
   const [bannerCustomPreview, setBannerCustomPreview] = useState<string | null>(null);
 
@@ -412,7 +405,7 @@ export default function Onboarding() {
               </div>
 
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
-                {(["navy", "rose", "sky"] as BannerTheme[]).map((theme) => {
+                {(["cream", "pink", "green"] as BannerTheme[]).map((theme) => {
                   const t = BANNER_THEMES[theme];
                   const isSelected = bannerTheme === theme;
                   return (
@@ -421,7 +414,9 @@ export default function Onboarding() {
                         className="w-full rounded-xl overflow-hidden transition-all duration-200"
                         style={{
                           height: "160px",
-                          background: t.background,
+                          backgroundImage: t.backgroundImage,
+                          backgroundSize: "cover",
+                          backgroundPosition: "center",
                           border: isSelected ? "2px solid #6B8E8A" : "2px solid transparent",
                           boxShadow: isSelected ? "0 4px 16px rgba(107,142,138,0.25)" : "0 2px 8px rgba(90,55,35,0.10)",
                           outline: isSelected ? "2px solid #6B8E8A" : "none",
@@ -476,12 +471,12 @@ export default function Onboarding() {
               </div>
 
               <button
-                onClick={() => { setBannerTheme("navy"); handleSubmit(); }}
+                onClick={() => { setBannerTheme("cream"); handleSubmit(); }}
                 style={{ ...loraDempt, fontSize: "12px", color: "#8FAF8A" }}
                 className="underline underline-offset-2 opacity-70 hover:opacity-100 transition-opacity"
                 disabled={isSubmitting}
               >
-                Skip — use Classic banner →
+                Skip — use default banner →
               </button>
 
               <Button onClick={handleSubmit} disabled={isSubmitting} size="lg" className="w-full sm:w-auto min-w-[240px]" style={tealbtn}>

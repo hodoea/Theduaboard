@@ -63,7 +63,7 @@ router.post("/tavler", async (req, res) => {
       "-" +
       Date.now().toString(36);
 
-    const validThemes = ["navy", "rose", "sky", "custom"];
+    const validThemes = ["navy", "rose", "sky", "cream", "pink", "green", "custom"];
     const board = {
       slug,
       pasientNavn,
