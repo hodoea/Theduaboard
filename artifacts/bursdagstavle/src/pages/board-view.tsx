@@ -27,6 +27,17 @@ function getBannerImageUrl(theme: string): string {
   return `${base}images/banner-${theme}.png`;
 }
 
+function getThemeColors(theme: string): { accent: string; secondary: string; pillBg: string } {
+  switch (theme) {
+    case "pink":   return { accent: "#C8607A", secondary: "#9A4060", pillBg: "rgba(200,96,122,0.10)"  };
+    case "green":  return { accent: "#5E876A", secondary: "#7A9E84", pillBg: "rgba(94,135,106,0.10)"  };
+    case "navy":   return { accent: "#4A6A9E", secondary: "#6A82A8", pillBg: "rgba(74,106,158,0.10)"  };
+    case "rose":   return { accent: "#C84040", secondary: "#A85050", pillBg: "rgba(200,64,64,0.10)"   };
+    case "sky":    return { accent: "#3A8AC0", secondary: "#5A96BA", pillBg: "rgba(58,138,192,0.10)"  };
+    default:       return { accent: "#C4896A", secondary: "#9A7060", pillBg: "rgba(196,137,106,0.10)" };
+  }
+}
+
 function getBannerStyle(board: any): React.CSSProperties {
   const theme = board.banner_theme ?? "navy";
   if (theme === "custom" && board.banner_custom_url) {
@@ -813,6 +824,7 @@ function BotanicalLeaf({ mirrored = false }: { mirrored?: boolean }) {
 function BoardHeader({ board, isOrganizer, onEditBanner }: { board: any; isOrganizer: boolean; onEditBanner: () => void }) {
   const age = board.alder ?? null;
   const nameLabel = age !== null ? `${board.pasientNavn} ${age} år` : board.pasientNavn;
+  const { accent, secondary, pillBg } = getThemeColors(board.banner_theme ?? "navy");
   const profileRef = useRef<HTMLDivElement>(null);
   const [profileSize, setProfileSize] = useState(140);
   useEffect(() => {
@@ -891,10 +903,10 @@ function BoardHeader({ board, isOrganizer, onEditBanner }: { board: any; isOrgan
 
       {/* Content below banner – padding accommodates the profile photo overlap */}
       <div className="text-center pt-[78px] sm:pt-[98px] px-4 pb-8">
-        {/* Name badge — pill with cream background */}
+        {/* Name badge — pill with theme-tinted background */}
         <div
           style={{
-            background: "#FFF3E0",
+            background: pillBg,
             borderRadius: "32px",
             padding: "8px 28px",
             display: "inline-block",
@@ -908,7 +920,7 @@ function BoardHeader({ board, isOrganizer, onEditBanner }: { board: any; isOrgan
               fontStyle: "italic",
               fontWeight: 700,
               fontSize: "clamp(26px, 5vw, 42px)",
-              color: "#C4896A",
+              color: accent,
               whiteSpace: "nowrap",
             }}
           >
@@ -917,7 +929,7 @@ function BoardHeader({ board, isOrganizer, onEditBanner }: { board: any; isOrgan
         </div>
 
         {board.åpningslinje && (
-          <p className="font-sans italic text-base text-muted-foreground max-w-lg mx-auto leading-relaxed mt-4">
+          <p className="font-sans italic text-base max-w-lg mx-auto leading-relaxed mt-4" style={{ color: secondary }}>
             "{board.åpningslinje}"
           </p>
         )}
@@ -1274,10 +1286,12 @@ function MobileSlideshowMode({ board, onClose }: { board: any; onClose: () => vo
       <AnimatePresence mode="wait">
         {isOutro ? (
           <motion.div key="outro" initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }} transition={{ duration: 1.2, ease: "easeInOut" }} className="text-center px-8">
-            <h2 className="text-4xl font-display italic leading-tight text-foreground">
+            {(() => { const tc = getThemeColors(board.banner_theme ?? "navy"); return (
+            <h2 className="text-4xl font-display italic leading-tight" style={{ color: tc.accent }}>
               {board.pasientNavn}. <br />Gratulerer med dagen. <br />
-              <span className="text-primary not-italic mt-4 block text-3xl">Denne er til deg.</span>
+              <span className="not-italic mt-4 block text-3xl" style={{ color: tc.secondary }}>Denne er til deg.</span>
             </h2>
+            ); })()}
             <div className="mt-10 flex flex-col items-center gap-2">
               <Button onClick={onClose} size="lg" variant="outline" className="rounded-full bg-transparent">Lukk slideshow</Button>
               <button
@@ -1355,10 +1369,12 @@ function DesktopSlideshowMode({ board, onClose }: { board: any; onClose: () => v
       <AnimatePresence mode="wait">
         {isOutro ? (
           <motion.div key="outro" initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }} transition={{ duration: 1.5, ease: "easeInOut" }} className="text-center px-8 max-w-4xl">
-            <h2 className="text-5xl sm:text-7xl font-display italic leading-tight text-foreground">
+            {(() => { const tc = getThemeColors(board.banner_theme ?? "navy"); return (
+            <h2 className="text-5xl sm:text-7xl font-display italic leading-tight" style={{ color: tc.accent }}>
               {board.pasientNavn}. <br />Gratulerer med dagen. <br />
-              <span className="text-primary not-italic mt-6 block text-4xl sm:text-6xl">Denne er til deg.</span>
+              <span className="not-italic mt-6 block text-4xl sm:text-6xl" style={{ color: tc.secondary }}>Denne er til deg.</span>
             </h2>
+            ); })()}
             <div className="mt-16 flex flex-col items-center gap-2">
               <Button onClick={onClose} size="lg" variant="outline" className="rounded-full bg-transparent">Lukk slideshow</Button>
               <button
