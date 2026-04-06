@@ -189,6 +189,29 @@ router.delete("/tavler/:slug/tiles/:tileId", async (req, res) => {
   }
 });
 
+// PATCH /api/tavler/:slug/intro - oppdater intro foto for tavle
+router.patch("/tavler/:slug/intro", async (req, res) => {
+  try {
+    const board = await dbGet(`board:${req.params.slug}`);
+    if (!board) {
+      res.status(404).json({ error: "Tavle ikke funnet" });
+      return;
+    }
+    const { introFotoUrl } = req.body;
+    const updated = {
+      ...board,
+      introFotoUrl: introFotoUrl !== undefined
+        ? (introFotoUrl ? normalizeBildeUrl(introFotoUrl) : null)
+        : (board.introFotoUrl ?? null),
+    };
+    await dbSet(`board:${req.params.slug}`, updated);
+    res.json({ ok: true, introFotoUrl: updated.introFotoUrl });
+  } catch (err) {
+    req.log.error({ err }, "Feil ved oppdatering av intro foto");
+    res.status(500).json({ error: "Noe gikk galt" });
+  }
+});
+
 // PATCH /api/tavler/:slug/banner - oppdater banner for tavle
 router.patch("/tavler/:slug/banner", async (req, res) => {
   try {

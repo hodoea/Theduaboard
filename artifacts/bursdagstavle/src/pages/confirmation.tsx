@@ -1,13 +1,14 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useRoute } from "wouter";
 import { Button } from "@/components/ui/button";
 import { PageWrapper } from "@/components/page-wrapper";
 import { useGetTavle } from "@/hooks/use-bursdag";
-import { getGetTavleQueryKey } from "@workspace/api-client-react";
-import { Copy, MessageCircle } from "lucide-react";
+import { getGetTavleQueryKey, useUploadBilde } from "@workspace/api-client-react";
+import { Copy, MessageCircle, ImagePlus } from "lucide-react";
 import { getAssetUrl } from "@/lib/utils";
 import { Link } from "wouter";
 import { motion } from "framer-motion";
+import { useQueryClient } from "@tanstack/react-query";
 
 const lora = { fontFamily: "'Lora', serif" };
 const heading = { fontFamily: "'Cormorant Garamond', 'Playfair Display', serif", fontStyle: "italic" };
@@ -18,6 +19,11 @@ export default function Confirmation() {
   const [, params] = useRoute("/bekreftelse/:slug");
   const slug = params?.slug;
   const [copied, setCopied] = useState(false);
+  const [introFotoPreview, setIntroFotoPreview] = useState<string | null>(null);
+  const [isUploadingIntro, setIsUploadingIntro] = useState(false);
+  const introFileRef = useRef<HTMLInputElement>(null);
+  const queryClient = useQueryClient();
+  const uploadBilde = useUploadBilde();
 
   const { data: board, isLoading } = useGetTavle(slug || "", {
     query: { enabled: !!slug, queryKey: getGetTavleQueryKey(slug || "") }
@@ -44,6 +50,31 @@ export default function Confirmation() {
     const text = `I created a Careboard for ${board.pasientNavn} who is going through something difficult right now. Add your love — a message, a prayer, a photo from a time you shared together. It takes two minutes and no account is needed. They will open it when they are ready: ${shareUrl}`;
     window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(text)}`, "_blank");
   };
+
+  const handleIntroFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file || file.size > 10 * 1024 * 1024) return;
+    e.target.value = "";
+
+    setIntroFotoPreview(URL.createObjectURL(file));
+    setIsUploadingIntro(true);
+    try {
+      const result = await uploadBilde.mutateAsync({ data: { file } });
+      const url = result.url;
+      await fetch(`/api/tavler/${slug}/intro`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ introFotoUrl: url }),
+      });
+      queryClient.invalidateQueries({ queryKey: getGetTavleQueryKey(slug || "") });
+    } catch {
+      setIntroFotoPreview(null);
+    } finally {
+      setIsUploadingIntro(false);
+    }
+  };
+
+  const currentIntroFoto = introFotoPreview ?? board.introFotoUrl ?? null;
 
   return (
     <PageWrapper className="items-center justify-center p-6 py-20 relative overflow-hidden">
@@ -79,6 +110,91 @@ export default function Confirmation() {
           </p>
         </div>
 
+        {/* ── Intro photo ── */}
+        <div className="bg-card p-6 rounded-3xl shadow-warm-md border border-white max-w-sm mx-auto">
+          <h2
+            style={{
+              ...heading as React.CSSProperties,
+              fontSize: "18px",
+              color: "#5A3723",
+              marginBottom: "14px",
+              textAlign: "center",
+            }}
+          >
+            Opening card photo
+          </h2>
+          <p style={{ ...loraDempt as React.CSSProperties, fontSize: "13px", textAlign: "center", marginBottom: "16px" }}>
+            Add a photo that appears on the card {board.pasientNavn} sees when they first open their board.
+          </p>
+
+          {currentIntroFoto ? (
+            <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "12px" }}>
+              <img
+                src={currentIntroFoto}
+                alt="Intro photo"
+                style={{
+                  width: "100px",
+                  height: "100px",
+                  objectFit: "cover",
+                  borderRadius: "12px",
+                  boxShadow: "0 2px 12px rgba(90,55,35,0.18)",
+                  border: "2px solid rgba(255,255,255,0.8)",
+                  opacity: isUploadingIntro ? 0.6 : 1,
+                  transition: "opacity 0.3s",
+                }}
+              />
+              <button
+                onClick={() => introFileRef.current?.click()}
+                disabled={isUploadingIntro}
+                style={{
+                  ...lora as React.CSSProperties,
+                  fontStyle: "italic",
+                  fontSize: "13px",
+                  color: TEAL,
+                  background: "none",
+                  border: "none",
+                  cursor: isUploadingIntro ? "default" : "pointer",
+                  opacity: isUploadingIntro ? 0.5 : 1,
+                }}
+              >
+                {isUploadingIntro ? "Uploading…" : "Change photo"}
+              </button>
+            </div>
+          ) : (
+            <button
+              onClick={() => introFileRef.current?.click()}
+              disabled={isUploadingIntro}
+              style={{
+                display: "flex",
+                flexDirection: "column",
+                alignItems: "center",
+                justifyContent: "center",
+                gap: "8px",
+                width: "100%",
+                padding: "20px",
+                border: "2px dashed #C4B5A8",
+                borderRadius: "12px",
+                background: "rgba(245,239,230,0.6)",
+                cursor: isUploadingIntro ? "default" : "pointer",
+                opacity: isUploadingIntro ? 0.6 : 1,
+              }}
+            >
+              <ImagePlus style={{ width: "22px", height: "22px", color: "#8B7B70" }} />
+              <span style={{ ...lora as React.CSSProperties, fontStyle: "italic", fontSize: "13px", color: "#8B7B70" }}>
+                {isUploadingIntro ? "Uploading…" : "Add a photo"}
+              </span>
+            </button>
+          )}
+
+          <input
+            type="file"
+            ref={introFileRef}
+            accept="image/jpeg,image/png,image/webp"
+            style={{ display: "none" }}
+            onChange={handleIntroFileChange}
+          />
+        </div>
+
         {/* ── Share actions ── */}
         <div className="bg-card p-8 rounded-3xl shadow-warm-md border border-white space-y-4 max-w-sm mx-auto">
           <Button
@@ -106,13 +222,13 @@ export default function Confirmation() {
         <Link
           href={contributeUrl}
           className="block text-center transition-colors duration-300"
-          style={{ ...loraDempt, fontSize: "14px", color: "#8B7B70" }}
+          style={{ ...loraDempt as React.CSSProperties, fontSize: "14px", color: "#8B7B70" }}
         >
           Want to add your own message first? →
         </Link>
 
         {/* ── Privacy note ── */}
-        <p className="text-center" style={{ ...loraDempt, fontSize: "13px", color: "#9FAF9A" }}>
+        <p className="text-center" style={{ ...loraDempt as React.CSSProperties, fontSize: "13px", color: "#9FAF9A" }}>
           The board is private. Only people with the link can see it. 🌿
         </p>
 

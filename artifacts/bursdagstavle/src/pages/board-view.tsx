@@ -370,6 +370,7 @@ export default function BoardView() {
         {slug && !splashDone && (
           <SplashScreen slug={slug} boardLoaded={false} onDismiss={() => setSplashDone(true)} />
         )}
+
         <div className="w-12 h-12 rounded-full border-4 border-muted border-t-primary animate-spin" />
       </div>
     );
@@ -392,7 +393,13 @@ export default function BoardView() {
     <div className="min-h-screen bg-background relative selection:bg-primary/20">
       {/* Splash screen — first-time visit only, organizers skip automatically */}
       {slug && !splashDone && (
-        <SplashScreen slug={slug} boardLoaded={true} onDismiss={() => setSplashDone(true)} />
+        <SplashScreen
+          slug={slug}
+          boardLoaded={true}
+          onDismiss={() => setSplashDone(true)}
+          name={board.pasientNavn}
+          introFotoUrl={board.introFotoUrl ?? null}
+        />
       )}
       {/* Ceiling decoration — fixed at top, only visible in scroll mode */}
       {mode === "scroll" && (

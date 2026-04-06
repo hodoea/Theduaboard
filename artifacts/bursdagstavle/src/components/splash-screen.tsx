@@ -1,4 +1,4 @@
-import { useState, useEffect, useLayoutEffect, useRef } from "react";
+import { useState, useEffect, useLayoutEffect, useRef, useMemo } from "react";
 
 const BASE = import.meta.env.BASE_URL;
 
@@ -6,6 +6,8 @@ interface SplashScreenProps {
   slug: string;
   boardLoaded: boolean;
   onDismiss: () => void;
+  name?: string;
+  introFotoUrl?: string | null;
 }
 
 type Phase = "splash" | "burst" | "closing";
@@ -19,6 +21,17 @@ interface BurstPiece {
   bx: number;
   by: number;
   size: number;
+}
+
+interface RainPiece {
+  id: number;
+  left: number;
+  size: number;
+  duration: number;
+  delay: number;
+  objPosX: number;
+  objPosY: number;
+  rot: number;
 }
 
 /**
@@ -65,7 +78,7 @@ function runWipeTransition(slug: string, onMidpoint: () => void) {
   return () => clearTimeout(midTimer);
 }
 
-export function SplashScreen({ slug, boardLoaded, onDismiss }: SplashScreenProps) {
+export function SplashScreen({ slug, boardLoaded, onDismiss, name, introFotoUrl }: SplashScreenProps) {
   const [visible, setVisible] = useState(true);
   const [phase, setPhase] = useState<Phase>("splash");
   const [envelopeScale, setEnvelopeScale] = useState(1);
@@ -75,6 +88,22 @@ export function SplashScreen({ slug, boardLoaded, onDismiss }: SplashScreenProps
   const loadingTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const isMobile = typeof window !== "undefined" && window.innerWidth < 768;
+
+  // Generate 50 stable rain confetti pieces (memoized so they don't re-shuffle on renders)
+  const rainPieces = useMemo<RainPiece[]>(
+    () =>
+      Array.from({ length: 50 }, (_, i) => ({
+        id: i,
+        left: rand(0, 100),
+        size: rand(16, 30),
+        duration: rand(2.5, 5),
+        delay: rand(-3, 0),
+        objPosX: rand(5, 85),
+        objPosY: rand(5, 40),
+        rot: rand(-720, 720),
+      })),
+    [] // eslint-disable-line react-hooks/exhaustive-deps
+  );
 
   // Skip immediately (no flash) for organizers and repeat visitors
   useLayoutEffect(() => {
@@ -110,9 +139,9 @@ export function SplashScreen({ slug, boardLoaded, onDismiss }: SplashScreenProps
     const style = document.createElement("style");
     style.id = id;
     style.textContent = `
-      @keyframes kDrift {
-        0%   { transform: translateY(0%); }
-        100% { transform: translateY(18%); }
+      @keyframes kFall {
+        0%   { transform: translateY(-40px) rotate(0deg); opacity: 0.9; }
+        100% { transform: translateY(115vh) rotate(var(--rot)); opacity: 0.5; }
       }
       @keyframes kBurst {
         0%   { transform: translate(-50%, -50%) translate(0px, 0px) scale(1); opacity: 1; }
@@ -163,6 +192,8 @@ export function SplashScreen({ slug, boardLoaded, onDismiss }: SplashScreenProps
 
   if (!visible) return null;
 
+  const firstName = name ? name.split(" ")[0] : null;
+
   return (
     <div
       style={{
@@ -176,29 +207,34 @@ export function SplashScreen({ slug, boardLoaded, onDismiss }: SplashScreenProps
         overflow: "hidden",
       }}
     >
-      {/* Konfetti scene — full-width overlay drifting slowly downward */}
-      <img
-        src={`${BASE}images/konfetti.png`}
-        alt=""
-        draggable={false}
-        style={{
-          position: "absolute",
-          top: "-10%",
-          left: 0,
-          width: "100%",
-          height: "auto",
-          mixBlendMode: "multiply",
-          opacity: 0.88,
-          pointerEvents: "none",
-          userSelect: "none",
-          animationName: "kDrift",
-          animationDuration: "7s",
-          animationTimingFunction: "ease-in-out",
-          animationIterationCount: "infinite",
-          animationDirection: "alternate",
-          animationFillMode: "both",
-        } as React.CSSProperties}
-      />
+      {/* Rain confetti — 50 individual falling pieces */}
+      {rainPieces.map(p => (
+        <img
+          key={p.id}
+          src={`${BASE}images/konfetti.png`}
+          alt=""
+          draggable={false}
+          style={{
+            position: "absolute",
+            top: "-40px",
+            left: `${p.left}%`,
+            width: `${p.size}px`,
+            height: `${p.size}px`,
+            objectFit: "cover",
+            objectPosition: `${p.objPosX}% ${p.objPosY}%`,
+            mixBlendMode: "multiply",
+            pointerEvents: "none",
+            userSelect: "none",
+            animationName: "kFall",
+            animationDuration: `${p.duration}s`,
+            animationTimingFunction: "linear",
+            animationDelay: `${p.delay}s`,
+            animationIterationCount: "infinite",
+            animationFillMode: "both",
+            "--rot": `${p.rot}deg`,
+          } as React.CSSProperties}
+        />
+      ))}
 
       {/* Burst confetti — emitted outward from center on click */}
       {burstPieces.map(p => (
@@ -227,30 +263,86 @@ export function SplashScreen({ slug, boardLoaded, onDismiss }: SplashScreenProps
         />
       ))}
 
-      {/* Envelope card + button */}
+      {/* Envelope + button in flex column */}
       <div
         style={{
-          position: "relative",
-          maxWidth: "min(420px, 78vw)",
-          width: "100%",
+          display: "flex",
+          flexDirection: "column",
+          alignItems: "center",
+          gap: "20px",
+          zIndex: 1,
           transform: `scale(${envelopeScale})`,
           transition: "transform 300ms ease-out",
-          zIndex: 1,
         }}
       >
-        <img
-          src={`${BASE}images/splash-envelope.png`}
-          alt=""
-          draggable={false}
-          style={{ width: "100%", height: "auto", display: "block", userSelect: "none" }}
-        />
+        {/* Envelope card with optional name + photo overlay */}
+        <div
+          style={{
+            position: "relative",
+            maxWidth: "min(420px, 78vw)",
+            width: "100%",
+          }}
+        >
+          <img
+            src={`${BASE}images/splash-envelope.png`}
+            alt=""
+            draggable={false}
+            style={{ width: "100%", height: "auto", display: "block", userSelect: "none" }}
+          />
+
+          {/* Name + photo overlay on the white card area inside the envelope */}
+          {(firstName || introFotoUrl) && (
+            <div
+              style={{
+                position: "absolute",
+                top: "8%",
+                left: "50%",
+                transform: "translateX(-50%)",
+                display: "flex",
+                flexDirection: "column",
+                alignItems: "center",
+                gap: "6px",
+                width: "70%",
+                pointerEvents: "none",
+              }}
+            >
+              {introFotoUrl && (
+                <img
+                  src={introFotoUrl}
+                  alt={firstName ?? ""}
+                  draggable={false}
+                  style={{
+                    width: "80px",
+                    height: "80px",
+                    objectFit: "cover",
+                    borderRadius: "12px",
+                    boxShadow: "0 2px 12px rgba(90,55,35,0.18)",
+                    border: "2px solid rgba(255,255,255,0.8)",
+                  }}
+                />
+              )}
+              {firstName && (
+                <span
+                  style={{
+                    fontFamily: "'Caveat', cursive",
+                    fontSize: "26px",
+                    color: "#4A3728",
+                    lineHeight: 1.2,
+                    textAlign: "center",
+                    letterSpacing: "0.01em",
+                  }}
+                >
+                  {firstName}
+                </span>
+              )}
+            </div>
+          )}
+        </div>
+
+        {/* Button below envelope in normal flow */}
         <button
           onClick={handleOpen}
           style={{
-            position: "absolute",
-            left: "50%",
-            top: "82%",
-            transform: "translateX(-50%)",
             fontFamily: "'Cormorant Garamond', 'Playfair Display', serif",
             fontStyle: "italic",
             fontSize: isMobile ? "17px" : "21px",
@@ -263,14 +355,15 @@ export function SplashScreen({ slug, boardLoaded, onDismiss }: SplashScreenProps
             boxShadow: "0 4px 20px rgba(90,55,35,0.18), 0 1px 6px rgba(90,55,35,0.10)",
             whiteSpace: "nowrap",
             transition: "transform 200ms ease",
-            zIndex: 2,
+            display: "block",
+            margin: "0 auto",
           }}
           onMouseEnter={e => {
             if (phase === "splash")
-              (e.currentTarget as HTMLButtonElement).style.transform = "translateX(-50%) scale(1.04)";
+              (e.currentTarget as HTMLButtonElement).style.transform = "scale(1.04)";
           }}
           onMouseLeave={e => {
-            (e.currentTarget as HTMLButtonElement).style.transform = "translateX(-50%) scale(1)";
+            (e.currentTarget as HTMLButtonElement).style.transform = "scale(1)";
           }}
         >
           Åpne gave 🎁
