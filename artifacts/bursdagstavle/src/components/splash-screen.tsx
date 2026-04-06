@@ -1,4 +1,4 @@
-import { useState, useEffect, useLayoutEffect, useRef, useMemo } from "react";
+import { useState, useEffect, useLayoutEffect, useRef } from "react";
 
 const BASE = import.meta.env.BASE_URL;
 
@@ -12,28 +12,6 @@ type Phase = "splash" | "burst" | "closing";
 
 function rand(min: number, max: number) {
   return min + Math.random() * (max - min);
-}
-
-interface FallingPiece {
-  size: number;
-  x: number;
-  driftX: number;
-  rotation: number;
-  duration: number;
-  delay: number;
-  opacity: number;
-}
-
-function makeFallingPiece(isMobile: boolean): FallingPiece {
-  return {
-    size: rand(16, isMobile ? 20 : 32),
-    x: rand(0, 100),
-    driftX: rand(-40, 40),
-    rotation: rand(360, 720),
-    duration: rand(2500, 5000),
-    delay: rand(0, 3000),
-    opacity: rand(0.55, 0.9),
-  };
 }
 
 interface BurstPiece {
@@ -97,13 +75,6 @@ export function SplashScreen({ slug, boardLoaded, onDismiss }: SplashScreenProps
   const loadingTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const isMobile = typeof window !== "undefined" && window.innerWidth < 768;
-  const confettiCount = isMobile ? 40 : 60;
-
-  const fallingPieces = useMemo(
-    () => Array.from({ length: confettiCount }, () => makeFallingPiece(isMobile)),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    []
-  );
 
   // Skip immediately (no flash) for organizers and repeat visitors
   useLayoutEffect(() => {
@@ -139,9 +110,9 @@ export function SplashScreen({ slug, boardLoaded, onDismiss }: SplashScreenProps
     const style = document.createElement("style");
     style.id = id;
     style.textContent = `
-      @keyframes kFall {
-        0%   { transform: translateY(0) translateX(0) rotate(0deg); }
-        100% { transform: translateY(115vh) translateX(var(--kd)) rotate(var(--kr)); }
+      @keyframes kDrift {
+        0%   { transform: translateY(0%); }
+        100% { transform: translateY(18%); }
       }
       @keyframes kBurst {
         0%   { transform: translate(-50%, -50%) translate(0px, 0px) scale(1); opacity: 1; }
@@ -167,7 +138,7 @@ export function SplashScreen({ slug, boardLoaded, onDismiss }: SplashScreenProps
         id: burstIdRef.current++,
         bx: Math.cos(angle) * dist,
         by: Math.sin(angle) * dist,
-        size: rand(14, 28),
+        size: rand(20, 40),
       };
     });
     setBurstPieces(pieces);
@@ -205,36 +176,29 @@ export function SplashScreen({ slug, boardLoaded, onDismiss }: SplashScreenProps
         overflow: "hidden",
       }}
     >
-      {/* Falling confetti — loop forever */}
-      {fallingPieces.map((p, i) => (
-        <img
-          key={i}
-          src={`${BASE}images/konfetti.png`}
-          alt=""
-          draggable={false}
-          style={{
-            position: "absolute",
-            top: "-40px",
-            left: `${p.x}%`,
-            width: `${p.size}px`,
-            height: `${p.size}px`,
-            objectFit: "cover",
-            objectPosition: `${(i * 37) % 80 + 10}% ${(i * 23) % 40 + 10}%`,
-            opacity: p.opacity,
-            mixBlendMode: "multiply",
-            animationName: "kFall",
-            animationDuration: `${p.duration}ms`,
-            animationDelay: `${p.delay}ms`,
-            animationTimingFunction: "linear",
-            animationIterationCount: "infinite",
-            animationFillMode: "both",
-            "--kd": `${p.driftX}px`,
-            "--kr": `${p.rotation}deg`,
-            pointerEvents: "none",
-            userSelect: "none",
-          } as React.CSSProperties}
-        />
-      ))}
+      {/* Konfetti scene — full-width overlay drifting slowly downward */}
+      <img
+        src={`${BASE}images/konfetti.png`}
+        alt=""
+        draggable={false}
+        style={{
+          position: "absolute",
+          top: "-10%",
+          left: 0,
+          width: "100%",
+          height: "auto",
+          mixBlendMode: "multiply",
+          opacity: 0.88,
+          pointerEvents: "none",
+          userSelect: "none",
+          animationName: "kDrift",
+          animationDuration: "7s",
+          animationTimingFunction: "ease-in-out",
+          animationIterationCount: "infinite",
+          animationDirection: "alternate",
+          animationFillMode: "both",
+        } as React.CSSProperties}
+      />
 
       {/* Burst confetti — emitted outward from center on click */}
       {burstPieces.map(p => (
@@ -250,7 +214,7 @@ export function SplashScreen({ slug, boardLoaded, onDismiss }: SplashScreenProps
             width: `${p.size}px`,
             height: `${p.size}px`,
             objectFit: "cover",
-            objectPosition: "40% 20%",
+            objectPosition: `${rand(10, 80)}% ${rand(5, 30)}%`,
             mixBlendMode: "multiply",
             animationName: "kBurst",
             animationDuration: "800ms",
@@ -267,7 +231,7 @@ export function SplashScreen({ slug, boardLoaded, onDismiss }: SplashScreenProps
       <div
         style={{
           position: "relative",
-          maxWidth: "min(480px, 85vw)",
+          maxWidth: "min(420px, 78vw)",
           width: "100%",
           transform: `scale(${envelopeScale})`,
           transition: "transform 300ms ease-out",
@@ -285,16 +249,16 @@ export function SplashScreen({ slug, boardLoaded, onDismiss }: SplashScreenProps
           style={{
             position: "absolute",
             left: "50%",
-            top: "70%",
+            top: "82%",
             transform: "translateX(-50%)",
             fontFamily: "'Cormorant Garamond', 'Playfair Display', serif",
             fontStyle: "italic",
-            fontSize: isMobile ? "18px" : "22px",
+            fontSize: isMobile ? "17px" : "21px",
             color: "#3D2B1F",
             background: "#F5EFE6",
             border: "none",
             borderRadius: "32px",
-            padding: "12px 28px",
+            padding: "11px 26px",
             cursor: phase === "splash" ? "pointer" : "default",
             boxShadow: "0 4px 20px rgba(90,55,35,0.18), 0 1px 6px rgba(90,55,35,0.10)",
             whiteSpace: "nowrap",
