@@ -530,40 +530,16 @@ function BoardHeader({ board }: { board: any }) {
         className="w-full h-[200px] sm:h-[240px] relative"
         style={{ ...getBannerStyle(board), overflow: "visible" }}
       >
-        {/* Left balloon */}
-        <img
-          src={getAssetUrl("images/balloonheart.png")}
-          alt=""
-          aria-hidden="true"
-          className="absolute w-[192px] sm:w-[264px] h-auto pointer-events-none select-none right-[calc(50%_+_59px)] sm:right-[calc(50%_+_110px)]"
-          style={{ bottom: 0, mixBlendMode: "multiply" }}
-        />
-
-        {/* Profile photo + festhatt wrapper — keeps hat anchored to the profile circle on all screen sizes */}
+        {/* Profile photo circle */}
         <div
           className="absolute -bottom-[70px] sm:-bottom-[90px]"
           style={{ left: "50%", transform: "translateX(-50%)", zIndex: 10 }}
         >
-          {/* Festhatt — behind profile circle (earlier in DOM), overlapping top of circle by ~20px */}
-          <img
-            src={getAssetUrl("images/festhatt.png")}
-            alt=""
-            aria-hidden="true"
-            className="absolute w-[240px] sm:w-[200px] h-auto pointer-events-none select-none"
-            style={{
-              left: "50%",
-              bottom: "calc(100% - 25px)",
-              transform: "translateX(-50%) rotate(-30deg)",
-            }}
-          />
-
-          {/* Profile photo circle — renders on top of hat */}
           <div
             ref={profileRef}
             className="relative w-[140px] h-[140px] sm:w-[180px] sm:h-[180px] rounded-full border-4 border-white overflow-hidden bg-card"
             style={{
               boxShadow: "0 8px 32px rgba(90,55,35,0.18), 0 2px 8px rgba(90,55,35,0.10)",
-              zIndex: 2,
             }}
           >
             {board.bildeUrl ? (
@@ -590,15 +566,6 @@ function BoardHeader({ board }: { board: any }) {
             )}
           </div>
         </div>
-
-        {/* Right balloon (mirrored) */}
-        <img
-          src={getAssetUrl("images/balloonheart.png")}
-          alt=""
-          aria-hidden="true"
-          className="absolute w-[192px] sm:w-[264px] h-auto pointer-events-none select-none left-[calc(50%_+_59px)] sm:left-[calc(50%_+_110px)]"
-          style={{ bottom: 0, transform: "scaleX(-1)", mixBlendMode: "multiply" }}
-        />
       </div>
 
       {/* Content below banner – padding accommodates the profile photo overlap */}
