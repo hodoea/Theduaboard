@@ -1,0 +1,28 @@
+I stedet for å slette data permanent fra databasen — marker den som slettet med et tidsstempel. Etter 14 dager slettes den faktisk. I mellomtiden kan du som admin gjenopprette den hvis noen angrer.
+Det er standard praksis i alle seriøse produkter. Gmail gjør det. Dropbox gjør det. Det er den eneste ansvarlige måten å håndtere sletting av emosjonelt innhold på.
+
+Hvordan det fungerer teknisk
+I stedet for DELETE FROM boards — sett en deleted_at timestamp og en is_deleted boolean.
+boards tabell
+is_deleted    boolean default false
+deleted_at    timestamp nullable
+Når organisatoren bekrefter sletting skjer to ting. is_deleted settes til true. deleted_at settes til nåværende tidsstempel. Ingenting faktisk slettes.
+Tavlen og alle tiles blir usynlige for alle — de rendres ikke lenger på noen URL. Men de eksisterer fortsatt i databasen.
+Etter 14 dager kjører en scheduled job som faktisk sletter alle rader der deleted_at er eldre enn 14 dager.
+
+Hva du ser som admin
+En enkel privat admin-side på /admin/bursdagstavle-admin-2026 som allerede er diskutert. Legg til en "Recently deleted" seksjon som lister alle boards med is_deleted true og deleted_at innen siste 14 dager.
+For hver slettet tavle vises navn, antall tiles, slettetidspunkt, og en "Restore" knapp. Én klikk setter is_deleted tilbake til false og nullstiller deleted_at.
+
+Meldingen til organisatoren
+Endre bekreftelsesmeldingen ved sletting til:
+"[Name]'s board has been deleted. You have 14 days to restore it if you change your mind. Contact us at hello@bursdagstavle.no to restore."
+
+Replit-prompt
+Implementer soft delete med 14 dagers gjenopprettingsvindu for Bursdagstavle. Ikke endre noe annet.
+Legg til to kolonner i boards-tabellen: is_deleted boolean default false og deleted_at timestamp nullable.
+Når organisatoren bekrefter sletting på manage-siden — ikke kjør DELETE. Kjør i stedet UPDATE boards SET is_deleted = true, deleted_at = NOW() WHERE slug = [slug]. Vis bekreftelsesmelding: "Tavlen er slettet. Du har 14 dager til å gjenopprette den hvis du ombestemmer deg. Kontakt oss på hei@bursdagstavle.no for å gjenopprette."
+På alle GET /api/boards/:slug requests legg til WHERE is_deleted = false i SQL-spørringen slik at slettede tavler ikke vises noen steder.
+På admin-siden /admin/bursdagstavle-admin-2026 legg til en ny seksjon "Nylig slettet" som lister alle boards der is_deleted = true og deleted_at er innen siste 14 dager. Vis for hver: pasient_navn, antall tiles, deleted_at tidsstempel, og en "Gjenopprett" knapp. Gjenopprett-knappen kjører UPDATE boards SET is_deleted = false, deleted_at = NULL WHERE slug = [slug].
+Legg til en scheduled cleanup job som kjører daglig og permanent sletter alle boards og tilhørende tiles der is_deleted = true og deleted_at er eldre enn 14 dager. Bruk setInterval eller en cron-lignende mekanikk i Express. Logg antall slettede boards til konsollen hver gang jobben kjører.
+Ikke endre noe annet i produktet.
