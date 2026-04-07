@@ -21,7 +21,7 @@ const BANNER_GRADIENTS: Record<string, string> = {
   sky: "linear-gradient(135deg, #3A8AC0 0%, #6AAED8 35%, #A8D4F0 65%, #DCF0FF 100%)",
 };
 
-const BANNER_IMAGE_THEMES = new Set(["cream", "pink", "green"]);
+const BANNER_IMAGE_THEMES = new Set(["healing", "strength", "comfort"]);
 
 function getBannerImageUrl(theme: string): string {
   const base = import.meta.env.BASE_URL;
@@ -30,12 +30,13 @@ function getBannerImageUrl(theme: string): string {
 
 function getThemeColors(theme: string): { accent: string; secondary: string; pillBg: string } {
   switch (theme) {
-    case "pink":   return { accent: "#C8607A", secondary: "#9A4060", pillBg: "rgba(200,96,122,0.10)"  };
-    case "green":  return { accent: "#5E876A", secondary: "#7A9E84", pillBg: "rgba(94,135,106,0.10)"  };
-    case "navy":   return { accent: "#4A6A9E", secondary: "#6A82A8", pillBg: "rgba(74,106,158,0.10)"  };
-    case "rose":   return { accent: "#C84040", secondary: "#A85050", pillBg: "rgba(200,64,64,0.10)"   };
-    case "sky":    return { accent: "#3A8AC0", secondary: "#5A96BA", pillBg: "rgba(58,138,192,0.10)"  };
-    default:       return { accent: "#C4896A", secondary: "#9A7060", pillBg: "rgba(196,137,106,0.10)" };
+    case "healing":  return { accent: "#C8A850", secondary: "#A08830", pillBg: "rgba(200,168,80,0.10)"  };
+    case "strength": return { accent: "#5E876A", secondary: "#7A9E84", pillBg: "rgba(94,135,106,0.10)"  };
+    case "comfort":  return { accent: "#4A6A9E", secondary: "#6A82A8", pillBg: "rgba(74,106,158,0.10)"  };
+    case "navy":     return { accent: "#4A6A9E", secondary: "#6A82A8", pillBg: "rgba(74,106,158,0.10)"  };
+    case "rose":     return { accent: "#C84040", secondary: "#A85050", pillBg: "rgba(200,64,64,0.10)"   };
+    case "sky":      return { accent: "#3A8AC0", secondary: "#5A96BA", pillBg: "rgba(58,138,192,0.10)"  };
+    default:         return { accent: "#C4896A", secondary: "#9A7060", pillBg: "rgba(196,137,106,0.10)" };
   }
 }
 
@@ -61,13 +62,13 @@ function getBannerStyle(board: any): React.CSSProperties {
 
 /* ─── Banner edit modal ─────────────────────────────────────────── */
 
-type BannerTheme = "cream" | "pink" | "green" | "custom";
+type BannerTheme = "healing" | "strength" | "comfort" | "custom";
 
 const BANNER_OPTIONS: { theme: BannerTheme; label: string }[] = [
-  { theme: "cream",  label: "Cream"  },
-  { theme: "pink",   label: "Pink"   },
-  { theme: "green",  label: "Yellow" },
-  { theme: "custom", label: "Custom" },
+  { theme: "healing",  label: "Healing"  },
+  { theme: "strength", label: "Strength" },
+  { theme: "comfort",  label: "Comfort"  },
+  { theme: "custom",   label: "Custom"   },
 ];
 
 const TEAL = "#6B8E8A";
@@ -89,7 +90,7 @@ function getModalPreviewStyle(
 function BannerEditModal({ board, slug, onClose }: { board: any; slug: string; onClose: () => void }) {
   const isMobile = useIsMobile();
   const { updateBanner, uploadPhoto } = useBursdagstavler();
-  const savedTheme = (board.banner_theme ?? "cream") as BannerTheme;
+  const savedTheme = (board.banner_theme ?? "healing") as BannerTheme;
   const [selectedTheme, setSelectedTheme] = useState<BannerTheme>(savedTheme);
   const [customFile, setCustomFile] = useState<File | null>(null);
   const [customPreview, setCustomPreview] = useState<string | null>(null);

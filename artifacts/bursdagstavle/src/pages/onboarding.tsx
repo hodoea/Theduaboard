@@ -8,17 +8,17 @@ import { getAssetUrl } from "@/lib/utils";
 import { ChevronLeft, Camera, ImagePlus } from "lucide-react";
 import { CircularImageEditor, type ImageTransform } from "@/components/circular-image-editor";
 
-type BannerTheme = "cream" | "pink" | "green" | "custom";
+type BannerTheme = "healing" | "strength" | "comfort" | "custom";
 
 const BASE = import.meta.env.BASE_URL;
 
 const BANNER_THEMES: Record<string, { label: string; backgroundImage: string }> = {
-  cream: { label: "Cream", backgroundImage: `url(${BASE}images/banner-cream.png)` },
-  green: { label: "Gul",   backgroundImage: `url(${BASE}images/banner-green.png)` },
-  pink:  { label: "Pink",  backgroundImage: `url(${BASE}images/banner-pink.png)`  },
+  healing:  { label: "Healing",  backgroundImage: `url(${BASE}images/banner-healing.png)`  },
+  strength: { label: "Strength", backgroundImage: `url(${BASE}images/banner-strength.png)` },
+  comfort:  { label: "Comfort",  backgroundImage: `url(${BASE}images/banner-comfort.png)`  },
 };
 
-const PRESET_ORDER: BannerTheme[] = ["cream", "green", "pink"];
+const PRESET_ORDER: BannerTheme[] = ["healing", "strength", "comfort"];
 
 const TOTAL_STEPS = 3;
 
@@ -42,7 +42,7 @@ export default function Onboarding() {
   const [adjustingFile, setAdjustingFile] = useState<File | null>(null);
   const [imageTransform, setImageTransform] = useState<ImageTransform | null>(null);
 
-  const [bannerTheme, setBannerTheme] = useState<BannerTheme>("cream");
+  const [bannerTheme, setBannerTheme] = useState<BannerTheme>("healing");
   const [bannerCustomFile, setBannerCustomFile] = useState<File | null>(null);
   const [bannerCustomPreview, setBannerCustomPreview] = useState<string | null>(null);
   const [bannerFading, setBannerFading] = useState(false);
