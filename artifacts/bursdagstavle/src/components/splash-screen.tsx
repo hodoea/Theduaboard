@@ -16,12 +16,13 @@ function rand(min: number, max: number) {
   return min + Math.random() * (max - min);
 }
 
-interface BurstPiece {
-  id: number;
-  bx: number;
-  by: number;
-  size: number;
-}
+const HEART_COLORS = [
+  "#E8A0A0",
+  "#D47878",
+  "#F0B89A",
+  "#C87878",
+  "#F5C0C0",
+];
 
 interface RainPiece {
   id: number;
@@ -29,10 +30,10 @@ interface RainPiece {
   size: number;
   duration: number;
   delay: number;
-  objPosX: number;
-  objPosY: number;
   rot: number;
+  initialRot: number;
   dx: number;
+  color: string;
 }
 
 /**
@@ -83,28 +84,26 @@ export function SplashScreen({ slug, boardLoaded, onDismiss, name, introFotoUrl 
   const [visible, setVisible] = useState(true);
   const [phase, setPhase] = useState<Phase>("splash");
   const [envelopeScale, setEnvelopeScale] = useState(1);
-  const [burstPieces, setBurstPieces] = useState<BurstPiece[]>([]);
   const [showLoadingHint, setShowLoadingHint] = useState(false);
-  const burstIdRef = useRef(0);
   const loadingTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const isMobile = typeof window !== "undefined" && window.innerWidth < 768;
 
-  // Generate 50 stable rain confetti pieces (memoized so they don't re-shuffle on renders)
+  // 50 stable falling heart pieces
   const rainPieces = useMemo<RainPiece[]>(
     () =>
       Array.from({ length: 50 }, (_, i) => ({
         id: i,
         left: rand(0, 100),
-        size: rand(16, 30),
+        size: rand(14, 26),
         duration: rand(2.5, 5),
         delay: rand(-3, 0),
-        objPosX: rand(5, 85),
-        objPosY: rand(5, 40),
-        rot: rand(-720, 720),
+        rot: rand(-360, 360),
+        initialRot: rand(-45, 45),
         dx: rand(-40, 40),
+        color: HEART_COLORS[Math.floor(Math.random() * HEART_COLORS.length)],
       })),
-    [] // eslint-disable-line react-hooks/exhaustive-deps
+    []
   );
 
   // Skip immediately (no flash) for organizers and repeat visitors
@@ -142,13 +141,9 @@ export function SplashScreen({ slug, boardLoaded, onDismiss, name, introFotoUrl 
     style.id = id;
     style.textContent = `
       @keyframes kFall {
-        0%   { transform: translateY(-40px) translateX(0px) rotate(0deg); opacity: 0.9; }
-        50%  { transform: translateY(55vh) translateX(var(--dx)) rotate(calc(var(--rot) * 0.5)); opacity: 0.8; }
-        100% { transform: translateY(115vh) translateX(0px) rotate(var(--rot)); opacity: 0.5; }
-      }
-      @keyframes kBurst {
-        0%   { transform: translate(-50%, -50%) translate(0px, 0px) scale(1); opacity: 1; }
-        100% { transform: translate(-50%, -50%) translate(var(--bx), var(--by)) scale(0.4); opacity: 0; }
+        0%   { transform: translateY(-40px) translateX(0px) rotate(var(--rot0, 0deg)); opacity: 0.9; }
+        50%  { transform: translateY(55vh) translateX(var(--dx)) rotate(calc(var(--rot0, 0deg) + var(--rot) * 0.5)); opacity: 0.85; }
+        100% { transform: translateY(115vh) translateX(0px) rotate(calc(var(--rot0, 0deg) + var(--rot))); opacity: 0.5; }
       }
     `;
     document.head.appendChild(style);
@@ -162,25 +157,9 @@ export function SplashScreen({ slug, boardLoaded, onDismiss, name, introFotoUrl 
     if (phase !== "splash") return;
     setPhase("burst");
 
-    // Confetti burst from center
-    const pieces: BurstPiece[] = Array.from({ length: 40 }, (_, i) => {
-      const angle = (i / 40) * 360 * (Math.PI / 180);
-      const dist = rand(80, 240);
-      return {
-        id: burstIdRef.current++,
-        bx: Math.cos(angle) * dist,
-        by: Math.sin(angle) * dist,
-        size: rand(20, 40),
-      };
-    });
-    setBurstPieces(pieces);
-
     // Envelope pulse: grow then spring back
     setEnvelopeScale(1.08);
     setTimeout(() => setEnvelopeScale(1), 300);
-
-    // Remove burst pieces after 900 ms
-    setTimeout(() => setBurstPieces([]), 900);
 
     // Start wipe at 600 ms after click
     setTimeout(() => {
@@ -210,24 +189,19 @@ export function SplashScreen({ slug, boardLoaded, onDismiss, name, introFotoUrl 
         overflow: "hidden",
       }}
     >
-      {/* Rain confetti — 50 individual falling pieces */}
+      {/* Falling hearts — continuous throughout entire splash sequence */}
       {rainPieces.map(p => (
-        <img
+        <div
           key={p.id}
-          src={`${BASE}images/konfetti.png`}
-          alt=""
-          draggable={false}
           style={{
             position: "absolute",
             top: "-40px",
             left: `${p.left}%`,
-            width: `${p.size}px`,
-            height: `${p.size}px`,
-            objectFit: "cover",
-            objectPosition: `${p.objPosX}% ${p.objPosY}%`,
-            mixBlendMode: "multiply",
+            fontSize: `${p.size}px`,
+            color: p.color,
             pointerEvents: "none",
             userSelect: "none",
+            lineHeight: 1,
             animationName: "kFall",
             animationDuration: `${p.duration}s`,
             animationTimingFunction: "linear",
@@ -235,36 +209,12 @@ export function SplashScreen({ slug, boardLoaded, onDismiss, name, introFotoUrl 
             animationIterationCount: "infinite",
             animationFillMode: "both",
             "--rot": `${p.rot}deg`,
+            "--rot0": `${p.initialRot}deg`,
             "--dx": `${p.dx}px`,
           } as React.CSSProperties}
-        />
-      ))}
-
-      {/* Burst confetti — emitted outward from center on click */}
-      {burstPieces.map(p => (
-        <img
-          key={p.id}
-          src={`${BASE}images/konfetti.png`}
-          alt=""
-          draggable={false}
-          style={{
-            position: "fixed",
-            top: "50%",
-            left: "50%",
-            width: `${p.size}px`,
-            height: `${p.size}px`,
-            objectFit: "cover",
-            objectPosition: `${rand(10, 80)}% ${rand(5, 30)}%`,
-            mixBlendMode: "multiply",
-            animationName: "kBurst",
-            animationDuration: "800ms",
-            animationTimingFunction: "ease-out",
-            animationFillMode: "both",
-            "--bx": `${p.bx}px`,
-            "--by": `${p.by}px`,
-            pointerEvents: "none",
-          } as React.CSSProperties}
-        />
+        >
+          ♥
+        </div>
       ))}
 
       {/* Envelope + button in flex column */}
