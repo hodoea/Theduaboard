@@ -1,41 +1,9 @@
-import { useState } from "react";
 import { Link } from "wouter";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { PageWrapper } from "@/components/page-wrapper";
 import { Heart } from "lucide-react";
 import { motion } from "framer-motion";
 
 export default function Landing() {
-  const [email, setEmail] = useState("");
-  const [submitted, setSubmitted] = useState(false);
-  const [isSubmitting, setIsSubmitting] = useState(false);
-
-  const handleWaitlistSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!email) return;
-
-    setIsSubmitting(true);
-    try {
-      const formUrl = "https://docs.google.com/forms/d/e/1FAIpQLSfAQcjUMXtrTgE5jLha17xbgMJFqXRFUtmTfjjHYt7YTQSuFw/formResponse";
-      const data = new FormData();
-      data.append("entry.639129181", email);
-
-      await fetch(formUrl, {
-        method: "POST",
-        mode: "no-cors",
-        body: data,
-      });
-
-      setSubmitted(true);
-      setEmail("");
-    } catch (error) {
-      console.error("Failed to submit to waitlist", error);
-    } finally {
-      setIsSubmitting(false);
-    }
-  };
-
   return (
     <PageWrapper className="items-start justify-start py-24 px-6 sm:px-12 relative overflow-x-hidden">
 
@@ -154,45 +122,6 @@ export default function Landing() {
             Just like plants need sunlight to grow — people need love to heal. Careboard is where
             that love is gathered and shared in one beautiful collage for your loved one.
           </p>
-        </motion.div>
-
-        {/* Waitlist */}
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ duration: 1, ease: "easeOut", delay: 0.5 }}
-          className="border-t border-muted/40 pt-10 pb-8"
-        >
-          <p
-            className="text-foreground/50 mb-5"
-            style={{ fontFamily: "'Lora', serif", fontSize: "13px" }}
-          >
-            Want to know when we launch new features?
-          </p>
-
-          {submitted ? (
-            <p
-              className="text-foreground/60"
-              style={{ fontFamily: "'Lora', serif", fontStyle: "italic", fontSize: "15px" }}
-            >
-              You're on the list. We'll let you know. ✨
-            </p>
-          ) : (
-            <form onSubmit={handleWaitlistSubmit} className="flex flex-col sm:flex-row gap-3 max-w-md">
-              <Input
-                type="email"
-                placeholder="Your email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                required
-                className="flex-1 bg-white/50 backdrop-blur-sm"
-                style={{ fontFamily: "'Lora', serif" }}
-              />
-              <Button type="submit" variant="secondary" disabled={isSubmitting} className="sm:w-auto w-full">
-                {isSubmitting ? "Sending..." : "Join the list"}
-              </Button>
-            </form>
-          )}
         </motion.div>
 
       </div>
