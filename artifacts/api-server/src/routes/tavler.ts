@@ -288,10 +288,9 @@ router.patch("/tavler/:slug/banner", async (req, res) => {
 router.post("/setningsstarter", async (req, res) => {
   const { tileType, pasientNavn } = req.body;
   const startere = [
-    "Å kjenne deg har gjort meg...",
-    "Dette ønsker jeg for deg dette året...",
-    "Hvis jeg måtte beskrive deg i ett øyeblikk ville det være...",
-    "Det jeg elsker mest med deg er...",
+    "I am sending you all my strength 💛",
+    "Whenever you need me I will. 💐",
+    "You are stronger than you know because. 💪🏾",
   ];
 
   if (!process.env.ANTHROPIC_API_KEY) {
