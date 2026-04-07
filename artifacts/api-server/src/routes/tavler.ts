@@ -63,7 +63,7 @@ router.post("/tavler", async (req, res) => {
       "-" +
       Date.now().toString(36);
 
-    const validThemes = ["navy", "rose", "sky", "cream", "pink", "green", "custom"];
+    const validThemes = ["navy", "rose", "sky", "cream", "pink", "green", "healing", "strength", "comfort", "custom"];
     const board = {
       slug,
       pasientNavn,
@@ -192,6 +192,47 @@ router.delete("/tavler/:slug/tiles/:tileId", async (req, res) => {
   }
 });
 
+// PATCH /api/tavler/:slug/info - oppdater navn, alder, åpningslinje
+router.patch("/tavler/:slug/info", async (req, res) => {
+  try {
+    const board = await dbGet(`board:${req.params.slug}`);
+    if (!board) {
+      res.status(404).json({ error: "Tavle ikke funnet" });
+      return;
+    }
+    const { pasientNavn, alder, åpningslinje } = req.body;
+    const updated = {
+      ...board,
+      pasientNavn: pasientNavn || board.pasientNavn,
+      alder: alder !== undefined ? (alder === "" || alder === null ? null : Number(alder)) : board.alder,
+      åpningslinje: åpningslinje !== undefined ? (åpningslinje || null) : board.åpningslinje,
+    };
+    await dbSet(`board:${req.params.slug}`, updated);
+    res.json({ ok: true, board: updated });
+  } catch (err) {
+    req.log.error({ err }, "Feil ved oppdatering av board info");
+    res.status(500).json({ error: "Noe gikk galt" });
+  }
+});
+
+// DELETE /api/tavler/:slug - slett tavle og alle tiles
+router.delete("/tavler/:slug", async (req, res) => {
+  try {
+    const board = await dbGet(`board:${req.params.slug}`);
+    if (!board) {
+      res.status(404).json({ error: "Tavle ikke funnet" });
+      return;
+    }
+    const tileKeys = await dbList(`tile:${req.params.slug}:`);
+    await Promise.all(tileKeys.map((key: string) => db.delete(key)));
+    await db.delete(`board:${req.params.slug}`);
+    res.json({ ok: true });
+  } catch (err) {
+    req.log.error({ err }, "Feil ved sletting av tavle");
+    res.status(500).json({ error: "Noe gikk galt" });
+  }
+});
+
 // PATCH /api/tavler/:slug/intro - oppdater intro foto for tavle
 router.patch("/tavler/:slug/intro", async (req, res) => {
   try {
@@ -200,15 +241,18 @@ router.patch("/tavler/:slug/intro", async (req, res) => {
       res.status(404).json({ error: "Tavle ikke funnet" });
       return;
     }
-    const { introFotoUrl } = req.body;
+    const { introFotoUrl, splash_message } = req.body;
     const updated = {
       ...board,
       introFotoUrl: introFotoUrl !== undefined
         ? (introFotoUrl ? normalizeBildeUrl(introFotoUrl) : null)
         : (board.introFotoUrl ?? null),
+      splash_message: splash_message !== undefined
+        ? (splash_message || null)
+        : (board.splash_message ?? null),
     };
     await dbSet(`board:${req.params.slug}`, updated);
-    res.json({ ok: true, introFotoUrl: updated.introFotoUrl });
+    res.json({ ok: true, introFotoUrl: updated.introFotoUrl, splash_message: updated.splash_message });
   } catch (err) {
     req.log.error({ err }, "Feil ved oppdatering av intro foto");
     res.status(500).json({ error: "Noe gikk galt" });
@@ -224,7 +268,7 @@ router.patch("/tavler/:slug/banner", async (req, res) => {
       return;
     }
     const { banner_theme, banner_custom_url } = req.body;
-    const validThemes = ["navy", "rose", "sky", "cream", "pink", "green", "custom"];
+    const validThemes = ["navy", "rose", "sky", "cream", "pink", "green", "healing", "strength", "comfort", "custom"];
     const updated = {
       ...board,
       banner_theme: validThemes.includes(banner_theme) ? banner_theme : board.banner_theme,

@@ -1,0 +1,47 @@
+Build a standalone "Manage Board" page for a birthday board webapp.
+
+Stack: React + Vite frontend, Express backend, key-value database (Replit DB or similar).
+
+Route: /board/:slug/manage — accessible only to the board organizer (detected via a mine_boards list stored in localStorage). Non-organizers are redirected back to /board/:slug.
+
+The page has three card sections, stacked vertically:
+
+Section 1 — Edit board info
+Title: "Edit board content"
+Three editable fields, pre-filled from the loaded board:
+
+Name (text input) — the birthday person's name
+Age (number input, min 1, max 150) — their age
+Message below name (textarea) — a short opening line shown under the name on the board
+One "Save" button. States: Saving... → Saved ✓ (2s) → back to Save. Show an error message above the button on failure.
+
+Calls: PATCH /api/boards/:slug/info with { name?, age?, openingLine? } — merges only provided fields; empty age clears it to null; empty name falls back to existing.
+
+Section 2 — Share the board
+Title: "Share the board"
+Subtitle: "Send this link privately — it opens an animated intro with the message you write below."
+
+A read-only URL display showing the intro URL (e.g. https://yourapp.com/intro/:slug)
+A "Copy" button that copies it and shows "Copied ✓" for 2 seconds
+A textarea for the intro message (saved separately via PATCH /api/boards/:slug/intro)
+A "Save message" button with the same Saving/Saved/error states
+Section 3 — Delete board
+Title: "Delete board" (in red)
+Subtitle: "This permanently deletes the board and all contributions."
+
+A red outlined "Delete board" button
+Clicking it reveals an inline confirmation panel: "Are you sure? This cannot be undone." with Cancel and "Yes, delete" buttons
+On confirm: calls DELETE /api/boards/:slug, removes the slug from localStorage, shows "✓ Board deleted. Redirecting..." and navigates to / after 1.5s
+Disable all buttons during deletion
+API endpoints needed:
+
+PATCH /api/boards/:slug/info — update name, age, openingLine
+PATCH /api/boards/:slug/intro — update intro message
+DELETE /api/boards/:slug — delete board + all its tiles/contributions
+UX details:
+
+Redirect non-organizers on load (check localStorage before fetching)
+Show a spinner while the board is loading
+Show a "Board not found" error state with a link home
+A back link at the top: "← Back to board"
+All three sections use the same card style: white/off-white background, rounded corners (20px), subtle shadow and border

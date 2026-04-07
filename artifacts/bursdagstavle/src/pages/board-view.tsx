@@ -476,7 +476,7 @@ export default function BoardView() {
                 <Plus className="w-4 h-4 mr-2" /> Legg til hilsen
               </Button>
               <Link
-                href={`/bekreftelse/${slug}`}
+                href={`/manage/${slug}`}
                 className="flex items-center gap-1 hover:opacity-80 transition-opacity"
                 style={{ fontFamily: "'Lora', serif", fontStyle: "italic", fontSize: "12px", color: "#8B7B70" }}
               >

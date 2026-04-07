@@ -9,6 +9,7 @@ import Onboarding from "@/pages/onboarding";
 import Confirmation from "@/pages/confirmation";
 import BoardView from "@/pages/board-view";
 import IntroPage from "@/pages/intro";
+import ManageBoard from "@/pages/manage-board";
 import NotFound from "@/pages/not-found";
 
 function BidraRedirect() {
@@ -53,6 +54,7 @@ function Router() {
       <Route path="/intro/:slug" component={IntroPage} />
       <Route path="/tavle/:slug" component={BoardView} />
       <Route path="/tavle/:slug/bidra" component={BidraRedirect} />
+      <Route path="/manage/:slug" component={ManageBoard} />
       <Route component={NotFound} />
     </Switch>
   );
