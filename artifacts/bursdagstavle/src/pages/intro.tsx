@@ -303,7 +303,7 @@ export default function IntroPage() {
                   margin: 0,
                 }}
               >
-                {displayedName}
+                {displayedName ? `To ${displayedName}` : ""}
                 {!nameDone && <span style={{ opacity: 0.4 }}>|</span>}
               </p>
 
@@ -347,7 +347,7 @@ export default function IntroPage() {
             onMouseEnter={e => { (e.currentTarget as HTMLButtonElement).style.transform = "scale(1.04)"; }}
             onMouseLeave={e => { (e.currentTarget as HTMLButtonElement).style.transform = "scale(1)"; }}
           >
-            Åpne gave 🎁
+            Open careboard 🌿
           </button>
         )}
 
