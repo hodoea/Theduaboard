@@ -39,7 +39,7 @@ const DEMO_TILES: DemoTileType[] = [
       "Remember that trip three summers ago? You were glowing. That's the real you, and she's still in there. 🌻",
     caption: "Always my brightest memory of you.",
     rotation: TILE_ROTATIONS[1],
-    photo: "images/banner-healing.png",
+    photo: "images/demo-james.jpg",
   },
   {
     id: "t3",
@@ -57,7 +57,7 @@ const DEMO_TILES: DemoTileType[] = [
       "Sending you a piece of our shared world today. Whenever you're ready, we'll all be here waiting. 🌿",
     caption: "The walk we always said we'd take together.",
     rotation: TILE_ROTATIONS[3],
-    photo: "images/banner-strength.png",
+    photo: "images/demo-oliver.jpg",
   },
   {
     id: "t5",
@@ -552,10 +552,10 @@ function DemoBoardHeader() {
         overflow: "hidden",
       }}>
         <img
-          src={getAssetUrl("images/wreath.png")}
+          src={getAssetUrl("images/marie-avatar.jpg")}
           alt=""
           aria-hidden="true"
-          style={{ width: "80%", height: "80%", objectFit: "contain", opacity: 0.75 }}
+          style={{ width: "100%", height: "100%", objectFit: "cover" }}
         />
       </div>
       <div style={{ textAlign: "center", paddingTop: 64, paddingBottom: 12, paddingLeft: 16, paddingRight: 16 }}>
