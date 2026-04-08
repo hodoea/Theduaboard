@@ -511,11 +511,11 @@ function DemoBoard({ onSlideshow }: { onSlideshow: () => void }) {
 function DemoBoardHeader() {
   return (
     <div style={{ position: "relative" }}>
+      {/* Banner */}
       <div style={{
         width: "100%",
         height: 140,
         background: "#F5EFE6",
-        position: "relative",
         overflow: "hidden",
       }}>
         <img
@@ -523,41 +523,40 @@ function DemoBoardHeader() {
           alt=""
           aria-hidden="true"
           style={{
-            position: "absolute",
-            inset: 0,
             width: "100%",
             height: "100%",
             objectFit: "cover",
             objectPosition: "center",
             pointerEvents: "none",
             userSelect: "none",
+            display: "block",
           }}
         />
-        {/* Avatar circle */}
-        <div style={{
-          position: "absolute",
-          bottom: -52,
-          left: "50%",
-          transform: "translateX(-50%)",
-          zIndex: 10,
-          width: 104,
-          height: 104,
-          borderRadius: "50%",
-          border: "4px solid #fff",
-          background: "#F5EFE6",
-          boxShadow: "0 4px 16px rgba(90,55,35,0.12)",
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-          overflow: "hidden",
-        }}>
-          <img
-            src={getAssetUrl("images/wreath.png")}
-            alt=""
-            aria-hidden="true"
-            style={{ width: "80%", height: "80%", objectFit: "contain", opacity: 0.75 }}
-          />
-        </div>
+      </div>
+      {/* Avatar circle — sibling of banner so it isn't clipped by overflow:hidden */}
+      <div style={{
+        position: "absolute",
+        top: 88,
+        left: "50%",
+        transform: "translateX(-50%)",
+        zIndex: 10,
+        width: 104,
+        height: 104,
+        borderRadius: "50%",
+        border: "4px solid #fff",
+        background: "#F5EFE6",
+        boxShadow: "0 4px 16px rgba(90,55,35,0.12)",
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+        overflow: "hidden",
+      }}>
+        <img
+          src={getAssetUrl("images/wreath.png")}
+          alt=""
+          aria-hidden="true"
+          style={{ width: "80%", height: "80%", objectFit: "contain", opacity: 0.75 }}
+        />
       </div>
       <div style={{ textAlign: "center", paddingTop: 64, paddingBottom: 12, paddingLeft: 16, paddingRight: 16 }}>
         <p style={{
