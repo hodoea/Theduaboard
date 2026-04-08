@@ -7,26 +7,25 @@ const BASE = import.meta.env.BASE_URL;
 
 type EnvelopePhase = "closed" | "opening" | "open";
 
-const CONFETTI_COLORS = [
-  "#F5C060", // warm golden
-  "#E8A830", // deep golden
-  "#E8A0A0", // blush rose
-  "#D47878", // deep blush
-  "#F0B89A", // soft coral
+const HEART_COLORS = [
+  "#E8967A", // salmon coral
+  "#E07A62", // deeper coral
+  "#EDA98C", // light peach
+  "#D4785A", // warm terracotta
 ];
+const DOT_COLORS = ["#F5D5C0", "#F0E0C8", "#EDD5B8"];
 
 interface RainPiece {
   id: number;
   left: number;
-  width: number;
-  height: number;
+  size: number;
   duration: number;
   delay: number;
   rot: number;
   dx: number;
   color: string;
   initialRot: number;
-  isSquare: boolean;
+  type: "heart" | "dot";
 }
 
 function rand(min: number, max: number) {
@@ -86,21 +85,22 @@ export default function IntroPage() {
 
   const rainPieces = useMemo<RainPiece[]>(
     () =>
-      Array.from({ length: 60 }, (_, i) => {
-        const isSquare = Math.random() < 0.3;
-        const w = rand(8, 16);
+      Array.from({ length: 55 }, (_, i) => {
+        const type: "heart" | "dot" = i < 35 ? "heart" : "dot";
+        const size = type === "heart" ? rand(14, 32) : rand(3, 7);
         return {
           id: i,
           left: rand(0, 100),
-          width: w,
-          height: isSquare ? w : rand(4, 10),
+          size,
           duration: rand(2.5, 5),
-          delay: rand(-3, 0),
-          rot: rand(-720, 720),
+          delay: rand(-4, 0),
+          rot: rand(-360, 360),
           dx: rand(-40, 40),
-          color: CONFETTI_COLORS[Math.floor(Math.random() * CONFETTI_COLORS.length)],
-          initialRot: rand(-45, 45),
-          isSquare,
+          color: type === "heart"
+            ? HEART_COLORS[Math.floor(Math.random() * HEART_COLORS.length)]
+            : DOT_COLORS[Math.floor(Math.random() * DOT_COLORS.length)],
+          initialRot: rand(-30, 30),
+          type,
         };
       }),
     []
@@ -169,7 +169,7 @@ export default function IntroPage() {
         position: "relative",
       }}
     >
-      {/* Confetti rain — behind envelope (z-index 1) */}
+      {/* Falling hearts rain — behind envelope (z-index 1) */}
       <div
         style={{
           position: "fixed",
@@ -179,30 +179,60 @@ export default function IntroPage() {
           zIndex: 1,
         }}
       >
-        {rainPieces.map(p => (
-          <div
-            key={p.id}
-            style={{
-              position: "absolute",
-              top: "-40px",
-              left: `${p.left}%`,
-              width: `${p.width}px`,
-              height: `${p.height}px`,
-              background: p.color,
-              borderRadius: p.isSquare ? "2px" : "3px",
-              opacity: 0.88,
-              animationName: "kFall",
-              animationDuration: `${p.duration}s`,
-              animationTimingFunction: "linear",
-              animationDelay: `${p.delay}s`,
-              animationIterationCount: "infinite",
-              animationFillMode: "both",
-              "--rot": `${p.rot}deg`,
-              "--rot0": `${p.initialRot}deg`,
-              "--dx": `${p.dx}px`,
-            } as React.CSSProperties}
-          />
-        ))}
+        {rainPieces.map(p =>
+          p.type === "dot" ? (
+            <div
+              key={p.id}
+              style={{
+                position: "absolute",
+                top: "-20px",
+                left: `${p.left}%`,
+                width: `${p.size}px`,
+                height: `${p.size}px`,
+                background: p.color,
+                borderRadius: "50%",
+                opacity: 0.75,
+                animationName: "kFall",
+                animationDuration: `${p.duration}s`,
+                animationTimingFunction: "linear",
+                animationDelay: `${p.delay}s`,
+                animationIterationCount: "infinite",
+                animationFillMode: "both",
+                "--rot": `${p.rot}deg`,
+                "--rot0": `${p.initialRot}deg`,
+                "--dx": `${p.dx}px`,
+              } as React.CSSProperties}
+            />
+          ) : (
+            <svg
+              key={p.id}
+              viewBox="0 0 24 24"
+              style={{
+                position: "absolute",
+                top: "-40px",
+                left: `${p.left}%`,
+                width: `${p.size}px`,
+                height: `${p.size}px`,
+                overflow: "visible",
+                opacity: 0.88,
+                animationName: "kFall",
+                animationDuration: `${p.duration}s`,
+                animationTimingFunction: "linear",
+                animationDelay: `${p.delay}s`,
+                animationIterationCount: "infinite",
+                animationFillMode: "both",
+                "--rot": `${p.rot}deg`,
+                "--rot0": `${p.initialRot}deg`,
+                "--dx": `${p.dx}px`,
+              } as React.CSSProperties}
+            >
+              <path
+                d="M12 21.593c-5.63-5.539-11-10.297-11-14.402 0-3.791 3.068-5.191 5.281-5.191 1.312 0 4.151.501 5.719 4.457 1.59-3.968 4.464-4.447 5.726-4.447 2.54 0 5.274 1.621 5.274 5.181 0 4.069-5.136 8.625-11 14.402z"
+                fill={p.color}
+              />
+            </svg>
+          )
+        )}
       </div>
 
       {/* Envelope + text overlay + button — above confetti (z-index 5) */}
