@@ -473,7 +473,7 @@ export default function BoardView() {
             </div>
             <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 flex flex-col items-center gap-2">
               <Button size="sm" className="rounded-full px-6 shadow-warm-lg h-11" onClick={() => setShowBidra(true)}>
-                <Plus className="w-4 h-4 mr-2" /> Legg til hilsen
+                <Plus className="w-4 h-4 mr-2" /> Send some love
               </Button>
               <Link
                 href={`/manage/${slug}`}
