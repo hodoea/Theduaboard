@@ -80,7 +80,6 @@ export default function Landing() {
 
   return (
     <div style={{ fontFamily: "'Lora', serif", background: "#FAF8F5", minHeight: "100vh" }}>
-
       {/* ── Hero ───────────────────────────────────────── */}
       <section style={{ textAlign: "center", padding: "80px 24px 64px", maxWidth: 640, margin: "0 auto" }}>
         <div style={{ display: "flex", justifyContent: "center", marginBottom: 20 }}>
@@ -143,7 +142,6 @@ export default function Landing() {
           Create a Careboard
         </Link>
       </section>
-
       {/* ── Demoboard ──────────────────────────────────── */}
       <section style={{ background: CREAM_BG, padding: "72px 24px 80px" }}>
         <div style={{ textAlign: "center", marginBottom: 36 }}>
@@ -260,7 +258,6 @@ export default function Landing() {
           </Link>
         </div>
       </section>
-
       {/* ── Body copy ──────────────────────────────────── */}
       <section style={{ background: "#FAF8F5", padding: "80px 24px" }}>
         <div style={{
@@ -290,7 +287,6 @@ export default function Landing() {
           </p>
         </div>
       </section>
-
       {/* ── The science behind it ──────────────────────── */}
       <section style={{ background: CREAM_BG, padding: "72px 24px" }}>
         <div style={{ maxWidth: 600, margin: "0 auto" }}>
@@ -314,14 +310,9 @@ export default function Landing() {
           }}>
             Research is clear on this.
           </p>
-          <p style={{ fontSize: 16, color: MUTED, lineHeight: 1.85 }}>
-            A meta-analysis of 104 studies found that patients with higher levels of perceived
-            social support had significantly lower mortality rates. Women with breast cancer who
-            had strong social networks were twice as likely to survive.
-          </p>
+          <p style={{ fontSize: 16, color: MUTED, lineHeight: 1.85 }}>A meta-analysis of 104 studies found that patients with higher levels of perceived social support had significantly lower mortality rates. F.ex women with breast cancer who had strong social networks were twice as likely to survive.</p>
         </div>
       </section>
-
       {/* ── Free + Donation ────────────────────────────── */}
       <section style={{ background: "#FAF8F5", padding: "80px 24px 96px" }}>
         <div style={{ maxWidth: 560, margin: "0 auto" }}>
@@ -396,7 +387,6 @@ export default function Landing() {
           </a>
         </div>
       </section>
-
       {/* ── Slideshow overlay ──────────────────────────── */}
       <AnimatePresence>
         {showSlideshow && (
