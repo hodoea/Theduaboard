@@ -262,7 +262,15 @@ export default function Landing() {
 
       {/* ── Body copy ──────────────────────────────────── */}
       <section style={{ background: "#FAF8F5", padding: "80px 24px" }}>
-        <div style={{ maxWidth: 600, margin: "0 auto", display: "flex", flexDirection: "column", gap: 28 }}>
+        <div style={{
+          maxWidth: 600,
+          margin: "0 auto",
+          borderTop: "1px solid rgba(196,137,106,0.20)",
+          paddingTop: 40,
+          display: "flex",
+          flexDirection: "column",
+          gap: 28,
+        }}>
           <p style={{ fontSize: 16, color: "#6B5048", lineHeight: 1.85 }}>
             Because when someone is going through something hard — they need to know that a specific
             human being stopped everything. Someone who has history with them. Who has laughed with
@@ -272,7 +280,6 @@ export default function Landing() {
             Someone who looked through their camera roll, found a photo from a holiday three summers
             ago, and wrote something from the heart just for them.
           </p>
-          <div style={{ height: 1, background: "rgba(196,137,106,0.20)", margin: "8px 0" }} />
           <p style={{ fontSize: 16, color: MUTED, lineHeight: 1.85, fontStyle: "italic" }}>
             That kind of love does not get lost in a group chat. It does not disappear after 24
             hours. It does not get buried under notifications.
@@ -280,18 +287,6 @@ export default function Landing() {
           <p style={{ fontSize: 16, color: "#5A3723", lineHeight: 1.85, fontWeight: 500 }}>
             It lives on the board. Waiting. Warm. Ready to open whenever they have the energy.
           </p>
-          <div style={{
-            borderLeft: "2px solid #C4896A",
-            paddingLeft: 24,
-            paddingTop: 4,
-            paddingBottom: 4,
-            marginTop: 8,
-          }}>
-            <p style={{ fontSize: 17, color: MUTED, lineHeight: 1.9, fontStyle: "italic" }}>
-              Just like plants need sunlight to grow — people need love to heal. Careboard is where
-              that love is gathered and shared in one beautiful collage for your loved one.
-            </p>
-          </div>
         </div>
       </section>
 
@@ -518,7 +513,7 @@ function DemoBoard({ onSlideshow }: { onSlideshow: () => void }) {
             whiteSpace: "nowrap",
           }}
         >
-          Create a Careboard 🌿
+          Add your message
         </Link>
       </div>
     </div>
