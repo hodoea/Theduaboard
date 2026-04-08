@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { motion, AnimatePresence } from "framer-motion";
 import { getAssetUrl } from "@/lib/utils";
 import { Illustrasjon } from "@/lib/illustrations";
-import { Plus, X, LayoutGrid, Pencil, Trash2, ChevronLeft, ChevronRight, Link2, Settings, ImagePlus } from "lucide-react";
+import { Plus, X, LayoutGrid, Pencil, Trash2, ChevronLeft, ChevronRight, Link2, Settings, ImagePlus, Share2, Copy, MessageCircle } from "lucide-react";
 import type { Tile } from "@workspace/api-client-react";
 import NotFound from "@/pages/not-found";
 import Contribute from "@/pages/contribute";
@@ -331,6 +331,8 @@ export default function BoardView() {
   const [isOrganizer, setIsOrganizer] = useState(false);
   const [showBannerModal, setShowBannerModal] = useState(false);
   const [splashDone, setSplashDone] = useState(false);
+  const [showShareSheet, setShowShareSheet] = useState(false);
+  const [copiedShare, setCopiedShare] = useState(false);
 
   useEffect(() => {
     setMineTileIds(getMineTileIds());
@@ -388,6 +390,19 @@ export default function BoardView() {
   const handleExpandClose = () => {
     setExpandIndex(null);
     requestAnimationFrame(() => window.scrollTo(0, savedScrollY.current));
+  };
+
+  const shareUrl = `${window.location.origin}${import.meta.env.BASE_URL}tavle/${slug}`;
+
+  const handleCopyBoardLink = () => {
+    navigator.clipboard.writeText(shareUrl);
+    setCopiedShare(true);
+    setTimeout(() => setCopiedShare(false), 3000);
+  };
+
+  const handleWhatsApp = () => {
+    const text = `I created a Careboard for ${board?.pasientNavn ?? "someone special"} who is going through something difficult right now. Add your love — a message, a prayer, a photo from a time you shared together. It takes two minutes and no account is needed. They will open it when they are ready: ${shareUrl}`;
+    window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(text)}`, "_blank");
   };
 
   return (
@@ -472,9 +487,21 @@ export default function BoardView() {
               )}
             </div>
             <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 flex flex-col items-center gap-2">
-              <Button size="sm" className="rounded-full px-6 shadow-warm-lg h-11" onClick={() => setShowBidra(true)}>
-                <Plus className="w-4 h-4 mr-2" /> Send some love
-              </Button>
+              <div className="flex items-center gap-2">
+                {isOrganizer && (
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    className="rounded-full px-5 shadow-warm-lg h-11 bg-white/90 border-warm-gold/30"
+                    onClick={() => setShowShareSheet(true)}
+                  >
+                    <Share2 className="w-4 h-4 mr-2" /> Share board
+                  </Button>
+                )}
+                <Button size="sm" className="rounded-full px-6 shadow-warm-lg h-11" onClick={() => setShowBidra(true)}>
+                  <Plus className="w-4 h-4 mr-2" /> Send some love
+                </Button>
+              </div>
               <Link
                 href={`/manage/${slug}`}
                 className="flex items-center gap-1 hover:opacity-80 transition-opacity"
@@ -484,6 +511,58 @@ export default function BoardView() {
                 Manage board
               </Link>
             </div>
+
+            {/* Share sheet overlay — organizer only */}
+            <AnimatePresence>
+              {showShareSheet && (
+                <motion.div
+                  key="share-sheet-backdrop"
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  className="fixed inset-0 z-[60] flex items-end justify-center"
+                  style={{ background: "rgba(30,20,10,0.35)", backdropFilter: "blur(2px)" }}
+                  onClick={() => setShowShareSheet(false)}
+                >
+                  <motion.div
+                    key="share-sheet"
+                    initial={{ y: "100%", opacity: 0 }}
+                    animate={{ y: 0, opacity: 1 }}
+                    exit={{ y: "100%", opacity: 0 }}
+                    transition={{ type: "spring", damping: 28, stiffness: 320 }}
+                    className="w-full max-w-md rounded-t-3xl p-6 space-y-4 shadow-xl"
+                    style={{ background: "#FDFAF5" }}
+                    onClick={e => e.stopPropagation()}
+                  >
+                    <div className="w-10 h-1 rounded-full bg-warm-gold/30 mx-auto mb-2" />
+                    <p style={{ fontFamily: "'Cormorant Garamond', serif", fontStyle: "italic", fontSize: "20px", color: "#5A3723", textAlign: "center", marginBottom: "4px" }}>
+                      Invite loved ones
+                    </p>
+                    <p style={{ fontFamily: "'Lora', serif", fontStyle: "italic", fontSize: "13px", color: "#8B7B70", textAlign: "center", marginBottom: "8px" }}>
+                      The more people who show up — the more {board.pasientNavn} will feel it.
+                    </p>
+                    <Button
+                      onClick={handleCopyBoardLink}
+                      size="lg"
+                      className="w-full justify-start gap-3"
+                      style={{ background: "#6B8E8A", borderColor: "#6B8E8A" }}
+                    >
+                      <Copy className="w-5 h-5 opacity-80" />
+                      {copiedShare ? "Link copied. Now share it. 🌿" : "Copy link"}
+                    </Button>
+                    <Button
+                      onClick={handleWhatsApp}
+                      variant="secondary"
+                      size="lg"
+                      className="w-full justify-start gap-3 text-[#075E54] hover:text-[#075E54] hover:bg-[#25D366]/10 border-transparent"
+                    >
+                      <MessageCircle className="w-5 h-5 text-[#25D366]" />
+                      Share on WhatsApp
+                    </Button>
+                  </motion.div>
+                </motion.div>
+              )}
+            </AnimatePresence>
           </motion.div>
         ) : isMobile ? (
           <MobileSlideshowMode key="slideshow-mobile" board={board} onClose={() => setMode("scroll")} />

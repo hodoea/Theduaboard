@@ -131,7 +131,7 @@ export default function Onboarding() {
       });
 
       localStorage.setItem(`careboard_organizer_${res.slug}`, "true");
-      setLocation(`/bekreftelse/${res.slug}`);
+      setLocation(`/tavle/${res.slug}`);
     } catch (error) {
       console.error("Failed to create board", error);
       setIsSubmitting(false);
