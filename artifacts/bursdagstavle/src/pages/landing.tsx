@@ -3,6 +3,7 @@ import { Link } from "wouter";
 import { getAssetUrl } from "@/lib/utils";
 import { AnimatePresence, motion } from "framer-motion";
 import { X, ChevronLeft, ChevronRight, Heart, ExternalLink } from "lucide-react";
+import logoImg from "@assets/Careboardlogo_1775674288206.png";
 
 const WARM = "#5A3723";
 const MUTED = "#8B6B5E";
@@ -84,17 +85,17 @@ export default function Landing() {
       <section style={{ textAlign: "center", padding: "80px 24px 64px", maxWidth: 640, margin: "0 auto" }}>
         <div style={{ display: "flex", justifyContent: "center", marginBottom: 20 }}>
           <div style={{
-            width: 64,
-            height: 64,
+            width: 80,
+            height: 80,
             borderRadius: "50%",
-            background: "#FDF8F3",
-            border: "1.5px solid rgba(196,137,106,0.25)",
-            boxShadow: "0 4px 16px rgba(90,55,35,0.10)",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
+            overflow: "hidden",
+            boxShadow: "0 4px 20px rgba(90,55,35,0.15)",
           }}>
-            <Heart size={24} color={ACCENT} strokeWidth={1.5} />
+            <img
+              src={logoImg}
+              alt="Careboard"
+              style={{ width: "100%", height: "100%", objectFit: "cover" }}
+            />
           </div>
         </div>
         <p style={{
