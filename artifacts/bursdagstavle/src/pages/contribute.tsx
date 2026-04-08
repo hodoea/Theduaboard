@@ -120,9 +120,9 @@ function StarterDropdown({
 }
 
 const FIXED_STARTERS = [
-  "💛 Hvis jeg måtte beskrive deg i ett øyeblikk ville det være...",
-  "🎈 Det morsomste minnet jeg har med deg er...",
-  "💐 På denne spesielle dagen vil jeg at du skal vite at...",
+  "💛 I think about you every day and...",
+  "🌿 What I want you to know is...",
+  "🕊️ When you are well again we will...",
 ];
 
 /* ─── Main component ───────────────────────────────────────────────── */
@@ -294,10 +294,9 @@ export default function Contribute({ inlineSlug, onClose }: { inlineSlug?: strin
           <div className="w-24 h-24 rounded-full bg-accent/20 text-accent mx-auto flex items-center justify-center mb-6">
             <CheckCircle2 className="w-12 h-12" />
           </div>
-          <h2 className="text-4xl font-display">Din hilsen er lagt til!</h2>
+          <h2 className="text-4xl font-display">Your love has been added! 💛</h2>
           <p className="text-muted-foreground text-lg font-sans">
-            Tusen takk for at du bidrar til å gjøre {board.pasientNavn}s dag
-            spesiell.
+            Thank you for showing up for {board.pasientNavn}. It means everything.
           </p>
           <div className="pt-8 space-y-4">
             <Button
@@ -312,7 +311,7 @@ export default function Contribute({ inlineSlug, onClose }: { inlineSlug?: strin
               See the board.
             </Button>
             <Button onClick={resetForm} variant="ghost" className="w-full">
-              Legg til ny hilsen.
+              Add another message.
             </Button>
           </div>
         </motion.div>
@@ -450,7 +449,7 @@ export default function Contribute({ inlineSlug, onClose }: { inlineSlug?: strin
                           fontStyle: "italic",
                         }}
                       >
-                        Bytt bilde
+                        Change photo
                       </span>
                     </div>
                     <button
@@ -477,7 +476,7 @@ export default function Contribute({ inlineSlug, onClose }: { inlineSlug?: strin
                         justifyContent: "center",
                         padding: 0,
                       }}
-                      aria-label="Fjern bilde"
+                      aria-label="Remove photo"
                     >
                       <svg width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
                         <line x1="2" y1="2" x2="12" y2="12" stroke="#C8A09A" strokeWidth="2" strokeLinecap="round"/>
@@ -498,7 +497,7 @@ export default function Contribute({ inlineSlug, onClose }: { inlineSlug?: strin
                         opacity: 0.75,
                       }}
                     >
-                      Last opp bilde
+                      Upload picture
                     </p>
                     <p
                       style={{
@@ -509,7 +508,7 @@ export default function Contribute({ inlineSlug, onClose }: { inlineSlug?: strin
                         opacity: 0.5,
                       }}
                     >
-                      (valgfritt)
+                      (optional)
                     </p>
                   </div>
                 )}
@@ -555,7 +554,7 @@ export default function Contribute({ inlineSlug, onClose }: { inlineSlug?: strin
                         opacity: 0.55,
                       }}
                     >
-                      Legg igjen en melding...
+                      Leave a message...
                     </span>
                     <span
                       className="blinking-cursor"
@@ -621,7 +620,7 @@ export default function Contribute({ inlineSlug, onClose }: { inlineSlug?: strin
                       textUnderlineOffset: "3px",
                     }}
                   >
-                    Eller finn de første ordene her
+                    Or find the first words here
                   </button>
 
                   <AnimatePresence>
@@ -655,7 +654,7 @@ export default function Contribute({ inlineSlug, onClose }: { inlineSlug?: strin
           size="lg"
           className="w-full text-lg h-14 shadow-warm-lg"
         >
-          {isSubmitting ? "Sender kjærlighet..." : "Send your love 🌿"}
+          {isSubmitting ? "Sending your love..." : "Send your love 🌿"}
         </Button>
       </div>
     </PageWrapper>

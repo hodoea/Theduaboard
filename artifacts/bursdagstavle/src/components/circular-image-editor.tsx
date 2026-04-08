@@ -243,7 +243,7 @@ export function CircularImageEditor({
           className="w-full"
           style={{ background: "#C4896A", color: "#fff" }}
         >
-          Bruk dette bildet
+          Use this photo
         </Button>
         <Button
           onClick={onCancel}
@@ -251,7 +251,7 @@ export function CircularImageEditor({
           size="lg"
           className="w-full text-muted-foreground"
         >
-          Last opp annet bilde
+          Upload a different photo
         </Button>
       </div>
     </div>

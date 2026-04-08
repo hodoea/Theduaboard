@@ -240,11 +240,11 @@ export function ImageCropEditor({
         )}
       </div>
       <p className="text-center text-muted-foreground italic text-sm mt-3">
-        Dra og zoom for å justere bildet.
+        Drag and zoom to adjust.
       </p>
       <div className="flex justify-center mt-4">
         <Button onClick={handleConfirm} size="lg" className="min-w-[200px]">
-          Bruk dette bildet
+          Use this photo
         </Button>
       </div>
     </>

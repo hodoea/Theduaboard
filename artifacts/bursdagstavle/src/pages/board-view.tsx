@@ -360,8 +360,8 @@ export default function BoardView() {
     return (
       <div className="min-h-screen flex items-center justify-center bg-background text-center px-6">
         <div>
-          <p className="text-lg font-display text-foreground mb-2">Noe gikk galt</p>
-          <p className="text-muted-foreground font-sans text-sm">Prøv igjen senere.</p>
+          <p className="text-lg font-display text-foreground mb-2">Something went wrong</p>
+          <p className="text-muted-foreground font-sans text-sm">Please try again later.</p>
         </div>
       </div>
     );
@@ -719,7 +719,7 @@ function EditTilePanel({ tile, slug, onClose }: { tile: Tile; slug: string; onCl
         {/* Header */}
         <div className="flex items-center justify-between px-6 pt-6 pb-4 border-b border-[#EDE5DC]">
           <span style={{ fontFamily: "'Playfair Display', serif", fontStyle: "italic", fontSize: "22px", color: "#5A3723" }}>
-            Rediger hilsen
+            Edit message
           </span>
           <button
             onClick={onClose}
@@ -744,7 +744,7 @@ function EditTilePanel({ tile, slug, onClose }: { tile: Tile; slug: string; onCl
 
           {/* Image area */}
           <div className="space-y-1.5">
-            <label className="text-sm font-sans font-medium text-foreground/70">Bilde (valgfritt)</label>
+            <label className="text-sm font-sans font-medium text-foreground/70">Photo (optional)</label>
             <div
               className="relative overflow-hidden rounded-xl border border-[#D4A5A0]/30 bg-[#F5EDE4] cursor-pointer"
               style={{ aspectRatio: "16/7" }}
@@ -754,7 +754,7 @@ function EditTilePanel({ tile, slug, onClose }: { tile: Tile; slug: string; onCl
                 <div className="absolute inset-0 group">
                   <img src={imagePreview} alt="Bilde" className="w-full h-full object-cover" />
                   <div className="absolute inset-0 bg-black/30 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-                    <span style={{ fontFamily: "'Lora', serif", fontStyle: "italic", fontSize: "13px", color: "white" }}>Bytt bilde</span>
+                    <span style={{ fontFamily: "'Lora', serif", fontStyle: "italic", fontSize: "13px", color: "white" }}>Change photo</span>
                   </div>
                   <button
                     onClick={(e) => {
@@ -764,7 +764,7 @@ function EditTilePanel({ tile, slug, onClose }: { tile: Tile; slug: string; onCl
                       setImageClearedUrl(true);
                     }}
                     className="absolute top-2 right-2 w-7 h-7 rounded-full bg-white/90 flex items-center justify-center shadow"
-                    aria-label="Fjern bilde"
+                    aria-label="Remove photo"
                   >
                     <X className="w-3.5 h-3.5 text-[#C8A09A]" />
                   </button>
@@ -772,7 +772,7 @@ function EditTilePanel({ tile, slug, onClose }: { tile: Tile; slug: string; onCl
               ) : (
                 <div className="absolute inset-0 flex flex-col items-center justify-center gap-1">
                   <span style={{ fontFamily: "'Lora', serif", fontStyle: "italic", fontSize: "13px", color: "#8B6B5E", opacity: 0.7 }}>
-                    Klikk for å laste opp bilde
+                    Click to upload a photo
                   </span>
                 </div>
               )}
@@ -782,7 +782,7 @@ function EditTilePanel({ tile, slug, onClose }: { tile: Tile; slug: string; onCl
 
           {/* Message */}
           <div className="space-y-1.5">
-            <label className="text-sm font-sans font-medium text-foreground/70">Melding</label>
+            <label className="text-sm font-sans font-medium text-foreground/70">Message</label>
             <div
               className="relative rounded-xl border border-[#D4A5A0]/40 bg-white overflow-hidden"
               style={{ minHeight: "120px" }}
@@ -821,7 +821,7 @@ function EditTilePanel({ tile, slug, onClose }: { tile: Tile; slug: string; onCl
                   paddingBottom: "12px",
                   overflowY: "hidden",
                 }}
-                placeholder="Legg igjen en melding..."
+                placeholder="Leave a message..."
               />
             </div>
           </div>
@@ -833,7 +833,7 @@ function EditTilePanel({ tile, slug, onClose }: { tile: Tile; slug: string; onCl
               disabled={!name.trim() || isSaving}
               className="flex-1 h-11"
             >
-              {isSaving ? "Lagrer..." : "Lagre endringer"}
+              {isSaving ? "Saving..." : "Save changes"}
             </Button>
             <Button
               variant="outline"
@@ -841,7 +841,7 @@ function EditTilePanel({ tile, slug, onClose }: { tile: Tile; slug: string; onCl
               className="h-11"
               disabled={isSaving}
             >
-              Avbryt
+              Cancel
             </Button>
           </div>
 
@@ -854,11 +854,11 @@ function EditTilePanel({ tile, slug, onClose }: { tile: Tile; slug: string; onCl
                 style={{ fontFamily: "'Lora', serif", fontStyle: "italic" }}
               >
                 <Trash2 className="w-4 h-4" />
-                Slett hilsen
+                Delete message
               </button>
             ) : (
               <div className="space-y-3">
-                <p className="text-sm font-sans text-foreground/70">Er du sikker? Dette kan ikke angres.</p>
+                <p className="text-sm font-sans text-foreground/70">Are you sure? This cannot be undone.</p>
                 <div className="flex gap-3">
                   <Button
                     variant="outline"
@@ -867,7 +867,7 @@ function EditTilePanel({ tile, slug, onClose }: { tile: Tile; slug: string; onCl
                     size="sm"
                     className="h-9 border-red-300 text-red-600 hover:bg-red-50"
                   >
-                    {isDeleting ? "Sletter..." : "Ja, slett"}
+                    {isDeleting ? "Deleting..." : "Yes, delete"}
                   </Button>
                   <Button
                     variant="ghost"
@@ -876,7 +876,7 @@ function EditTilePanel({ tile, slug, onClose }: { tile: Tile; slug: string; onCl
                     className="h-9"
                     disabled={isDeleting}
                   >
-                    Avbryt
+                    Cancel
                   </Button>
                 </div>
               </div>
@@ -1107,7 +1107,7 @@ function EditButton({ onClick }: { onClick: () => void }) {
   return (
     <button
       onClick={(e) => { e.stopPropagation(); onClick(); }}
-      title="Rediger din hilsen"
+      title="Edit your message"
       style={{
         position: "absolute",
         top: "6px",
@@ -1125,7 +1125,7 @@ function EditButton({ onClick }: { onClick: () => void }) {
         boxShadow: "0 1px 4px rgba(90,55,35,0.12)",
         padding: 0,
       }}
-      aria-label="Rediger hilsen"
+      aria-label="Edit message"
     >
       <Pencil style={{ width: "11px", height: "11px", color: "#C4896A" }} />
     </button>
