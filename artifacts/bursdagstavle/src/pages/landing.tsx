@@ -81,7 +81,7 @@ export default function Landing() {
   return (
     <div style={{ fontFamily: "'Lora', serif", background: "#FAF8F5", minHeight: "100vh" }}>
       {/* ── Hero ───────────────────────────────────────── */}
-      <section style={{ textAlign: "center", padding: "80px 24px 64px", maxWidth: 640, margin: "0 auto" }}>
+      <section style={{ textAlign: "center", padding: "72px 24px 40px", maxWidth: 640, margin: "0 auto" }}>
         <div style={{ display: "flex", justifyContent: "center", marginBottom: 20 }}>
           <div style={{
             width: 80,
@@ -119,28 +119,10 @@ export default function Landing() {
           love,{" "}
           <span style={{ fontStyle: "italic", color: ACCENT }}>gathered.</span>
         </h1>
-        <p style={{ fontSize: 18, color: MUTED, lineHeight: 1.8, maxWidth: 520, margin: "0 auto 40px" }}>
+        <p style={{ fontSize: 18, color: MUTED, lineHeight: 1.8, maxWidth: 520, margin: "0 auto 0" }}>
           One calm, private place where everyone's love gathers. Messages. Prayers. Photos from
-          better times. The patient opens it whenever they have the energy — and feels everyone
-          who loves them, all at once.
+          better times.
         </p>
-        <Link
-          href="/opprett"
-          style={{
-            display: "inline-block",
-            background: ACCENT,
-            color: "#fff",
-            borderRadius: 50,
-            padding: "16px 40px",
-            fontFamily: "'Lora', serif",
-            fontSize: 16,
-            textDecoration: "none",
-            boxShadow: "0 4px 24px rgba(196,137,106,0.35)",
-            letterSpacing: "0.01em",
-          }}
-        >
-          Create a Careboard
-        </Link>
       </section>
       {/* ── Demoboard ──────────────────────────────────── */}
       <section style={{ background: CREAM_BG, padding: "72px 24px 80px" }}>
@@ -237,8 +219,21 @@ export default function Landing() {
           <DemoBoard onSlideshow={openSlideshow} />
         </div>
 
+        {/* Moved sentence */}
+        <p style={{
+          textAlign: "center",
+          fontSize: 17,
+          color: MUTED,
+          lineHeight: 1.8,
+          maxWidth: 480,
+          margin: "40px auto 0",
+          fontStyle: "italic",
+        }}>
+          The patient opens it whenever they have the energy — and feels everyone who loves them, all at once.
+        </p>
+
         {/* After demo — CTA */}
-        <div style={{ textAlign: "center", maxWidth: 340, margin: "48px auto 0" }}>
+        <div style={{ textAlign: "center", maxWidth: 340, margin: "32px auto 0" }}>
           <Link
             href="/opprett"
             style={{
