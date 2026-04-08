@@ -116,7 +116,7 @@ export default function Landing() {
           lineHeight: 1.15,
           marginBottom: 28,
         }}>
-          Love,{" "}
+          love,{" "}
           <span style={{ fontStyle: "italic", color: ACCENT }}>gathered.</span>
         </h1>
         <p style={{ fontSize: 18, color: MUTED, lineHeight: 1.8, maxWidth: 520, margin: "0 auto 40px" }}>
