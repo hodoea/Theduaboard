@@ -14,8 +14,8 @@ const memUpload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 
 /**
  * POST /upload
  *
- * Receives a file via multipart/form-data, uploads it to GCS,
- * and returns the serving URL.
+ * Receives a file via multipart/form-data and returns a base64 data URL.
+ * Stored directly in the database — no external storage dependency.
  */
 router.post("/upload", memUpload.single("file"), async (req: Request, res: Response) => {
   try {
@@ -23,8 +23,9 @@ router.post("/upload", memUpload.single("file"), async (req: Request, res: Respo
       res.status(400).json({ error: "Ingen fil lastet opp" });
       return;
     }
-    const objectPath = await objectStorageService.uploadBuffer(req.file.buffer, req.file.mimetype);
-    res.json({ url: `/api/storage${objectPath}` });
+    const base64 = req.file.buffer.toString("base64");
+    const dataUrl = `data:${req.file.mimetype};base64,${base64}`;
+    res.json({ url: dataUrl });
   } catch (err) {
     req.log.error({ err }, "Feil ved bildeopplasting");
     res.status(500).json({ error: "Opplasting feilet" });
