@@ -324,4 +324,34 @@ router.post("/setningsstarter", async (req, res) => {
   }
 });
 
+// GET /api/admin/boards — password protected
+router.get("/admin/boards", async (req, res) => {
+  const secret = process.env.ADMIN_SECRET;
+  const auth = req.headers.authorization;
+  if (!secret || auth !== `Bearer ${secret}`) {
+    res.status(401).json({ error: "Unauthorized" });
+    return;
+  }
+  try {
+    const boardKeys = await dbList("board:");
+    const boards = await Promise.all(
+      boardKeys.map(async (key: string) => {
+        const board = await dbGet(key);
+        if (!board) return null;
+        const tileKeys = await dbList(`tile:${board.slug}:`);
+        return { ...board, tileCount: tileKeys.length };
+      })
+    );
+    const sorted = boards
+      .filter(Boolean)
+      .sort((a: any, b: any) =>
+        new Date(b.opprettetVed).getTime() - new Date(a.opprettetVed).getTime()
+      );
+    res.json(sorted);
+  } catch (err) {
+    req.log.error({ err }, "Error fetching admin boards");
+    res.status(500).json({ error: "Internal server error" });
+  }
+});
+
 export default router;

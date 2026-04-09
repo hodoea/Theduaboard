@@ -1,0 +1,136 @@
+Backend-kode
+Legg til i artifacts/api-server/src/routes/tavler.ts (eller en ny admin.ts-fil):
+
+// GET /api/admin/boards — password protected
+router.get("/admin/boards", async (req, res) => {
+  const secret = process.env.ADMIN_SECRET;
+  const auth = req.headers.authorization;
+  if (!secret || auth !== `Bearer ${secret}`) {
+    return res.status(401).json({ error: "Unauthorized" });
+  }
+  const boardKeys = await dbList("board:");
+  const boards = await Promise.all(
+    boardKeys.map(async (key) => {
+      const board = await dbGet(key);
+      if (!board) return null;
+      const tileKeys = await dbList(`tile:${board.slug}:`);
+      return { ...board, tileCount: tileKeys.length };
+    })
+  );
+  const sorted = boards
+    .filter(Boolean)
+    .sort((a, b) =>
+      new Date(b.opprettetVed).getTime() - new Date(a.opprettetVed).getTime()
+    );
+  res.json(sorted);
+});
+
+Frontend-kode
+Ny fil src/pages/admin.tsx:
+
+import { useState, useEffect } from "react";
+const WARM = "#5A3723";
+const MUTED = "#8B6B5E";
+const ACCENT = "#C4896A";
+export default function Admin() {
+  const [password, setPassword] = useState(
+    sessionStorage.getItem("admin_secret") || ""
+  );
+  const [input, setInput] = useState("");
+  const [boards, setBoards] = useState<any[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+  const fetchBoards = async (secret: string) => {
+    setLoading(true);
+    setError("");
+    try {
+      const res = await fetch("/api/admin/boards", {
+        headers: { Authorization: `Bearer ${secret}` },
+      });
+      if (res.status === 401) { setError("Feil passord"); return; }
+      const data = await res.json();
+      setBoards(data);
+      sessionStorage.setItem("admin_secret", secret);
+      setPassword(secret);
+    } catch {
+      setError("Noe gikk galt");
+    } finally {
+      setLoading(false);
+    }
+  };
+  useEffect(() => {
+    if (password) fetchBoards(password);
+  }, []);
+  if (!password) {
+    return (
+      <div style={{ minHeight: "100vh", display: "flex", alignItems: "center", justifyContent: "center", background: "#FAF8F5" }}>
+        <div style={{ background: "#fff", borderRadius: 16, padding: "40px 32px", boxShadow: "0 4px 32px rgba(90,55,35,0.09)", width: 320 }}>
+          <p style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: 22, color: WARM, marginBottom: 20 }}>Admin</p>
+          <input
+            type="password"
+            placeholder="Passord"
+            value={input}
+            onChange={e => setInput(e.target.value)}
+            onKeyDown={e => e.key === "Enter" && fetchBoards(input)}
+            style={{ width: "100%", padding: "10px 12px", borderRadius: 8, border: "1px solid rgba(196,137,106,0.3)", fontSize: 14, boxSizing: "border-box", marginBottom: 12 }}
+          />
+          {error && <p style={{ color: "#c0392b", fontSize: 13, marginBottom: 8 }}>{error}</p>}
+          <button
+            onClick={() => fetchBoards(input)}
+            style={{ width: "100%", background: ACCENT, color: "#fff", border: "none", borderRadius: 8, padding: "11px 0", cursor: "pointer", fontSize: 14 }}
+          >
+            Logg inn
+          </button>
+        </div>
+      </div>
+    );
+  }
+  return (
+    <div style={{ minHeight: "100vh", background: "#FAF8F5", padding: "40px 24px" }}>
+      <div style={{ maxWidth: 1000, margin: "0 auto" }}>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 28 }}>
+          <p style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: 28, color: WARM }}>
+            Admin — {boards.length} tavler
+          </p>
+          <button
+            onClick={() => fetchBoards(password)}
+            style={{ background: "none", border: `1px solid rgba(196,137,106,0.3)`, borderRadius: 8, padding: "7px 16px", cursor: "pointer", fontSize: 13, color: MUTED }}
+          >
+            {loading ? "Laster..." : "↻ Oppdater"}
+          </button>
+        </div>
+        <div style={{ overflowX: "auto" }}>
+          <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 14, fontFamily: "'Lora', serif" }}>
+            <thead>
+              <tr style={{ borderBottom: "2px solid rgba(196,137,106,0.2)" }}>
+                {["Navn", "Slug", "Opprettet", "E-post", "Hilsener", "Status", ""].map(h => (
+                  <th key={h} style={{ textAlign: "left", padding: "10px 12px", color: MUTED, fontWeight: 600, fontSize: 12, letterSpacing: "0.05em", textTransform: "uppercase" }}>{h}</th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {boards.map((b, i) => (
+                <tr key={b.slug} style={{ borderBottom: "1px solid rgba(196,137,106,0.10)", background: i % 2 === 0 ? "#fff" : "transparent" }}>
+                  <td style={{ padding: "10px 12px", color: WARM, fontWeight: 600 }}>{b.pasientNavn}</td>
+                  <td style={{ padding: "10px 12px", color: MUTED, fontStyle: "italic" }}>{b.slug}</td>
+                  <td style={{ padding: "10px 12px", color: MUTED }}>{new Date(b.opprettetVed).toLocaleDateString("nb-NO")}</td>
+                  <td style={{ padding: "10px 12px", color: MUTED }}>{b.organizer_email || "—"}</td>
+                  <td style={{ padding: "10px 12px", color: WARM, textAlign: "center" }}>{b.tileCount}</td>
+                  <td style={{ padding: "10px 12px" }}>
+                    <span style={{ background: b.payment_status === "paid" ? "#e8f5e9" : "#fff3e0", color: b.payment_status === "paid" ? "#2e7d32" : "#e65100", borderRadius: 6, padding: "2px 8px", fontSize: 12 }}>
+                      {b.payment_status === "paid" ? "Betalt" : b.payment_status}
+                    </span>
+                  </td>
+                  <td style={{ padding: "10px 12px" }}>
+                    <a href={`/tavle/${b.slug}`} target="_blank" rel="noreferrer" style={{ color: ACCENT, textDecoration: "none", fontSize: 13 }}>Åpne →</a>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  );
+}
+
