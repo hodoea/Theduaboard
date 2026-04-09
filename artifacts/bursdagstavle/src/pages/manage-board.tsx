@@ -81,7 +81,6 @@ export default function ManageBoard() {
   });
 
   const [name, setName] = useState("");
-  const [age, setAge] = useState("");
   const [openingLine, setOpeningLine] = useState("");
   const [infoError, setInfoError] = useState("");
   const [infoState, runInfo] = useSaveState();
@@ -98,7 +97,6 @@ export default function ManageBoard() {
   useEffect(() => {
     if (board) {
       setName(board.pasientNavn ?? "");
-      setAge(board.alder != null ? String(board.alder) : "");
       setOpeningLine(board.åpningslinje ?? "");
       setIntroMessage(board.splash_message ?? "");
     }
@@ -132,7 +130,7 @@ export default function ManageBoard() {
       const res = await fetch(`/api/tavler/${slug}/info`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ pasientNavn: name || undefined, alder: age, åpningslinje: openingLine }),
+        body: JSON.stringify({ pasientNavn: name || undefined, åpningslinje: openingLine }),
       });
       if (!res.ok) {
         const body = await res.json().catch(() => ({}));
@@ -230,19 +228,6 @@ export default function ManageBoard() {
               value={name}
               onChange={e => setName(e.target.value)}
               placeholder="Their name"
-            />
-          </div>
-
-          <div style={{ marginBottom: "16px" }}>
-            <label style={label}>Age</label>
-            <input
-              style={{ ...input, width: "120px" }}
-              type="number"
-              min={1}
-              max={150}
-              value={age}
-              onChange={e => setAge(e.target.value)}
-              placeholder="—"
             />
           </div>
 
