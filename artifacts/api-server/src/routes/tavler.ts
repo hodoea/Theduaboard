@@ -76,7 +76,7 @@ router.post("/tavler", async (req, res) => {
       banner_theme: validThemes.includes(banner_theme) ? banner_theme : "navy",
       banner_custom_url: banner_custom_url ? normalizeBildeUrl(banner_custom_url) : null,
       introFotoUrl: null,
-      splash_message: splash_message || "Gratulerer med dagen 🎂",
+      splash_message: splash_message || "Hope this cheers you up",
       opprettetVed: new Date().toISOString(),
     };
 
@@ -109,7 +109,7 @@ router.get("/tavler/:slug", async (req, res) => {
         new Date(a.opprettetVed).getTime() - new Date(b.opprettetVed).getTime()
       );
 
-    const splash_message = board.splash_message ?? "Gratulerer med dagen 🎂";
+    const splash_message = board.splash_message ?? "Hope this cheers you up";
     res.json({ ...board, splash_message, tiles: sortedTiles });
   } catch (err) {
     req.log.error({ err }, "Feil ved henting av tavle");
