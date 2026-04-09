@@ -265,20 +265,7 @@ export default function Landing() {
           gap: 28,
         }}>
           <p style={{ fontSize: 16, color: "#6B5048", lineHeight: 1.85 }}>
-            Because when someone is going through something hard — they need to know that a specific
-            human being stopped everything. Someone who has history with them. Who has laughed with
-            them. Who has shown up for them before.
-          </p>
-          <p style={{ fontSize: 16, color: "#6B5048", lineHeight: 1.85 }}>
-            Someone who looked through their camera roll, found a photo from a holiday three summers
-            ago, and wrote something from the heart just for them.
-          </p>
-          <p style={{ fontSize: 16, color: MUTED, lineHeight: 1.85, fontStyle: "italic" }}>
-            That kind of love does not get lost in a group chat. It does not disappear after 24
-            hours. It does not get buried under notifications.
-          </p>
-          <p style={{ fontSize: 16, color: "#5A3723", lineHeight: 1.85, fontWeight: 500 }}>
-            It lives on the board. Waiting. Warm. Ready to open whenever they have the energy.
+            Careboard shares a love that won't get lost in a group chat or buried under notifications. Love that's always there when they need a pick-me-up.
           </p>
         </div>
       </section>
