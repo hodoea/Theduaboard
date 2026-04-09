@@ -487,19 +487,19 @@ export default function BoardView() {
               )}
             </div>
             <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 flex flex-col items-center gap-2">
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2 flex-nowrap">
                 {isOrganizer && (
                   <Button
                     size="sm"
                     variant="outline"
-                    className="rounded-full px-5 shadow-warm-lg h-11 bg-white/90 border-warm-gold/30"
+                    className="rounded-full px-4 shadow-warm-lg h-10 bg-white/90 border-warm-gold/30 whitespace-nowrap text-xs sm:text-sm sm:px-5 sm:h-11"
                     onClick={() => setShowShareSheet(true)}
                   >
-                    <Share2 className="w-4 h-4 mr-2" /> Share board
+                    <Share2 className="w-3.5 h-3.5 mr-1.5 sm:w-4 sm:h-4 sm:mr-2" /> Share board
                   </Button>
                 )}
-                <Button size="sm" className="rounded-full px-6 shadow-warm-lg h-11" onClick={() => setShowBidra(true)}>
-                  <Plus className="w-4 h-4 mr-2" /> Send some love
+                <Button size="sm" className="rounded-full px-4 shadow-warm-lg h-10 whitespace-nowrap text-xs sm:text-sm sm:px-6 sm:h-11" onClick={() => setShowBidra(true)}>
+                  <Plus className="w-3.5 h-3.5 mr-1.5 sm:w-4 sm:h-4 sm:mr-2" /> Send love
                 </Button>
               </div>
               <Link

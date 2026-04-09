@@ -318,7 +318,7 @@ export default function ManageBoard() {
               style={{ ...input, minHeight: "80px", resize: "vertical" }}
               value={introMessage}
               onChange={e => setIntroMessage(e.target.value)}
-              placeholder="e.g. hope this cheers you up 💛"
+              placeholder="Hope this careboard cheers you up 💛"
             />
           </div>
 

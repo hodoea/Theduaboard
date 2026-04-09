@@ -78,7 +78,7 @@ export default function IntroPage() {
   const [buttonOpacity, setButtonOpacity] = useState(0);
 
   const name = board?.pasientNavn ?? "";
-  const splashMessage = board?.splash_message ?? "hope this cheers you up 💛";
+  const splashMessage = board?.splash_message ?? "Hope this careboard cheers you up 💛";
 
   const { displayed: displayedName, done: nameDone } = useTypewriter(name, 70, startNameTyping && !!name);
   const { displayed: displayedMessage } = useTypewriter(splashMessage, 70, startMessageTyping && !!splashMessage);
