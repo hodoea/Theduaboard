@@ -1,6 +1,7 @@
 import { Router, type IRouter, type Request, type Response } from "express";
 import { Readable } from "stream";
 import multer from "multer";
+import { Jimp } from "jimp";
 import {
   RequestUploadUrlBody,
   RequestUploadUrlResponse,
@@ -9,13 +10,29 @@ import { ObjectStorageService, ObjectNotFoundError } from "../lib/objectStorage"
 
 const router: IRouter = Router();
 const objectStorageService = new ObjectStorageService();
-const memUpload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 10 * 1024 * 1024 } });
+const memUpload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 5 * 1024 * 1024 } });
+
+const MAX_DIMENSION = 1800;
+
+async function resizeImageBuffer(buffer: Buffer): Promise<{ buffer: Buffer; mime: string }> {
+  const image = await Jimp.fromBuffer(buffer);
+  const { width, height } = image.bitmap;
+  if (width > MAX_DIMENSION || height > MAX_DIMENSION) {
+    if (width >= height) {
+      image.resize({ w: MAX_DIMENSION });
+    } else {
+      image.resize({ h: MAX_DIMENSION });
+    }
+  }
+  const resized = await image.getBuffer("image/jpeg", { quality: 92 });
+  return { buffer: resized, mime: "image/jpeg" };
+}
 
 /**
  * POST /upload
  *
- * Receives a file via multipart/form-data and returns a base64 data URL.
- * Stored directly in the database — no external storage dependency.
+ * Receives a file via multipart/form-data, resizes if needed (max 1800px),
+ * and returns a base64 data URL. Stored directly in the database.
  */
 router.post("/upload", memUpload.single("file"), async (req: Request, res: Response) => {
   try {
@@ -23,8 +40,9 @@ router.post("/upload", memUpload.single("file"), async (req: Request, res: Respo
       res.status(400).json({ error: "Ingen fil lastet opp" });
       return;
     }
-    const base64 = req.file.buffer.toString("base64");
-    const dataUrl = `data:${req.file.mimetype};base64,${base64}`;
+    const { buffer, mime } = await resizeImageBuffer(req.file.buffer);
+    const base64 = buffer.toString("base64");
+    const dataUrl = `data:${mime};base64,${base64}`;
     res.json({ url: dataUrl });
   } catch (err) {
     req.log.error({ err }, "Feil ved bildeopplasting");
