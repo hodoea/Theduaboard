@@ -15,6 +15,31 @@ import { SplashScreen } from "@/components/splash-screen";
 
 const TILE_ROTATIONS = [-1.5, 0.8, -0.5, 1.8, -1.2];
 
+function compressImageFile(file: File, maxDim = 1200, quality = 0.85): Promise<File> {
+  return new Promise((resolve) => {
+    const img = new Image();
+    const url = URL.createObjectURL(file);
+    img.onload = () => {
+      URL.revokeObjectURL(url);
+      let { naturalWidth: w, naturalHeight: h } = img;
+      if (w > maxDim || h > maxDim) {
+        if (w >= h) { h = Math.round(h * maxDim / w); w = maxDim; }
+        else { w = Math.round(w * maxDim / h); h = maxDim; }
+      }
+      const canvas = document.createElement("canvas");
+      canvas.width = w;
+      canvas.height = h;
+      const ctx = canvas.getContext("2d")!;
+      ctx.drawImage(img, 0, 0, w, h);
+      canvas.toBlob((blob) => {
+        resolve(blob ? new File([blob], "photo.jpg", { type: "image/jpeg" }) : file);
+      }, "image/jpeg", quality);
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); resolve(file); };
+    img.src = url;
+  });
+}
+
 const BANNER_GRADIENTS: Record<string, string> = {
   navy: "linear-gradient(135deg, #1B2E5E 0%, #2C4A8A 35%, #8BA3C4 65%, #D8CFC0 100%)",
   rose: "linear-gradient(135deg, #C84040 0%, #D47060 35%, #E8A898 65%, #F8E0D8 100%)",
@@ -634,6 +659,7 @@ function EditTilePanel({ tile, slug, onClose }: { tile: Tile; slug: string; onCl
   const [imagePreview, setImagePreview] = useState<string | null>(tile.bildeUrl || null);
   const [imageClearedUrl, setImageClearedUrl] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
+  const [uploadError, setUploadError] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -648,23 +674,30 @@ function EditTilePanel({ tile, slug, onClose }: { tile: Tile; slug: string; onCl
 
   useEffect(() => { autoResize(); }, [message, autoResize]);
 
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files[0]) {
-      const file = e.target.files[0];
+      const raw = e.target.files[0];
+      e.target.value = "";
+      const file = await compressImageFile(raw);
       setImageFile(file);
       setImagePreview(URL.createObjectURL(file));
       setImageClearedUrl(false);
-      e.target.value = "";
     }
   };
 
   const handleSave = async () => {
     if (!name.trim()) return;
     setIsSaving(true);
+    setUploadError(false);
     try {
       let bildeUrl: string | null | undefined = undefined;
       if (imageFile) {
         bildeUrl = await uploadPhoto(imageFile);
+        if (!bildeUrl) {
+          setUploadError(true);
+          setIsSaving(false);
+          return;
+        }
       } else if (imageClearedUrl) {
         bildeUrl = null;
       }
@@ -827,6 +860,11 @@ function EditTilePanel({ tile, slug, onClose }: { tile: Tile; slug: string; onCl
           </div>
 
           {/* Actions */}
+          {uploadError && (
+            <p className="text-sm text-center" style={{ color: "#B04040", fontFamily: "'Lora', serif", fontStyle: "italic" }}>
+              Photo upload failed. Please try a smaller image.
+            </p>
+          )}
           <div className="flex gap-3 pt-1">
             <Button
               onClick={handleSave}

@@ -9,7 +9,7 @@ export interface ImageTransform {
 
 interface CircularImageEditorProps {
   src: string;
-  onConfirm: (transform: ImageTransform) => void;
+  onConfirm: (blob: Blob) => void;
   onCancel: () => void;
   size?: number;
   maskType?: "circle" | "rectangle";
@@ -26,6 +26,7 @@ export function CircularImageEditor({
   const imgRef = useRef<HTMLImageElement | null>(null);
   const [imgLoaded, setImgLoaded] = useState(false);
   const [transform, setTransform] = useState<ImageTransform>({ x: 0, y: 0, scale: 1 });
+  const [isExporting, setIsExporting] = useState(false);
 
   const dragState = useRef({
     active: false,
@@ -154,11 +155,47 @@ export function CircularImageEditor({
   }, []);
 
   const handleConfirm = useCallback(() => {
-    onConfirm({
-      x: transform.x / size,
-      y: transform.y / size,
-      scale: transform.scale,
-    });
+    const img = imgRef.current;
+    if (!img) return;
+
+    setIsExporting(true);
+
+    const outputSize = Math.min(size * 2, 1200);
+    const canvas = document.createElement("canvas");
+    canvas.width = outputSize;
+    canvas.height = outputSize;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) { setIsExporting(false); return; }
+
+    const naturalRatio = img.naturalWidth / img.naturalHeight;
+    let renderedW: number;
+    let renderedH: number;
+    if (naturalRatio >= 1) {
+      renderedH = size * transform.scale;
+      renderedW = renderedH * naturalRatio;
+    } else {
+      renderedW = size * transform.scale;
+      renderedH = renderedW / naturalRatio;
+    }
+
+    const sf = img.naturalWidth / renderedW;
+    const imgLeft = size / 2 + transform.x - renderedW / 2;
+    const imgTop = size / 2 + transform.y - renderedH / 2;
+    const srcX = -imgLeft * sf;
+    const srcY = -imgTop * sf;
+    const srcW = size * sf;
+    const srcH = size * sf;
+
+    ctx.drawImage(img, srcX, srcY, srcW, srcH, 0, 0, outputSize, outputSize);
+
+    canvas.toBlob(
+      (blob) => {
+        setIsExporting(false);
+        if (blob) onConfirm(blob);
+      },
+      "image/jpeg",
+      0.85,
+    );
   }, [transform, onConfirm, size]);
 
   const imgStyle: React.CSSProperties = {
@@ -214,7 +251,7 @@ export function CircularImageEditor({
             >
               <img
                 src={src}
-                alt="Juster"
+                alt="Adjust"
                 style={imgStyle}
                 draggable={false}
               />
@@ -233,17 +270,18 @@ export function CircularImageEditor({
       </div>
 
       <p className="text-sm italic font-serif text-muted-foreground text-center">
-        Dra for å justere — klyp for å zoome
+        Drag to reframe — pinch to zoom
       </p>
 
       <div className="flex flex-col gap-3 w-full max-w-xs">
         <Button
           onClick={handleConfirm}
+          disabled={isExporting || !imgLoaded}
           size="lg"
           className="w-full"
           style={{ background: "#C4896A", color: "#fff" }}
         >
-          Use this photo
+          {isExporting ? "Processing…" : "Use this photo"}
         </Button>
         <Button
           onClick={onCancel}

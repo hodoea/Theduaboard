@@ -6,7 +6,7 @@ import { PageWrapper } from "@/components/page-wrapper";
 import { useBursdagstavler } from "@/hooks/use-bursdag";
 import { getAssetUrl } from "@/lib/utils";
 import { ChevronLeft, Camera, ImagePlus } from "lucide-react";
-import { CircularImageEditor, type ImageTransform } from "@/components/circular-image-editor";
+import { CircularImageEditor } from "@/components/circular-image-editor";
 
 type BannerTheme = "healing" | "strength" | "comfort" | "custom";
 
@@ -40,7 +40,6 @@ export default function Onboarding() {
   const [imagePreview, setImagePreview] = useState<string | null>(null);
   const [adjustingSrc, setAdjustingSrc] = useState<string | null>(null);
   const [adjustingFile, setAdjustingFile] = useState<File | null>(null);
-  const [imageTransform, setImageTransform] = useState<ImageTransform | null>(null);
 
   const [bannerTheme, setBannerTheme] = useState<BannerTheme>("healing");
   const [bannerCustomFile, setBannerCustomFile] = useState<File | null>(null);
@@ -82,11 +81,10 @@ export default function Onboarding() {
     }
   };
 
-  const handleEditorConfirm = (transform: ImageTransform) => {
-    if (!adjustingFile || !adjustingSrc) return;
-    setImageFile(adjustingFile);
-    setImagePreview(adjustingSrc);
-    setImageTransform(transform);
+  const handleEditorConfirm = (blob: Blob) => {
+    const file = new File([blob], "photo.jpg", { type: "image/jpeg" });
+    setImageFile(file);
+    setImagePreview(URL.createObjectURL(blob));
     setAdjustingSrc(null);
     setAdjustingFile(null);
   };
@@ -121,7 +119,6 @@ export default function Onboarding() {
           pasientNavn: name,
           alder: null,
           bildeUrl,
-          bildejustering: imageTransform ?? undefined,
           åpningslinje: openingLine || null,
           bursdagDato: null,
           relasjon: null,
@@ -151,18 +148,7 @@ export default function Onboarding() {
       ? `url(${bannerCustomPreview})`
       : BANNER_THEMES[bannerTheme]?.backgroundImage ?? BANNER_THEMES.cream.backgroundImage;
 
-  const photoImgStyle: React.CSSProperties = imageTransform
-    ? {
-        position: "absolute",
-        top: "50%",
-        left: "50%",
-        transform: `translate(calc(-50% + ${imageTransform.x * 90}px), calc(-50% + ${imageTransform.y * 90}px)) scale(${imageTransform.scale})`,
-        transformOrigin: "center center",
-        minWidth: "100%",
-        minHeight: "100%",
-        objectFit: "contain",
-      }
-    : { width: "100%", height: "100%", objectFit: "cover" };
+  const photoImgStyle: React.CSSProperties = { width: "100%", height: "100%", objectFit: "cover" };
 
   /* ─────────────────────────────────────────────────
      Step 3: split-screen layout (early return)
@@ -837,17 +823,7 @@ export default function Onboarding() {
                           <img
                             src={imagePreview}
                             alt="Preview"
-                            style={imageTransform ? {
-                              position: "absolute",
-                              top: "50%",
-                              left: "50%",
-                              transform: `translate(calc(-50% + ${imageTransform.x * 256}px), calc(-50% + ${imageTransform.y * 256}px)) scale(${imageTransform.scale})`,
-                              transformOrigin: "center center",
-                              minWidth: "100%",
-                              minHeight: "100%",
-                              objectFit: "contain",
-                            } : undefined}
-                            className={imageTransform ? "" : "w-full h-full object-cover"}
+                            className="w-full h-full object-cover"
                           />
                           <div className="absolute inset-0 bg-background/40 backdrop-blur-sm flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300">
                             <span style={{ ...lora, fontStyle: "italic", color: "white", fontSize: "14px" }}>Change photo</span>

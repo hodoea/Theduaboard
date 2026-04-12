@@ -7,7 +7,7 @@ import { useBursdagstavler, useGetTavle, addMineTileId } from "@/hooks/use-bursd
 import { getGetTavleQueryKey } from "@workspace/api-client-react";
 import { CheckCircle2 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
-import { CircularImageEditor, type ImageTransform } from "@/components/circular-image-editor";
+import { CircularImageEditor } from "@/components/circular-image-editor";
 
 
 /* ─── Camera frame icon ────────────────────────────────────────────── */
@@ -146,11 +146,10 @@ export default function Contribute({ inlineSlug, onClose }: { inlineSlug?: strin
   const [imagePreview, setImagePreview] = useState<string | null>(null);
   const [adjustingSrc, setAdjustingSrc] = useState<string | null>(null);
   const [adjustingFile, setAdjustingFile] = useState<File | null>(null);
-  const [imageTransform, setImageTransform] = useState<ImageTransform | null>(null);
   const imageAreaRef = useRef<HTMLDivElement>(null);
-  const [imageAreaSize, setImageAreaSize] = useState(256);
 
   const [nameError, setNameError] = useState(false);
+  const [uploadError, setUploadError] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
   const [showStarters, setShowStarters] = useState(false);
@@ -166,12 +165,6 @@ export default function Contribute({ inlineSlug, onClose }: { inlineSlug?: strin
   }, []);
 
   useEffect(() => { autoResize(); }, [message, autoResize]);
-
-  useEffect(() => {
-    if (imageAreaRef.current) {
-      setImageAreaSize(imageAreaRef.current.offsetWidth);
-    }
-  }, [imageState]);
 
   if (boardLoading || !board) {
     return (
@@ -190,11 +183,11 @@ export default function Contribute({ inlineSlug, onClose }: { inlineSlug?: strin
     }
   };
 
-  const handleEditorConfirm = (transform: ImageTransform) => {
-    if (!adjustingFile || !adjustingSrc) return;
-    setImageFile(adjustingFile);
-    setImagePreview(adjustingSrc);
-    setImageTransform(transform);
+  const handleEditorConfirm = (blob: Blob) => {
+    const file = new File([blob], "photo.jpg", { type: "image/jpeg" });
+    const objectUrl = URL.createObjectURL(blob);
+    setImageFile(file);
+    setImagePreview(objectUrl);
     setImageState("uploaded");
     setAdjustingSrc(null);
     setAdjustingFile(null);
@@ -227,10 +220,16 @@ export default function Contribute({ inlineSlug, onClose }: { inlineSlug?: strin
       return;
     }
     setIsSubmitting(true);
+    setUploadError(false);
     try {
       let bildeUrl: string | null = null;
       if (imageState === "uploaded" && imageFile) {
         bildeUrl = await uploadPhoto(imageFile);
+        if (!bildeUrl) {
+          setUploadError(true);
+          setIsSubmitting(false);
+          return;
+        }
       }
       const newTile = await addTile.mutateAsync({
         slug: slug!,
@@ -260,7 +259,6 @@ export default function Contribute({ inlineSlug, onClose }: { inlineSlug?: strin
     setImageFile(null);
     setImagePreview(null);
     setImageState("default");
-    setImageTransform(null);
     setAdjustingSrc(null);
     setAdjustingFile(null);
     setNameError(false);
@@ -429,17 +427,7 @@ export default function Contribute({ inlineSlug, onClose }: { inlineSlug?: strin
                     <img
                       src={imagePreview}
                       alt="Polaroid"
-                      style={imageTransform ? {
-                        position: "absolute",
-                        top: "50%",
-                        left: "50%",
-                        transform: `translate(calc(-50% + ${imageTransform.x * imageAreaSize}px), calc(-50% + ${imageTransform.y * imageAreaSize}px)) scale(${imageTransform.scale})`,
-                        transformOrigin: "center center",
-                        minWidth: "100%",
-                        minHeight: "100%",
-                        objectFit: "contain",
-                      } : undefined}
-                      className={imageTransform ? "" : "w-full h-full object-cover"}
+                      className="w-full h-full object-cover"
                     />
                     <div className="absolute inset-0 bg-black/30 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
                       <span
@@ -457,7 +445,6 @@ export default function Contribute({ inlineSlug, onClose }: { inlineSlug?: strin
                         e.stopPropagation();
                         setImagePreview(null);
                         setImageFile(null);
-                        setImageTransform(null);
                         setImageState("default");
                         if (fileInputRef.current) fileInputRef.current.value = "";
                       }}
@@ -647,7 +634,12 @@ export default function Contribute({ inlineSlug, onClose }: { inlineSlug?: strin
       />
 
       {/* Submit */}
-      <div className="mt-10">
+      <div className="mt-10 space-y-3">
+        {uploadError && (
+          <p className="text-center text-sm" style={{ color: "#B04040", fontFamily: "'Lora', serif" }}>
+            The photo couldn't be uploaded. Please try a different photo or send without one.
+          </p>
+        )}
         <Button
           onClick={handleSubmit}
           disabled={isSubmitting}
