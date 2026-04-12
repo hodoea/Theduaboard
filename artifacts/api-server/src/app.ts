@@ -30,8 +30,8 @@ app.use(
   }),
 );
 app.use(cors());
-app.use(express.json());
-app.use(express.urlencoded({ extended: true }));
+app.use(express.json({ limit: "5mb" }));
+app.use(express.urlencoded({ extended: true, limit: "5mb" }));
 
 const db = new Database();
 const objectStorageService = new ObjectStorageService();
@@ -58,6 +58,12 @@ function escapeHtml(str: string): string {
 
 function normalizeBildeUrl(rawBildeUrl: string): string {
   if (rawBildeUrl.startsWith("/api/storage/objects/")) {
+    return rawBildeUrl;
+  }
+  if (rawBildeUrl.startsWith("/api/images/")) {
+    return rawBildeUrl;
+  }
+  if (rawBildeUrl.startsWith("data:")) {
     return rawBildeUrl;
   }
   if (rawBildeUrl.startsWith("/objects/")) {

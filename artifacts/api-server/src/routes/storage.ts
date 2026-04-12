@@ -1,7 +1,9 @@
 import { Router, type IRouter, type Request, type Response } from "express";
 import { Readable } from "stream";
+import { randomUUID } from "crypto";
 import multer from "multer";
 import { Jimp } from "jimp";
+import Database from "@replit/database";
 import {
   RequestUploadUrlBody,
   RequestUploadUrlResponse,
@@ -10,9 +12,22 @@ import { ObjectStorageService, ObjectNotFoundError } from "../lib/objectStorage"
 
 const router: IRouter = Router();
 const objectStorageService = new ObjectStorageService();
+const db = new Database();
+
 const memUpload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 5 * 1024 * 1024 } });
 
-const MAX_DIMENSION = 1800;
+const MAX_DIMENSION = 1200;
+
+async function dbGet(key: string): Promise<any> {
+  const result = await db.get(key);
+  if (!result.ok) return null;
+  const val = result.value;
+  if (val === null || val === undefined) return null;
+  if (typeof val === "string") {
+    try { return JSON.parse(val); } catch { return val; }
+  }
+  return val;
+}
 
 async function resizeImageBuffer(buffer: Buffer): Promise<{ buffer: Buffer; mime: string }> {
   const image = await Jimp.fromBuffer(buffer);
@@ -24,29 +39,59 @@ async function resizeImageBuffer(buffer: Buffer): Promise<{ buffer: Buffer; mime
       image.resize({ h: MAX_DIMENSION });
     }
   }
-  const resized = await image.getBuffer("image/jpeg", { quality: 92 });
+  const resized = await image.getBuffer("image/jpeg", { quality: 88 });
   return { buffer: resized, mime: "image/jpeg" };
 }
 
 /**
  * POST /upload
  *
- * Receives a file via multipart/form-data, resizes if needed (max 1800px),
- * and returns a base64 data URL. Stored directly in the database.
+ * Receives a file via multipart/form-data, resizes if needed (max 1200px),
+ * stores the JPEG in the database at key image:{uuid}, and returns a
+ * short URL /api/images/{uuid} that the client can use in tile JSON.
  */
 router.post("/upload", memUpload.single("file"), async (req: Request, res: Response) => {
   try {
     if (!req.file) {
-      res.status(400).json({ error: "Ingen fil lastet opp" });
+      res.status(400).json({ error: "No file uploaded" });
       return;
     }
-    const { buffer, mime } = await resizeImageBuffer(req.file.buffer);
+    const { buffer } = await resizeImageBuffer(req.file.buffer);
+    const id = randomUUID();
     const base64 = buffer.toString("base64");
-    const dataUrl = `data:${mime};base64,${base64}`;
-    res.json({ url: dataUrl });
+    await db.set(`image:${id}`, base64);
+    res.json({ url: `/api/images/${id}` });
   } catch (err) {
-    req.log.error({ err }, "Feil ved bildeopplasting");
-    res.status(500).json({ error: "Opplasting feilet" });
+    req.log.error({ err }, "Image upload failed");
+    res.status(500).json({ error: "Upload failed" });
+  }
+});
+
+/**
+ * GET /images/:id
+ *
+ * Serves a stored image by ID. The image is stored as raw base64 in the DB.
+ */
+router.get("/images/:id", async (req: Request, res: Response) => {
+  try {
+    const { id } = req.params;
+    if (!id || !/^[0-9a-f-]{36}$/.test(id)) {
+      res.status(400).json({ error: "Invalid image ID" });
+      return;
+    }
+    const base64 = await dbGet(`image:${id}`);
+    if (!base64 || typeof base64 !== "string") {
+      res.status(404).json({ error: "Image not found" });
+      return;
+    }
+    const buffer = Buffer.from(base64, "base64");
+    res
+      .set("Content-Type", "image/jpeg")
+      .set("Cache-Control", "public, max-age=31536000, immutable")
+      .send(buffer);
+  } catch (err) {
+    req.log.error({ err }, "Image serve failed");
+    res.status(500).json({ error: "Failed to serve image" });
   }
 });
 
