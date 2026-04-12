@@ -229,7 +229,7 @@ export default function Landing() {
           margin: "40px auto 0",
           fontStyle: "italic",
         }}>
-          The patient opens it whenever they have the energy — and feels everyone who loves them, all at once.
+          Your loved one opens it whenever they have the energy and feels the love from everyone at one calm place.
         </p>
 
         {/* After demo — CTA */}
