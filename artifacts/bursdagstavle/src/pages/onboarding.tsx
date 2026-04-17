@@ -672,7 +672,7 @@ export default function Onboarding() {
      Steps 1 & 2: unchanged layout
   ───────────────────────────────────────────────── */
   return (
-    <PageWrapper className="items-start justify-start pt-24 pb-6 px-6 sm:pt-28 sm:px-12 sm:pb-12 relative overflow-hidden">
+    <PageWrapper className="items-start justify-start pt-28 pb-6 px-6 sm:pt-32 sm:px-12 sm:pb-12 relative overflow-hidden">
 
       {/* Back + progress */}
       <div className="absolute top-8 left-0 w-full px-8 flex justify-between items-center z-20 max-w-4xl mx-auto left-1/2 -translate-x-1/2">
