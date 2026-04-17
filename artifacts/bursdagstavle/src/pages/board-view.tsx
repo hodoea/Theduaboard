@@ -452,7 +452,7 @@ export default function BoardView() {
       )}
       <AnimatePresence mode="wait">
         {mode === "scroll" ? (
-          <motion.div key="scroll" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.6 }} className="pb-32">
+          <motion.div key="scroll" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.6 }} className="pb-32 min-h-screen">
             <BoardHeader board={board} isOrganizer={isOrganizer} onEditBanner={() => setShowBannerModal(true)} />
             <div className="max-w-6xl mx-auto px-3 sm:px-8 mt-6">
               {hasTiles ? (
