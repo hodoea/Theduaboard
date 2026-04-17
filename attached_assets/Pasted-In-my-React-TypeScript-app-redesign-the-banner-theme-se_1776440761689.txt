@@ -1,0 +1,126 @@
+In my React + TypeScript app, redesign the banner/theme selection UI with these requirements:
+1. A 3-column preset grid where each option is a thumbnail (background-image),
+   a teal ✓ badge appears top-right when selected, and the card scales up slightly
+   (transform: scale(1.04)) with a teal border. Smooth 200ms transitions.
+2. A full-width custom upload card below the grid with a dashed border, upload icon,
+   and "Last opp ditt eget bilde / JPEG, PNG eller WebP" label. Once a file is
+   chosen, fill the card with the image thumbnail and show the ✓ badge.
+3. A live preview panel that updates instantly as the user switches themes — 
+   fade the preview out (opacity 0) for 150ms then swap the background-image.
+   On mobile: show the preview card at the top. On desktop: show a phone-frame
+   mockup on the right 60% of the screen.
+4. A pill-shaped CTA button and a plain text skip link below it.
+5. Bug fix: always use a valid fallback theme key (e.g. "healing") — never
+   reference a theme key like "cream" that doesn't exist in your theme map.
+
+Key Code Patterns
+Theme map and fade logic:
+
+const BANNER_THEMES = {
+  healing:  { label: "Helbredelse",  backgroundImage: `url(/images/banner-healing.png)`  },
+  strength: { label: "Styrke",       backgroundImage: `url(/images/banner-strength.png)` },
+  comfort:  { label: "Trøst",        backgroundImage: `url(/images/banner-comfort.png)`  },
+};
+// Fade on switch — avoids jarring jump between background-images
+const handleBannerThemeChange = (theme) => {
+  setBannerFading(true);
+  setTimeout(() => {
+    setBannerTheme(theme);
+    setBannerFading(false);
+  }, 150);
+};
+// Safe fallback — never reference a key that might not exist
+const previewBannerBg =
+  bannerTheme === "custom" && bannerCustomPreview
+    ? `url(${bannerCustomPreview})`
+    : BANNER_THEMES[bannerTheme]?.backgroundImage ?? BANNER_THEMES.healing.backgroundImage;
+
+3-column preset grid:
+
+<div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: "10px" }}>
+  {["healing", "strength", "comfort"].map(theme => {
+    const t = BANNER_THEMES[theme];
+    const isSelected = bannerTheme === theme;
+    return (
+      <div key={theme} style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
+        <div
+          onClick={() => handleBannerThemeChange(theme)}
+          style={{
+            position: "relative",
+            height: "90px",
+            borderRadius: "12px",
+            backgroundImage: t.backgroundImage,
+            backgroundSize: "cover",
+            backgroundPosition: "center",
+            cursor: "pointer",
+            border: isSelected ? "2.5px solid #6B8E8A" : "2px solid transparent",
+            boxShadow: isSelected ? "0 4px 14px rgba(107,142,138,0.32)" : "0 1px 4px rgba(90,55,35,0.10)",
+            transform: isSelected ? "scale(1.04)" : "scale(1)",
+            transition: "transform 200ms ease, border-color 200ms, box-shadow 200ms",
+          }}
+        >
+          {isSelected && (
+            <div style={{
+              position: "absolute", top: "6px", right: "6px",
+              width: "20px", height: "20px", borderRadius: "50%",
+              background: "#6B8E8A", color: "white",
+              fontSize: "11px", fontWeight: 700,
+              display: "flex", alignItems: "center", justifyContent: "center",
+            }}>✓</div>
+          )}
+        </div>
+        <span style={{ fontSize: "11px", textAlign: "center" }}>{t.label}</span>
+      </div>
+    );
+  })}
+</div>
+
+Full-width custom upload card:
+
+<div
+  onClick={() => fileInputRef.current?.click()}
+  style={{
+    position: "relative",
+    height: "72px",
+    borderRadius: "12px",
+    cursor: "pointer",
+    backgroundImage: customPreview ? `url(${customPreview})` : undefined,
+    backgroundSize: "cover",
+    backgroundPosition: "center",
+    background: customPreview ? undefined : "#F5F8F5",
+    border: bannerTheme === "custom" ? "2.5px solid #6B8E8A" : "2px dashed #8FAF8A",
+    display: "flex", alignItems: "center", justifyContent: "center", gap: "10px",
+    transition: "border-color 200ms, box-shadow 200ms",
+  }}
+>
+  {!customPreview && (
+    <>
+      <UploadIcon />
+      <span>Last opp ditt eget bilde</span>
+      <span style={{ fontSize: "11px", opacity: 0.6 }}>JPEG, PNG eller WebP</span>
+    </>
+  )}
+  {bannerTheme === "custom" && customPreview && (
+    <div style={{
+      position: "absolute", top: "6px", right: "6px",
+      width: "20px", height: "20px", borderRadius: "50%",
+      background: "#6B8E8A", color: "white", fontSize: "11px", fontWeight: 700,
+      display: "flex", alignItems: "center", justifyContent: "center",
+    }}>✓</div>
+  )}
+</div>
+<input ref={fileInputRef} type="file" accept="image/jpeg,image/png,image/webp"
+  onChange={handleFileChange} style={{ display: "none" }} />
+
+Live preview with fade:
+
+<div style={{
+  width: "100%", height: "100%",
+  backgroundImage: previewBannerBg,
+  backgroundSize: "cover",
+  backgroundPosition: "center",
+  opacity: bannerFading ? 0 : 1,
+  transition: "opacity 150ms ease",
+}} />
+
+The core lesson: always guard your theme map lookups with ?. and a hardcoded valid fallback — BANNER_THEMES[theme]?.backgroundImage ?? BANNER_THEMES.healing.backgroundImage — so a stale or unexpected theme value never breaks the UI.

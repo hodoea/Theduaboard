@@ -25,7 +25,7 @@ const TOTAL_STEPS = 3;
 const heading = { fontFamily: "'Cormorant Garamond', 'Playfair Display', serif", fontStyle: "italic" };
 const lora = { fontFamily: "'Lora', serif" };
 const loraDempt = { fontFamily: "'Lora', serif", fontStyle: "italic", color: "#8B7B70" };
-const tealbtn = { background: "#6B8E8A", borderColor: "#6B8E8A" };
+const tealbtn = { background: "#6B8E8A", borderColor: "#6B8E8A", borderRadius: "9999px" };
 
 export default function Onboarding() {
   const [, setLocation] = useLocation();
@@ -146,7 +146,7 @@ export default function Onboarding() {
   const previewBannerBg =
     bannerTheme === "custom" && bannerCustomPreview
       ? `url(${bannerCustomPreview})`
-      : BANNER_THEMES[bannerTheme]?.backgroundImage ?? BANNER_THEMES.cream.backgroundImage;
+      : BANNER_THEMES[bannerTheme]?.backgroundImage ?? BANNER_THEMES.healing.backgroundImage;
 
   const photoImgStyle: React.CSSProperties = { width: "100%", height: "100%", objectFit: "cover" };
 
@@ -204,60 +204,77 @@ export default function Onboarding() {
               <span style={{ color: "#B07A60" }}>{previewName}</span>
             </h2>
 
-            {/* Horizontal scroll banner row */}
-            <div style={{ overflowX: "auto", display: "flex", gap: "12px", paddingBottom: "4px", margin: "0 -20px", padding: "0 20px 4px" }}>
+            {/* 3-column preset grid */}
+            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: "10px" }}>
               {PRESET_ORDER.map(theme => {
                 const t = BANNER_THEMES[theme];
                 const isSelected = bannerTheme === theme;
                 return (
-                  <div
-                    key={theme}
-                    onClick={() => handleBannerThemeChange(theme)}
-                    style={{ flexShrink: 0, width: "120px", cursor: "pointer", display: "flex", flexDirection: "column", gap: "6px" }}
-                  >
+                  <div key={theme} style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
                     <div
+                      onClick={() => handleBannerThemeChange(theme)}
                       style={{
-                        height: "70px",
+                        position: "relative",
+                        height: "90px",
                         borderRadius: "12px",
                         backgroundImage: t.backgroundImage,
                         backgroundSize: "cover",
                         backgroundPosition: "center",
-                        border: isSelected ? "2px solid #6B8E8A" : "2px solid transparent",
-                        boxShadow: isSelected ? "0 2px 10px rgba(107,142,138,0.25)" : "0 1px 4px rgba(90,55,35,0.10)",
-                        outline: isSelected ? "2px solid #6B8E8A" : "none",
-                        outlineOffset: "2px",
+                        cursor: "pointer",
+                        border: isSelected ? "2.5px solid #6B8E8A" : "2px solid transparent",
+                        boxShadow: isSelected ? "0 4px 14px rgba(107,142,138,0.32)" : "0 1px 4px rgba(90,55,35,0.10)",
+                        transform: isSelected ? "scale(1.04)" : "scale(1)",
+                        transition: "transform 200ms ease, border-color 200ms, box-shadow 200ms",
                       }}
-                    />
-                    <span style={{ ...lora, fontSize: "12px", color: "#5A3723" }}>{t.label}</span>
+                    >
+                      {isSelected && (
+                        <div style={{
+                          position: "absolute", top: "6px", right: "6px",
+                          width: "20px", height: "20px", borderRadius: "50%",
+                          background: "#6B8E8A", color: "white",
+                          fontSize: "11px", fontWeight: 700,
+                          display: "flex", alignItems: "center", justifyContent: "center",
+                        }}>✓</div>
+                      )}
+                    </div>
+                    <span style={{ ...lora, fontSize: "11px", textAlign: "center", color: "#5A3723" }}>{t.label}</span>
                   </div>
                 );
               })}
-              {/* Custom */}
-              <div
-                onClick={() => bannerFileInputRef.current?.click()}
-                style={{ flexShrink: 0, width: "120px", cursor: "pointer", display: "flex", flexDirection: "column", gap: "6px" }}
-              >
-                <div
-                  style={{
-                    height: "70px",
-                    borderRadius: "12px",
-                    backgroundImage: bannerCustomPreview ? `url(${bannerCustomPreview})` : undefined,
-                    backgroundSize: "cover",
-                    backgroundPosition: "center",
-                    background: bannerCustomPreview ? undefined : "#F5F8F5",
-                    border: bannerTheme === "custom" ? "2px solid #6B8E8A" : "2px dashed #8FAF8A",
-                    boxShadow: bannerTheme === "custom" ? "0 2px 10px rgba(107,142,138,0.25)" : "0 1px 4px rgba(90,55,35,0.06)",
-                    outline: bannerTheme === "custom" ? "2px solid #6B8E8A" : "none",
-                    outlineOffset: "2px",
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                  }}
-                >
-                  {!bannerCustomPreview && <ImagePlus style={{ width: "20px", height: "20px", color: "#8FAF8A" }} />}
-                </div>
-                <span style={{ ...lora, fontSize: "12px", color: "#5A3723" }}>Custom</span>
-              </div>
+            </div>
+
+            {/* Full-width custom upload card */}
+            <div
+              onClick={() => bannerFileInputRef.current?.click()}
+              style={{
+                position: "relative",
+                height: "72px",
+                borderRadius: "12px",
+                cursor: "pointer",
+                backgroundImage: bannerCustomPreview ? `url(${bannerCustomPreview})` : undefined,
+                backgroundSize: "cover",
+                backgroundPosition: "center",
+                background: bannerCustomPreview ? undefined : "#F5F8F5",
+                border: bannerTheme === "custom" ? "2.5px solid #6B8E8A" : "2px dashed #8FAF8A",
+                boxShadow: bannerTheme === "custom" ? "0 4px 14px rgba(107,142,138,0.32)" : "0 1px 4px rgba(90,55,35,0.06)",
+                display: "flex", alignItems: "center", justifyContent: "center", gap: "10px",
+                transition: "border-color 200ms, box-shadow 200ms",
+              }}
+            >
+              {!bannerCustomPreview && (
+                <>
+                  <ImagePlus style={{ width: "18px", height: "18px", color: "#8FAF8A", flexShrink: 0 }} />
+                  <span style={{ ...loraDempt, fontSize: "13px" }}>Upload your own image</span>
+                </>
+              )}
+              {bannerTheme === "custom" && (
+                <div style={{
+                  position: "absolute", top: "6px", right: "6px",
+                  width: "20px", height: "20px", borderRadius: "50%",
+                  background: "#6B8E8A", color: "white", fontSize: "11px", fontWeight: 700,
+                  display: "flex", alignItems: "center", justifyContent: "center",
+                }}>✓</div>
+              )}
             </div>
 
             {/* Name input */}
@@ -295,7 +312,7 @@ export default function Onboarding() {
               {isSubmitting ? "Creating board..." : "Looks perfect →"}
             </Button>
             <button
-              onClick={() => handleSubmit("cream")}
+              onClick={() => handleSubmit("healing")}
               disabled={isSubmitting}
               style={{ ...loraDempt, fontSize: "12px", color: "#8FAF8A", textAlign: "center", textDecoration: "underline", textUnderlineOffset: "3px" }}
             >
@@ -423,77 +440,86 @@ export default function Onboarding() {
                 <span style={{ color: "#B07A60" }}>{previewName}</span>
               </h2>
 
-              {/* Stacked banner cards */}
-              <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
+              {/* 3-column preset grid */}
+              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: "10px" }}>
                 {PRESET_ORDER.map(theme => {
                   const t = BANNER_THEMES[theme];
                   const isSelected = bannerTheme === theme;
                   return (
-                    <div
-                      key={theme}
-                      onClick={() => handleBannerThemeChange(theme)}
-                      style={{ cursor: "pointer", display: "flex", flexDirection: "column", gap: "5px" }}
-                    >
+                    <div key={theme} style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
                       <div
+                        onClick={() => handleBannerThemeChange(theme)}
                         style={{
-                          height: "70px",
+                          position: "relative",
+                          height: "90px",
                           borderRadius: "12px",
                           backgroundImage: t.backgroundImage,
                           backgroundSize: "cover",
                           backgroundPosition: "center",
-                          border: isSelected ? "2px solid #6B8E8A" : "2px solid transparent",
-                          boxShadow: isSelected ? "0 2px 12px rgba(107,142,138,0.28)" : "0 1px 4px rgba(90,55,35,0.10)",
-                          outline: isSelected ? "2px solid #6B8E8A" : "none",
-                          outlineOffset: "2px",
-                          transition: "border-color 200ms, box-shadow 200ms",
+                          cursor: "pointer",
+                          border: isSelected ? "2.5px solid #6B8E8A" : "2px solid transparent",
+                          boxShadow: isSelected ? "0 4px 14px rgba(107,142,138,0.32)" : "0 1px 4px rgba(90,55,35,0.10)",
+                          transform: isSelected ? "scale(1.04)" : "scale(1)",
+                          transition: "transform 200ms ease, border-color 200ms, box-shadow 200ms",
                         }}
-                      />
-                      <span style={{ ...lora, fontSize: "12px", color: "#5A3723" }}>{t.label}</span>
+                      >
+                        {isSelected && (
+                          <div style={{
+                            position: "absolute", top: "6px", right: "6px",
+                            width: "20px", height: "20px", borderRadius: "50%",
+                            background: "#6B8E8A", color: "white",
+                            fontSize: "11px", fontWeight: 700,
+                            display: "flex", alignItems: "center", justifyContent: "center",
+                          }}>✓</div>
+                        )}
+                      </div>
+                      <span style={{ ...lora, fontSize: "11px", textAlign: "center", color: "#5A3723" }}>{t.label}</span>
                     </div>
                   );
                 })}
-
-                {/* Custom upload card */}
-                <div
-                  onClick={() => bannerFileInputRef.current?.click()}
-                  style={{ cursor: "pointer", display: "flex", flexDirection: "column", gap: "5px" }}
-                >
-                  <div
-                    style={{
-                      height: "70px",
-                      borderRadius: "12px",
-                      backgroundImage: bannerCustomPreview ? `url(${bannerCustomPreview})` : undefined,
-                      backgroundSize: "cover",
-                      backgroundPosition: "center",
-                      background: bannerCustomPreview ? undefined : "#F5F8F5",
-                      border: bannerTheme === "custom" ? "2px solid #6B8E8A" : "2px dashed #8FAF8A",
-                      boxShadow: bannerTheme === "custom" ? "0 2px 12px rgba(107,142,138,0.28)" : "0 1px 4px rgba(90,55,35,0.06)",
-                      outline: bannerTheme === "custom" ? "2px solid #6B8E8A" : "none",
-                      outlineOffset: "2px",
-                      display: "flex",
-                      alignItems: "center",
-                      justifyContent: "center",
-                      gap: "8px",
-                    }}
-                  >
-                    {!bannerCustomPreview && (
-                      <>
-                        <ImagePlus style={{ width: "18px", height: "18px", color: "#8FAF8A" }} />
-                        <span style={{ ...loraDempt, fontSize: "13px" }}>Upload your own</span>
-                      </>
-                    )}
-                  </div>
-                  <span style={{ ...lora, fontSize: "12px", color: "#5A3723" }}>Custom</span>
-                </div>
-
-                <input
-                  type="file"
-                  ref={bannerFileInputRef}
-                  onChange={handleBannerFileChange}
-                  accept="image/jpeg,image/png,image/webp"
-                  className="hidden"
-                />
               </div>
+
+              {/* Full-width custom upload card */}
+              <div
+                onClick={() => bannerFileInputRef.current?.click()}
+                style={{
+                  position: "relative",
+                  height: "72px",
+                  borderRadius: "12px",
+                  cursor: "pointer",
+                  backgroundImage: bannerCustomPreview ? `url(${bannerCustomPreview})` : undefined,
+                  backgroundSize: "cover",
+                  backgroundPosition: "center",
+                  background: bannerCustomPreview ? undefined : "#F5F8F5",
+                  border: bannerTheme === "custom" ? "2.5px solid #6B8E8A" : "2px dashed #8FAF8A",
+                  boxShadow: bannerTheme === "custom" ? "0 4px 14px rgba(107,142,138,0.32)" : "0 1px 4px rgba(90,55,35,0.06)",
+                  display: "flex", alignItems: "center", justifyContent: "center", gap: "10px",
+                  transition: "border-color 200ms, box-shadow 200ms",
+                }}
+              >
+                {!bannerCustomPreview && (
+                  <>
+                    <ImagePlus style={{ width: "18px", height: "18px", color: "#8FAF8A", flexShrink: 0 }} />
+                    <span style={{ ...loraDempt, fontSize: "13px" }}>Upload your own image</span>
+                  </>
+                )}
+                {bannerTheme === "custom" && (
+                  <div style={{
+                    position: "absolute", top: "6px", right: "6px",
+                    width: "20px", height: "20px", borderRadius: "50%",
+                    background: "#6B8E8A", color: "white", fontSize: "11px", fontWeight: 700,
+                    display: "flex", alignItems: "center", justifyContent: "center",
+                  }}>✓</div>
+                )}
+              </div>
+
+              <input
+                type="file"
+                ref={bannerFileInputRef}
+                onChange={handleBannerFileChange}
+                accept="image/jpeg,image/png,image/webp"
+                className="hidden"
+              />
 
               {/* Name input */}
               <div style={{ display: "flex", flexDirection: "column", gap: "5px" }}>
@@ -540,7 +566,7 @@ export default function Onboarding() {
                   {isSubmitting ? "Creating board..." : "Looks perfect →"}
                 </Button>
                 <button
-                  onClick={() => handleSubmit("cream")}
+                  onClick={() => handleSubmit("healing")}
                   disabled={isSubmitting}
                   style={{ ...loraDempt, fontSize: "12px", color: "#8FAF8A", textDecoration: "underline", textUnderlineOffset: "3px", textAlign: "center" }}
                   className="opacity-70 hover:opacity-100 transition-opacity"
